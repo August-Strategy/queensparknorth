@@ -1,11 +1,11 @@
 {
   "$comment": "One source of truth for this project. The setup script (npm run new-project) fills it in. Studio and site both read it.",
   "client": {
-    "name": "August Starter",
-    "slug": "august-starter"
+    "name": "Queen's Park North",
+    "slug": "queensparknorth"
   },
   "siteUrl": "http://localhost:4321",
-  "studioHost": "august-starter",
+  "studioHost": "queensparknorth",
   "host": "vercel",
   "sanity": {
     "organizationId": "ozu1QawfL",
@@ -20,7 +20,7 @@
   },
   "routes": {
     "caseStudies": "work",
-    "posts": "blog",
+    "posts": "updates",
     "fr": {
       "caseStudies": "projets",
       "posts": "blogue"
