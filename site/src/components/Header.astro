@@ -1,0 +1,75 @@
+---
+// Site header plus the menu variant chosen in Site settings → Navigation
+// (Curtain, Preview Index, Accordion or Island). In development, add
+// ?menu=curtain|previewIndex|accordion|island to any URL to try another style.
+import LinkButton from './LinkButton.astro'
+import Logo from './brand/Logo.astro'
+import MenuAccordion from './nav/MenuAccordion.astro'
+import MenuCurtain from './nav/MenuCurtain.astro'
+import MenuIsland from './nav/MenuIsland.astro'
+import MenuPreviewIndex from './nav/MenuPreviewIndex.astro'
+import MenuToggle from './nav/MenuToggle.astro'
+import LanguageSwitch from './LanguageSwitch.astro'
+import {buildNav} from '../lib/nav'
+import {t} from '../lib/i18n'
+import {paths} from '../lib/project'
+
+interface Props {
+  settings: any
+}
+
+const {settings} = Astro.props
+const override = import.meta.env.DEV ? Astro.url.searchParams.get('menu') : null
+const nav = buildNav(settings, override)
+const current = Astro.url.pathname
+const isIsland = nav.style === 'island'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<header data-menu-inert data-site-header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur transition-[background-color,border-color,color] duration-300">
+  <div class="container-site flex h-16 items-center justify-between gap-6">
+    <a
+      href={paths.home(lang)}
+      class="flex items-center"
+      aria-label={`${nav.siteTitle || 'Home'}, ${t('home', lang)}`}
+      data-home-link
+      data-page-name={nav.siteTitle || undefined}
+    >
+      <Logo variant="wordmark" class="h-6 w-auto md:h-7" />
+    </a>
+
+    <div class="flex items-center gap-8">
+      {
+        nav.showLinks && (
+          <nav aria-label={t('mainNav', lang)} class="hidden items-center gap-8 md:flex">
+            {nav.items.map((item) => (
+              <a
+                href={item.href}
+                target={item.newTab ? '_blank' : undefined}
+                aria-current={item.href === current ? 'page' : undefined}
+                class="text-sm text-muted transition hover:text-ink aria-[current=page]:text-ink"
+              >
+                {item.label}
+              </a>
+            ))}
+            {nav.cta && <LinkButton link={nav.cta} />}
+          </nav>
+        )
+      }
+      <LanguageSwitch />
+      {!isIsland && <MenuToggle class:list={[nav.showLinks && 'md:hidden']} />}
+    </div>
+  </div>
+</header>
+
+<div data-menu-style={nav.style}>
+  {nav.style === 'curtain' && <MenuCurtain nav={nav} />}
+  {nav.style === 'previewIndex' && <MenuPreviewIndex nav={nav} />}
+  {nav.style === 'accordion' && <MenuAccordion nav={nav} />}
+  {isIsland && <MenuIsland nav={nav} />}
+</div>
+
+<script>
+  // Sets up the menu and the header overlay on every page (see src/nav/index.ts)
+  import '../nav'
+</script>

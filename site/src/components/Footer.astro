@@ -1,0 +1,20 @@
+---
+// Renders the footer style chosen in Site settings → Footer (Wordmark,
+// Reveal, Big CTA or Minimal). In development, add
+// ?footer=wordmark|reveal|bigCta|minimal to any URL to try another style.
+import FooterBigCta from './footer/FooterBigCta.astro'
+import FooterMinimal from './footer/FooterMinimal.astro'
+import FooterReveal from './footer/FooterReveal.astro'
+import FooterWordmark from './footer/FooterWordmark.astro'
+import type {Footer} from '../lib/footer'
+
+interface Props {
+  footer: Footer
+}
+const {footer} = Astro.props
+---
+
+{footer.style === 'wordmark' && <FooterWordmark footer={footer} />}
+{footer.style === 'reveal' && <FooterReveal footer={footer} />}
+{footer.style === 'bigCta' && <FooterBigCta footer={footer} />}
+{footer.style === 'minimal' && <FooterMinimal footer={footer} />}

@@ -1,0 +1,64 @@
+---
+// Big statement: a large paragraph whose words light up as visitors scroll
+// (src/motion/scroll-modules.ts). Words are split here, on the server.
+import Section from '../../components/Section.astro'
+import {urlFor} from '../../lib/sanity/image'
+
+const {block} = Astro.props
+const size = block.textSize ?? 50
+// Text size slider: 0 = large, 100 = huge
+const fontSize = `clamp(1.75rem, ${(3 + size * 0.05).toFixed(2)}vw, ${(3 + size * 0.05).toFixed(2)}rem)`
+// Starting fade slider: 0 = no effect, 100 = almost invisible
+const from = 1 - ((block.fade ?? 80) / 100) * 0.9
+
+type Piece = {kind: 'word'; text: string; em: boolean; accent: boolean} | {kind: 'space'} | {kind: 'image'; image: any}
+const paragraphs: Piece[][] = (block.statement ?? []).map((para: any) =>
+  (para.children ?? []).flatMap((child: any): Piece[] => {
+    if (child._type === 'inlineImage') return child.asset ? [{kind: 'image', image: child}] : []
+    const marks: string[] = child.marks ?? []
+    return String(child.text ?? '')
+      .split(/(\s+)/)
+      .filter(Boolean)
+      .map((part): Piece => (/^\s+$/.test(part) ? {kind: 'space'} : {kind: 'word', text: part, em: marks.includes('em'), accent: marks.includes('accent')}))
+  }),
+)
+---
+
+{
+  paragraphs.length > 0 && (
+    <Section block={block}>
+      <div data-statement data-statement-from={from.toFixed(2)} style={`font-size:${fontSize}`}>
+        {block.eyebrow && <p class="mb-8 text-sm uppercase tracking-[0.14em] text-muted" style="font-size:0.875rem">{block.eyebrow}</p>}
+        {paragraphs.map((pieces) => (
+          <p class="font-display leading-[1.08] tracking-heading [&+&]:mt-[0.6em]">
+            {pieces.map((piece) =>
+              piece.kind === 'space' ? (
+                ' '
+              ) : piece.kind === 'image' ? (
+                <span data-word class="mx-[0.08em] inline-block h-[0.8em] w-[1.4em] overflow-hidden rounded-full align-[-0.05em]">
+                  <img
+                    src={urlFor(piece.image).width(240).height(140).fit('crop').url()}
+                    alt={piece.image.alt ?? ''}
+                    width="240"
+                    height="140"
+                    loading="lazy"
+                    class="h-full w-full object-cover"
+                  />
+                </span>
+              ) : (
+                <span data-word class:list={[piece.em && 'italic', piece.accent && 'text-accent']}>
+                  {piece.text}
+                </span>
+              ),
+            )}
+          </p>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+<script>
+  // Sets itself up on every page (src/lib/page.ts)
+  import '../../motion/scroll-modules'
+</script>

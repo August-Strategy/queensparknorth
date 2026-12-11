@@ -1,0 +1,162 @@
+---
+import Section from '../../components/Section.astro'
+import {PUBLIC_TURNSTILE_SITE_KEY} from 'astro:env/client'
+
+const {block} = Astro.props
+import {clean} from '../../lib/clean'
+import {t} from '../../lib/i18n'
+
+const sent = Astro.url.searchParams.get('sent') === '1'
+const failed = Astro.url.searchParams.get('error') === '1'
+const success = block.successMessage || 'Thanks, we got your message and will reply soon.'
+const field =
+  'w-full rounded-field border border-field bg-paper px-4 py-3 text-ink placeholder:text-muted focus-visible:border-ink aria-[invalid=true]:border-ink aria-[invalid=true]:border-2'
+const hint = 'text-muted'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<Section block={block}>
+  <div class="grid gap-10 md:grid-cols-12">
+    <div class="md:col-span-5" data-reveal>
+      {block.heading && <h2 class="text-title">{block.heading}</h2>}
+      {block.intro && <p class="mt-4 text-lead text-muted">{block.intro}</p>}
+    </div>
+
+    <form
+      method="post"
+      action="/api/contact"
+      class="grid gap-4 md:col-span-7"
+      data-contact-form
+      data-astro-reload
+      data-success={success}
+      data-msg-check={t('pleaseCheck', lang)}
+      data-msg-sending={t('sending', lang)}
+      data-msg-failed={t('sendFailed', lang)}
+      novalidate
+    >
+      <input type="hidden" name="page" value={Astro.url.pathname} />
+      <input type="hidden" name="anchor" value={clean(block.anchor) ?? ''} />
+      <!-- Honeypot: real people never see or fill this -->
+      <div aria-hidden="true" class="absolute -left-[9999px]">
+        <label>{t('leaveEmpty', lang)} <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="grid gap-2 text-sm">
+          <span>{t('name', lang)} <span class={hint}>{t('required', lang)}</span></span>
+          <input class={field} type="text" name="name" autocomplete="name" required maxlength="120" />
+        </label>
+        <label class="grid gap-2 text-sm">
+          <span>{t('email', lang)} <span class={hint}>{t('required', lang)}</span></span>
+          <input class={field} type="email" name="email" autocomplete="email" required maxlength="200" />
+        </label>
+      </div>
+      {
+        block.askCompany !== false && (
+          <label class="grid gap-2 text-sm">
+            <span>{t('company', lang)} <span class={hint}>{t('optional', lang)}</span></span>
+            <input class={field} type="text" name="company" autocomplete="organization" maxlength="160" />
+          </label>
+        )
+      }
+      <label class="grid gap-2 text-sm">
+        <span>{t('message', lang)} <span class={hint}>{t('required', lang)}</span></span>
+        <textarea class={field} name="message" rows="6" required maxlength="5000"></textarea>
+      </label>
+
+      {PUBLIC_TURNSTILE_SITE_KEY && <div class="cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} data-appearance="interaction-only"></div>}
+
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="rounded-button bg-ink px-6 py-3 text-sm font-medium text-paper transition hover:opacity-85 aria-disabled:opacity-50">
+          {t('sendMessage', lang)}
+        </button>
+        <p role="status" class="text-sm" data-form-status>{sent ? success : ''}</p>
+        <p role="alert" class="text-sm font-medium" data-form-error>
+          {failed ? t('sendFailed', lang) : ''}
+        </p>
+      </div>
+    </form>
+  </div>
+</Section>
+
+<script>
+  import {onEveryPage, pageAll} from '../../lib/page'
+
+  type Turnstile = {render: (el: HTMLElement, options: Record<string, string>) => string; remove: (id: string) => void; reset: () => void}
+  const turnstile = () => (window as unknown as {turnstile?: Turnstile}).turnstile
+  let turnstileLoading = false
+
+  onEveryPage((page) => {
+    // Spam check (Turnstile). Its script draws the widgets it finds when it first
+    // loads; on pages reached later through a page transition, draw them here.
+    const widgets = pageAll<HTMLElement>('.cf-turnstile')
+    if (widgets.length && turnstile()) {
+      for (const el of widgets) {
+        if (el.childElementCount) continue
+        const id = turnstile()!.render(el, {sitekey: el.dataset.sitekey ?? '', appearance: el.dataset.appearance ?? 'always'})
+        page.onLeave(() => turnstile()?.remove(id))
+      }
+    } else if (widgets.length && !turnstileLoading) {
+      turnstileLoading = true
+      const script = document.createElement('script')
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'
+      script.async = true
+      document.head.append(script)
+    }
+
+    pageAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+      const status = form.querySelector<HTMLElement>('[data-form-status]')!
+      const alert = form.querySelector<HTMLElement>('[data-form-error]')!
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type="hidden"]):not([tabindex="-1"]), textarea')]
+      let sending = false
+
+      // Mark fields invalid as people fix them, not before they've tried to send
+      fields.forEach((input) =>
+        input.addEventListener('input', () => {
+          if (input.hasAttribute('aria-invalid')) input.setAttribute('aria-invalid', String(!input.checkValidity()))
+        }),
+      )
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        if (sending) return
+        alert.textContent = ''
+        status.textContent = ''
+
+        const invalid = fields.filter((input) => !input.checkValidity())
+        fields.forEach((input) => input.setAttribute('aria-invalid', String(invalid.includes(input))))
+        if (invalid.length) {
+          const names = invalid.map((input) => input.closest('label')?.querySelector('span')?.firstChild?.textContent?.trim()).filter(Boolean)
+          alert.textContent = `${form.dataset.msgCheck} ${names.join(', ')}.`
+          invalid[0].focus()
+          return
+        }
+
+        // aria-disabled instead of disabled, so focus stays on the button
+        sending = true
+        button.setAttribute('aria-disabled', 'true')
+        status.textContent = form.dataset.msgSending ?? ''
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {Accept: 'application/json'},
+          })
+          const result = await response.json().catch(() => ({}))
+          if (!response.ok) throw new Error(form.dataset.msgFailed)
+          form.reset()
+          fields.forEach((input) => input.removeAttribute('aria-invalid'))
+          status.textContent = form.dataset.success ?? ''
+        } catch (error) {
+          status.textContent = ''
+          alert.textContent = (error as Error).message
+        } finally {
+          sending = false
+          button.removeAttribute('aria-disabled')
+          turnstile()?.reset?.()
+        }
+      })
+    })
+  })
+</script>

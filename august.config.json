@@ -1,0 +1,36 @@
+{
+  "$comment": "One source of truth for this project. The setup script (npm run new-project) fills it in. Studio and site both read it.",
+  "client": {
+    "name": "August Starter",
+    "slug": "august-starter"
+  },
+  "siteUrl": "http://localhost:4321",
+  "studioHost": "august-starter",
+  "host": "vercel",
+  "sanity": {
+    "organizationId": "ozu1QawfL",
+    "projectId": "",
+    "dataset": "production",
+    "apiVersion": "2026-11-01"
+  },
+  "features": {
+    "blog": true,
+    "mux": false,
+    "french": false
+  },
+  "routes": {
+    "caseStudies": "work",
+    "posts": "blog",
+    "fr": {
+      "caseStudies": "projets",
+      "posts": "blogue"
+    }
+  },
+  "languages": {
+    "default": "en",
+    "supported": [
+      "en",
+      "fr"
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+---
+import SanityImage from './SanityImage.astro'
+import {clean} from '../lib/clean'
+import {embedUrl, parseVideo, type VideoValue} from '../lib/video'
+import {t} from '../lib/i18n'
+
+interface Props {
+  video: VideoValue
+  /** width / height. Defaults to 16/9. */
+  aspect?: number
+  class?: string
+  /** Set true when the video is the first thing on the page. */
+  priority?: boolean
+  /** Cover the parent (which must be positioned) instead of keeping a ratio, like object-fit: cover. */
+  fill?: boolean
+  /** Always play as a silent loop, whatever the editor picked (background videos). */
+  forceLoop?: boolean
+  /** Classes for the pause button's position, e.g. "top-20 right-5". */
+  controlsClass?: string
+}
+
+const {video, aspect = 16 / 9, class: className, priority = false, fill = false, forceLoop = false, controlsClass = 'bottom-3 right-3'} = Astro.props
+const embed = parseVideo(video)
+const loop = forceLoop || clean(video?.playback) === 'loop'
+// In fill mode an embed is sized to cover the box (container query units), centred
+const coverStyle = 'width:max(100cqw,calc(100cqh*16/9));height:max(100cqh,calc(100cqw*9/16));left:50%;top:50%;translate:-50% -50%'
+const title = clean(video?.title) || 'Video'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+{
+  embed ? (
+    <div
+      class:list={[fill ? 'absolute inset-0 overflow-hidden bg-line [container-type:size]' : 'relative w-full overflow-hidden bg-line', className]}
+      style={fill ? undefined : `aspect-ratio:${aspect}`}
+      data-video={embed.kind}
+    >
+      {video?.poster?.asset && (
+        <SanityImage image={video.poster} aspect={fill ? undefined : aspect} class="absolute inset-0 h-full" priority={priority} alt="" />
+      )}
+      {embed.kind === 'mux' ? (
+        loop ? (
+          <mux-video
+            playback-id={embed.id}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload={priority ? 'auto' : 'none'}
+            class="absolute inset-0 h-full w-full object-cover"
+            aria-hidden="true"
+            data-loop-player
+          />
+        ) : (
+          <mux-player playback-id={embed.id} title={title} class="absolute inset-0 h-full w-full" />
+        )
+      ) : (
+        <iframe
+          src={embedUrl(embed, loop)}
+          title={title}
+          loading={priority ? 'eager' : 'lazy'}
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+          allowfullscreen
+          class:list={[fill ? 'absolute max-w-none border-0' : 'absolute inset-0 h-full w-full border-0', loop && 'pointer-events-none']}
+          style={fill ? coverStyle : undefined}
+          tabindex={loop ? -1 : undefined}
+          aria-hidden={loop ? 'true' : undefined}
+          data-loop-player={loop ? embed.kind : undefined}
+        />
+      )}
+      {
+        loop && (
+          // Moving content must be pausable (WCAG 2.2.2). Reduced motion starts paused.
+          <button
+            type="button"
+            data-loop-toggle
+            data-paused="false"
+            data-label-play={t('playVideo', lang)}
+            data-label-pause={t('pauseVideo', lang)}
+            class:list={[
+              'absolute z-10 inline-flex size-10 items-center justify-center rounded-button bg-black/60 text-white backdrop-blur transition hover:bg-black/80',
+              controlsClass,
+            ]}
+          >
+            <span class="sr-only" data-loop-label>{t('pauseVideo', lang)}</span>
+            <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 fill-current">
+              <path data-icon-pause d="M4 3h3v10H4zM9 3h3v10H9z" />
+              <path data-icon-play class="hidden" d="M5 3l8 5-8 5z" />
+            </svg>
+          </button>
+        )
+      }
+    </div>
+  ) : null
+}
+
+<script>
+  import {onEveryPage, pageAll, pageOne} from '../lib/page'
+
+  onEveryPage(() => {
+    // Mux web components load only on pages that use them (each import happens once per visit)
+    if (pageOne('mux-player')) import('@mux/mux-player')
+    if (pageOne('mux-video')) import('@mux/mux-video')
+
+    // Pause / play for silent loops. Vimeo and YouTube are controlled through
+    // their iframe messaging APIs; Mux is a media element.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    pageAll<HTMLButtonElement>('[data-loop-toggle]').forEach((button) => {
+      const player = button.parentElement?.querySelector<HTMLElement>('[data-loop-player]')
+      if (!player) return
+      const label = button.querySelector('[data-loop-label]')!
+
+      const send = (play: boolean) => {
+        if (player instanceof HTMLIFrameElement) {
+          const message =
+            player.dataset.loopPlayer === 'vimeo'
+              ? {method: play ? 'play' : 'pause'}
+              : {event: 'command', func: play ? 'playVideo' : 'pauseVideo', args: []}
+          player.contentWindow?.postMessage(JSON.stringify(message), '*')
+        } else {
+          const media = player as HTMLMediaElement
+          if (play) media.play?.().catch(() => {})
+          else media.pause?.()
+        }
+      }
+      const set = (paused: boolean) => {
+        send(!paused)
+        button.dataset.paused = String(paused)
+        label.textContent = (paused ? button.dataset.labelPlay : button.dataset.labelPause) ?? ''
+        button.querySelector('[data-icon-pause]')?.classList.toggle('hidden', paused)
+        button.querySelector('[data-icon-play]')?.classList.toggle('hidden', !paused)
+      }
+
+      button.addEventListener('click', () => set(button.dataset.paused !== 'true'))
+      if (reduced) {
+        // Pause as soon as the player can hear us, and again once it has loaded
+        set(true)
+        player.addEventListener('load', () => set(true))
+        player.addEventListener('playing', () => button.dataset.paused === 'true' && send(false))
+      }
+    })
+  })
+</script>

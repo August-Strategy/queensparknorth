@@ -1,0 +1,83 @@
+---
+// Module registry, component side. Keys must match the Sanity schema names
+// (studio/schemas/modules) and the queries in ./registry.ts.
+import AsymmetricGrid from './asymmetric-grid/AsymmetricGrid.astro'
+import BigStatement from './big-statement/BigStatement.astro'
+import CaseStudyCarousel from './case-study-carousel/CaseStudyCarousel.astro'
+import CaseStudyGrid from './case-study-grid/CaseStudyGrid.astro'
+import ContactForm from './contact-form/ContactForm.astro'
+import Cta from './cta/Cta.astro'
+import ExpandingMedia from './expanding-media/ExpandingMedia.astro'
+import Faq from './faq/Faq.astro'
+import FeaturedCaseStudy from './featured-case-study/FeaturedCaseStudy.astro'
+import Gallery from './gallery/Gallery.astro'
+import Hero from './hero/Hero.astro'
+import HeroSplit from './hero-split/HeroSplit.astro'
+import HeroTrail from './hero-trail/HeroTrail.astro'
+import HeroVideo from './hero-video/HeroVideo.astro'
+import HorizontalStory from './horizontal-story/HorizontalStory.astro'
+import LogoWall from './logo-wall/LogoWall.astro'
+import MediaCarousel from './media-carousel/MediaCarousel.astro'
+import MediaModule from './media-module/MediaModule.astro'
+import PostList from './post-list/PostList.astro'
+import Quote from './quote/Quote.astro'
+import RichTextModule from './rich-text-module/RichTextModule.astro'
+import ServicesList from './services-list/ServicesList.astro'
+import Stats from './stats/Stats.astro'
+import TeamGrid from './team-grid/TeamGrid.astro'
+import Testimonials from './testimonials/Testimonials.astro'
+import TextMedia from './text-media/TextMedia.astro'
+import WorkIndex from './work-index/WorkIndex.astro'
+
+const components: Record<string, any> = {
+  hero: Hero,
+  heroVideo: HeroVideo,
+  heroTrail: HeroTrail,
+  heroSplit: HeroSplit,
+  richTextModule: RichTextModule,
+  textMedia: TextMedia,
+  mediaModule: MediaModule,
+  gallery: Gallery,
+  asymmetricGrid: AsymmetricGrid,
+  workIndex: WorkIndex,
+  bigStatement: BigStatement,
+  expandingMedia: ExpandingMedia,
+  horizontalStory: HorizontalStory,
+  mediaCarousel: MediaCarousel,
+  testimonials: Testimonials,
+  caseStudyCarousel: CaseStudyCarousel,
+  stats: Stats,
+  quote: Quote,
+  faq: Faq,
+  caseStudyGrid: CaseStudyGrid,
+  featuredCaseStudy: FeaturedCaseStudy,
+  teamGrid: TeamGrid,
+  servicesList: ServicesList,
+  logoWall: LogoWall,
+  postList: PostList,
+  cta: Cta,
+  contactForm: ContactForm,
+}
+
+interface Props {
+  modules: any[] | null | undefined
+  /** Index offset, so a Hero that isn't first on the page renders an h2. */
+  startIndex?: number
+}
+
+const {modules = [], startIndex = 0} = Astro.props
+---
+
+{
+  (modules ?? []).map((block, i) => {
+    const Component = components[block?._type]
+    if (!Component) {
+      return import.meta.env.DEV ? (
+        <div class="container-site py-8 text-sm text-muted">
+          Module "{block?._type}" has no component yet. Add it to src/modules/Modules.astro.
+        </div>
+      ) : null
+    }
+    return <Component block={block} index={startIndex + i} />
+  })
+}

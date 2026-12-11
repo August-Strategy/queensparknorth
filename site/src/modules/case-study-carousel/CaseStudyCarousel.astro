@@ -1,0 +1,105 @@
+---
+// Case study carousel: case study cards in a draggable row (src/carousel/index.ts),
+// or, with "Pinned" scrolling and six or more case studies, a row that moves
+// sideways while the section holds still (the Horizontal story engine in
+// src/motion/scroll-modules.ts). Pinned falls back to a swipeable row on phones,
+// in the preview and for visitors who turn motion off.
+import Carousel from '../../components/Carousel.astro'
+import LinkButton from '../../components/LinkButton.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+import {carouselMotion, slideAttrs, slideGap} from '../../lib/carousel'
+import CaseStudySlide from './CaseStudySlide.astro'
+
+// Same threshold as the Studio, which only offers Pinned from six case studies
+const PINNED_MIN_ITEMS = 6
+
+const {block} = Astro.props
+const limit = clean(block.mode) === 'selected' ? undefined : (block.limit ?? 8)
+const items = (block.items ?? []).filter(Boolean).slice(0, limit)
+const motion = carouselMotion(block)
+const pinned = clean(block.scrollStyle) === 'pinned' && items.length >= PINNED_MIN_ITEMS
+const heading = block.heading || 'Case studies'
+
+// Pinned parallax: images drift sideways as the row moves. Parallax amount
+// 0–100 maps to 0–15% of the image's width; the layer is scaled up so the
+// drift never shows an edge.
+const drift = motion ? (motion.amount * 0.15) * (motion.direction === 'with' ? -1 : 1) : 0
+const driftScale = `transform:scale(${(1 + (Math.abs(drift) * 2) / 100 + 0.02).toFixed(3)})`
+---
+
+{
+  items.length > 0 && !pinned && (
+    <Section block={block} class="overflow-x-clip">
+      <Carousel label={heading} motion={motion}>
+        <div slot="header" class="max-w-3xl" data-reveal>
+          <h2 class:list={['text-title', !block.heading && 'sr-only']}>{heading}</h2>
+          {block.intro && <p class="mt-4 text-lead text-muted">{block.intro}</p>}
+          {block.link?.label && <LinkButton link={block.link} variant="text" class="mt-6" />}
+        </div>
+        {items.map((item: any, i: number) => (
+          <article class:list={[slideGap, 'w-[80%] sm:w-[55%] lg:w-[38%]']} {...slideAttrs(i, items.length, Astro.locals.lang)}>
+            <CaseStudySlide item={item} index={i} parallaxAttr={motion ? 'data-carousel-parallax' : undefined} />
+          </article>
+        ))}
+      </Carousel>
+    </Section>
+  )
+}
+
+{
+  pinned && (
+    <Section block={block} width="full" spacing="none" class="overflow-x-clip">
+      <div
+        data-hstory
+        data-hstory-parallax={String(Boolean(motion))}
+        data-hstory-drift={drift.toFixed(1)}
+        class="group/hstory flex flex-col justify-center py-section md:min-h-svh md:pt-24 md:pb-12"
+      >
+        <div class="container-site mb-10 flex flex-wrap items-end justify-between gap-6" data-reveal>
+          <div class="max-w-3xl">
+            <h2 class:list={['text-title', !block.heading && 'sr-only']}>{heading}</h2>
+            {block.intro && <p class="mt-4 text-lead text-muted">{block.intro}</p>}
+            {block.link?.label && <LinkButton link={block.link} variant="text" class="mt-6" />}
+          </div>
+          <p class="text-sm tabular-nums text-muted">{items.length} projects</p>
+        </div>
+
+        <div class="container-site">
+          {/* Phones and no-motion: a row to swipe, snapping card by card.
+              Pinned (desktop, motion on): the row overflows and is moved by scroll.
+              While pinned the whole section must fit the screen, so on wider screens
+              cards are also capped by the screen's height (4:5 images). */}
+          <ul
+            data-hstory-track
+            aria-label={heading}
+            class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-gutter overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mx-0 md:scroll-px-0 md:px-0 group-data-[hstory-ready]/hstory:md:snap-none group-data-[hstory-ready]/hstory:md:overflow-visible group-data-[hstory-ready]/hstory:md:pb-0"
+          >
+            {items.map((item: any, i: number) => (
+              <li data-hstory-panel class="w-[80%] shrink-0 snap-start sm:w-[55%] md:w-[min(42%,calc((100svh-28rem)*0.8))] lg:w-[min(32%,calc((100svh-28rem)*0.8))]">
+                <CaseStudySlide
+                  item={item}
+                  index={i}
+                  parallaxAttr={motion ? 'data-hstory-parallax' : undefined}
+                  parallaxStyle={driftScale}
+                  sizes="(min-width: 1024px) 32vw, (min-width: 768px) 42vw, (min-width: 640px) 55vw, 80vw"
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="container-site mt-10 hidden group-data-[hstory-ready]/hstory:md:block" aria-hidden="true">
+          <div class="h-px bg-line">
+            <div data-hstory-progress class="h-px origin-left scale-x-0 bg-ink"></div>
+          </div>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+<script>
+  // Sets itself up on every page (src/lib/page.ts)
+  import '../../motion/scroll-modules'
+</script>

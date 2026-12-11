@@ -1,0 +1,39 @@
+---
+// A page built in the page builder (or a 404), in any language. Loaded by
+// loadPage() in src/lib/routes.ts; rendered by pages/[...slug] and pages/fr/[...path].
+import Base from '../../layouts/Base.astro'
+import Modules from '../../modules/Modules.astro'
+import NotFound from '../NotFound.astro'
+import {t} from '../../lib/i18n'
+import type {Alternate} from '../../lib/routes'
+import {siteSchema} from '../../lib/structured-data'
+
+interface Props {
+  data: {settings: any; page: any}
+  preview: boolean
+  alternates: Alternate[]
+  /** True for a language's home page (/ or /fr). */
+  home?: boolean
+}
+
+const {data, preview, alternates, home = false} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+const page = data?.page
+// A page that doesn't open with a Hero still needs a main heading
+const needsHeading = page && !String(page.modules?.[0]?._type ?? '').startsWith('hero')
+// The home page describes the business to search engines
+const origin = (Astro.site ?? Astro.url).origin
+const structuredData = page && home ? siteSchema(data?.settings, origin) : []
+---
+
+<Base
+  settings={data?.settings}
+  title={page?.title ?? t('pageNotFound', lang)}
+  seo={page ? page.seo : {noIndex: true}}
+  preview={preview}
+  structuredData={structuredData}
+  alternates={alternates}
+>
+  {needsHeading && <h1 class="sr-only">{page.title}</h1>}
+  {page ? <Modules modules={page.modules} /> : <NotFound preview={preview} />}
+</Base>

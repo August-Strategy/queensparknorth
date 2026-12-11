@@ -1,0 +1,85 @@
+---
+// Preview Index: huge stacked links at the bottom left. On desktop, hovering a
+// link shows the linked page's image beside the cursor.
+import MenuMeta from './MenuMeta.astro'
+import MenuTopBar from './MenuTopBar.astro'
+import {urlFor} from '../../lib/sanity/image'
+import type {Nav} from '../../lib/nav'
+import {t} from '../../lib/i18n'
+
+interface Props {
+  nav: Nav
+}
+const {nav} = Astro.props
+const withImages = nav.items.filter((item) => item.image?.asset)
+const groupedChildren = nav.items.flatMap((item) => item.children)
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<div id="site-menu" role="dialog" aria-modal="true" aria-label={t('menu', lang)} hidden inert data-tone="contrast" class="fixed inset-0 z-50 bg-paper text-ink">
+  <div class="flex h-full flex-col overflow-y-auto">
+    <MenuTopBar siteTitle={nav.siteTitle} />
+
+    <div class="container-site grid flex-1 content-end gap-12 pb-10 pt-12 md:grid-cols-12">
+      <nav aria-label={t('mainMenu', lang)} class="md:col-span-9">
+        <ul>
+          {
+            nav.items.map((item, i) => (
+              <li class="reveal-mask text-[clamp(2.75rem,min(8vw,13vh),8rem)]">
+                <div data-menu-item>
+                  <a
+                    href={item.href}
+                  aria-current={item.href === Astro.url.pathname ? 'page' : undefined}
+                    target={item.newTab ? '_blank' : undefined}
+                    data-menu-preview-link={item.key}
+                    class="flex items-baseline gap-4 font-display text-[clamp(2.75rem,min(8vw,13vh),8rem)] leading-[0.95] tracking-heading md:gap-6"
+                  >
+                    <span aria-hidden="true" class="w-6 shrink-0 text-xs font-normal tabular-nums text-muted">{String(i + 1).padStart(2, '0')}</span>
+                    {item.label}
+                  </a>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="flex flex-col justify-end gap-8 md:col-span-3" data-menu-fade>
+        {
+          groupedChildren.length > 0 && (
+            <ul class="space-y-2 text-sm">
+              {groupedChildren.map((child) => (
+                <li>
+                  <a href={child.href} aria-current={child.href === Astro.url.pathname ? 'page' : undefined} class="transition hover:text-muted">
+                    {child.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <MenuMeta nav={nav} />
+      </div>
+    </div>
+  </div>
+
+  {
+    withImages.length > 0 && (
+      <div
+        data-menu-preview
+        aria-hidden="true"
+        class="pointer-events-none fixed left-0 top-0 z-10 hidden aspect-[4/5] w-[min(22vw,20rem)] overflow-hidden rounded-card md:block"
+      >
+        {withImages.map((item) => (
+          <img
+            data-menu-preview-image={item.key}
+            src={urlFor(item.image).width(640).height(800).fit('crop').url()}
+            alt=""
+            loading="lazy"
+            class="absolute inset-0 h-full w-full object-cover opacity-0"
+          />
+        ))}
+      </div>
+    )
+  }
+</div>

@@ -1,0 +1,90 @@
+---
+// Reveal: the footer sits still underneath the page, and the last section
+// lifts away to uncover it. Base.astro marks the wrapper with
+// data-footer="reveal"; the sticky positioning lives in global.css and only
+// turns on when the footer fits the screen (otherwise its top would be unreachable).
+import Logo from '../brand/Logo.astro'
+import FooterColumns from './FooterColumns.astro'
+import FooterCredit from './FooterCredit.astro'
+import type {Footer} from '../../lib/footer'
+import {t} from '../../lib/i18n'
+
+interface Props {
+  footer: Footer
+}
+const {footer} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<footer data-tone="contrast" class="bg-paper text-ink">
+  <div class="container-site flex min-h-[min(calc(100svh-5rem),52rem)] flex-col justify-between gap-12 pb-6 pt-section md:gap-16">
+    <div data-reveal-parallax class="grid gap-10 md:grid-cols-12 md:items-end">
+      <div class="md:col-span-9">
+        <p class="text-xs uppercase tracking-[0.16em] text-muted">{t('getInTouch', lang)}</p>
+        <h2 class="mt-6 max-w-[16ch] text-display">{footer.heading}</h2>
+      </div>
+      {
+        footer.email && (
+          <a
+            href={`mailto:${footer.email}`}
+            class="group inline-flex items-center gap-3 self-end text-lead transition hover:text-muted md:col-span-3 md:justify-self-end"
+          >
+            {footer.email}
+            <span aria-hidden="true" class="inline-flex size-10 items-center justify-center rounded-button border border-line transition group-hover:rotate-45">↗</span>
+          </a>
+        )
+      }
+    </div>
+
+    <div>
+      <FooterColumns footer={footer} class="grid-cols-2 gap-y-8 border-t border-line pt-10" />
+      <div class="mt-10 flex items-end justify-between gap-8 border-t border-line pt-6 md:mt-16">
+        <FooterCredit footer={footer} class="flex-1" />
+        <Logo variant="icon" class="hidden h-10 w-auto md:block" />
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Turn the reveal on only when the whole footer fits on screen
+  import gsap from 'gsap'
+  import {ScrollTrigger} from 'gsap/ScrollTrigger'
+  import {getLenis} from '../../motion'
+  import {onEveryPage, pageOne} from '../../lib/page'
+
+  onEveryPage((page) => {
+    const wrap = pageOne<HTMLElement>('[data-footer="reveal"]')
+    if (!wrap) return
+    // Leave room for the sticky header so the top of the footer isn't hidden under it
+    const header = pageOne<HTMLElement>('header')
+    const fit = () => wrap.toggleAttribute('data-reveal-on', wrap.offsetHeight <= window.innerHeight - (header?.offsetHeight ?? 0))
+    fit()
+    window.addEventListener('resize', fit, {signal: page.signal})
+
+    // A footer sitting under the page counts as on screen, so the browser
+    // won't scroll to a focused footer link. Scroll to the end for it.
+    wrap.addEventListener('focusin', () => {
+      if (!wrap.hasAttribute('data-reveal-on')) return
+      const end = document.documentElement.scrollHeight
+      if (window.scrollY + window.innerHeight < end - 2) {
+        const lenis = getLenis()
+        if (lenis) lenis.scrollTo(end, {immediate: true})
+        else window.scrollTo(0, end)
+      }
+    })
+
+    // A light parallax on the heading while the page lifts away (undone on leaving the page)
+    const content = wrap.querySelector('[data-reveal-parallax]')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (content && !reduced && document.documentElement.dataset.preview !== 'true') {
+      gsap.registerPlugin(ScrollTrigger)
+      gsap.fromTo(
+        content,
+        {yPercent: -30, opacity: 0.4},
+        // Measured from the end of <main>: a sticky element's own position isn't reliable
+        {yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: {trigger: '#main', start: 'bottom bottom', end: 'max', scrub: true}},
+      )
+    }
+  })
+</script>

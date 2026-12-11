@@ -1,0 +1,11 @@
+---
+// Case studies, in English. The folder name ("work") must match
+// routes.caseStudies in august.config.json. French: pages/fr/[...path].astro.
+import Unavailable from '../../components/Unavailable.astro'
+import CaseStudyTemplate from '../../components/templates/CaseStudyTemplate.astro'
+import {loadCaseStudy} from '../../lib/routes'
+
+const route = await loadCaseStudy(Astro, 'en', Astro.params.slug ?? '')
+---
+
+{route.unavailable ? <Unavailable /> : !route.redirect && <CaseStudyTemplate data={route.data} preview={route.preview} alternates={route.alternates} />}

@@ -1,0 +1,84 @@
+{
+  "$comment": "Sample photography for the starter, grouped into projects. Resized from assets/High Resolution (DTS, Daniel Farò, 'Treasure'). The first image of each project is its cover. Used by scripts/seed.mjs.",
+  "projects": [
+    {
+      "slug": "terracotta",
+      "title": "Terracotta",
+      "images": [
+        {"source": "026", "alt": "Gold chain with a hand-shaped clasp on rust leather"},
+        {"source": "001", "alt": "Silver rings scattered across a rust-red surface"},
+        {"source": "030", "alt": "Three gold rings on rust leather"},
+        {"source": "016", "alt": "Fine gold chain coiled on rust leather"},
+        {"source": "010", "alt": "Gold chain around the neck of a stoneware vase"},
+        {"source": "023", "alt": "Stoneware vase wearing a gold chain against a rust wall"},
+        {"source": "018", "alt": "Gold and silver rings set in cream foam against a rust backdrop"}
+      ]
+    },
+    {
+      "slug": "cobalt",
+      "title": "Cobalt",
+      "images": [
+        {"source": "012", "alt": "A single ring casting a long oval shadow on cobalt blue"},
+        {"source": "005", "alt": "Pearl necklace on a deep blue background"},
+        {"source": "041", "alt": "Strand of pearls curving across cobalt blue"},
+        {"source": "011", "alt": "Coral-like beaded necklace on cobalt blue"},
+        {"source": "020", "alt": "Lapis lazuli cube necklace on olive green"},
+        {"source": "033", "alt": "Silver chain on a slab of blue and white sodalite"},
+        {"source": "039", "alt": "Gold earrings on blue and white sodalite"}
+      ]
+    },
+    {
+      "slug": "noir",
+      "title": "Noir",
+      "images": [
+        {"source": "036", "alt": "Gold ring hooked on a calla lily stem against black"},
+        {"source": "004", "alt": "Calla lily with a gold earring on a black background"},
+        {"source": "006", "alt": "Gold earring resting on the rim of a glass on black"},
+        {"source": "013", "alt": "Textured silver ring among white stones and quail eggs on black leather"},
+        {"source": "042", "alt": "Silver rings and white stones on black satin"}
+      ]
+    },
+    {
+      "slug": "ivory",
+      "title": "Ivory",
+      "images": [
+        {"source": "025", "alt": "Silver chain casting a shadow on cream leather"},
+        {"source": "002", "alt": "Silver rings with long shadows on cream leather"},
+        {"source": "027", "alt": "A single ring and its shadow on cream leather"},
+        {"source": "024", "alt": "Three rings on textured cream leather"},
+        {"source": "031", "alt": "Wrap ring on cream leather"},
+        {"source": "022", "alt": "Black bar pendant on cream leather"},
+        {"source": "019", "alt": "Chunky silver chain on cream leather"},
+        {"source": "028", "alt": "Delicate station chain on cream fabric"}
+      ]
+    },
+    {
+      "slug": "amber-and-stone",
+      "title": "Amber and Stone",
+      "images": [
+        {"source": "040", "alt": "Silver chain wrapped around a seashell"},
+        {"source": "017", "alt": "Amber bead bracelet on cream"},
+        {"source": "021", "alt": "Amber strand casting a shadow on cream leather"},
+        {"source": "007", "alt": "Silver chain wrapped around a rock"},
+        {"source": "014", "alt": "Dark stone bound with a fine chain on orange suede"},
+        {"source": "038", "alt": "Black and white zigzag earring on ochre suede"},
+        {"source": "034", "alt": "Silver ring on folded black fabric on a wooden block"},
+        {"source": "043", "alt": "Chain bracelet on peach leather"}
+      ]
+    },
+    {
+      "slug": "silver-line",
+      "title": "Silver Line",
+      "images": [
+        {"source": "015", "alt": "Silver snake chain looping on white"},
+        {"source": "035", "alt": "Silver chain on soft grey"},
+        {"source": "029", "alt": "Silver wire draped across an egg yolk"},
+        {"source": "009", "alt": "Ring on a spoon beside an egg yolk"},
+        {"source": "003", "alt": "Fork and cake server tangled in a silver chain"},
+        {"source": "032", "alt": "Dark zigzag earring on pale grey"},
+        {"source": "037", "alt": "Gold earrings among white stones on grey"},
+        {"source": "008", "alt": "Twisted silver wire and its shadow on yellow"}
+      ]
+    }
+  ]
+}

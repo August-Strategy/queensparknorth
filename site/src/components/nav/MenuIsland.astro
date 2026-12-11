@@ -1,0 +1,62 @@
+---
+// Island: a floating pill at the bottom of the screen that grows upward into a card.
+import LinkButton from '../LinkButton.astro'
+import Logo from '../brand/Logo.astro'
+import MenuMeta from './MenuMeta.astro'
+import MenuToggle from './MenuToggle.astro'
+import type {Nav} from '../../lib/nav'
+import {t} from '../../lib/i18n'
+import {paths} from '../../lib/project'
+
+interface Props {
+  nav: Nav
+}
+const {nav} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<div data-menu-backdrop aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 bg-black/30 opacity-0 backdrop-blur-[2px]"></div>
+
+<div class="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-4">
+  <div data-island-shell data-menu-scope data-tone="contrast" class="pointer-events-auto overflow-hidden rounded-[var(--corner-island)] bg-paper text-ink shadow-2xl shadow-black/30">
+    <!-- A disclosure panel rather than a modal dialog: its toggle sits outside it, in the bar -->
+    <div id="site-menu" hidden inert class="overflow-hidden">
+      <div class="flex flex-col gap-8 px-6 pb-4 pt-7">
+        <nav aria-label={t('mainMenu', lang)}>
+          <ul class="space-y-1">
+            {
+              nav.items.map((item) => (
+                <li data-menu-item>
+                  <a href={item.href}
+                  aria-current={item.href === Astro.url.pathname ? 'page' : undefined} target={item.newTab ? '_blank' : undefined} class="block font-display text-4xl leading-tight tracking-heading transition hover:text-muted">
+                    {item.label}
+                  </a>
+                  {item.children.length > 0 && (
+                    <ul class="mb-2 mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
+                      {item.children.map((child) => (
+                        <li>
+                          <a href={child.href} aria-current={child.href === Astro.url.pathname ? 'page' : undefined} class="transition hover:text-ink">
+                            {child.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <MenuMeta nav={nav} class="border-t border-line pt-6" />
+      </div>
+    </div>
+
+    <div data-island-bar class="flex items-center gap-2 whitespace-nowrap p-2 pl-5">
+      <a href={paths.home(lang)} aria-label={`${nav.siteTitle || 'Home'}, ${t('home', lang)}`} class="mr-2">
+        <Logo variant="icon" class="h-6 w-auto" />
+      </a>
+      <MenuToggle class="h-10 rounded-button px-4 transition hover:bg-line" />
+      {nav.cta && <LinkButton link={nav.cta} variant="secondary" class="ml-1 !py-2.5" />}
+    </div>
+  </div>
+</div>

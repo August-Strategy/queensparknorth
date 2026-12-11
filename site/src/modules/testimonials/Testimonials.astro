@@ -1,0 +1,40 @@
+---
+// Testimonials: one quote at a time, clicked or swiped through (src/carousel/index.ts).
+import Carousel from '../../components/Carousel.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import Section from '../../components/Section.astro'
+import {slideAttrs, slideGap} from '../../lib/carousel'
+
+const {block} = Astro.props
+const items = (block.items ?? []).filter((item: any) => item?.quote)
+---
+
+{
+  items.length > 0 && (
+    <Section block={block} class="overflow-x-clip">
+      <Carousel label={block.heading || 'Testimonials'} loop controls="bottom">
+        <h2 slot="header" class:list={['text-sm uppercase tracking-[0.14em] text-muted', !block.heading && 'sr-only']}>
+          {block.heading || 'Testimonials'}
+        </h2>
+        {items.map((item: any, i: number) => (
+          <figure class:list={[slideGap, 'w-full']} {...slideAttrs(i, items.length, Astro.locals.lang)}>
+            <blockquote class="max-w-[28ch] text-title md:max-w-[34ch]">“{item.quote}”</blockquote>
+            {(item.name || item.role) && (
+              <figcaption class="mt-10 flex items-center gap-4">
+                {item.image?.asset && (
+                  <div class="size-12 shrink-0 overflow-hidden rounded-full">
+                    <SanityImage image={item.image} aspect={1} sizes="48px" />
+                  </div>
+                )}
+                <div>
+                  {item.name && <p class="font-medium">{item.name}</p>}
+                  {item.role && <p class="text-sm text-muted">{item.role}</p>}
+                </div>
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </Carousel>
+    </Section>
+  )
+}

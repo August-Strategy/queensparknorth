@@ -1,0 +1,34 @@
+---
+import Section from '../../components/Section.astro'
+import {urlFor} from '../../lib/sanity/image'
+import NewTab from '../../components/NewTab.astro'
+import {clean} from '../../lib/clean'
+
+const {block} = Astro.props
+const logos = block.logos ?? []
+const isSvg = (logo: any) => logo.image?.asset?.url?.endsWith('.svg')
+const size = (logo: any) => logo.image?.asset?.metadata?.dimensions
+---
+
+<Section block={block} spacing="tight">
+  {block.heading && <h2 class="mb-10 text-sm uppercase tracking-[0.14em] text-muted" data-reveal>{block.heading}</h2>}
+  <ul class="grid grid-cols-2 items-center gap-x-10 gap-y-10 sm:grid-cols-3 lg:grid-cols-6" data-reveal="stagger">
+    {
+      logos.map((logo: any) => {
+        const img = logo.image?.asset ? (
+          <img
+            src={isSvg(logo) ? logo.image.asset.url : urlFor(logo.image).height(96).url()}
+            alt={logo.name}
+            width={size(logo)?.width ? Math.round((size(logo).width / size(logo).height) * 40) : undefined}
+            height={size(logo)?.height ? 40 : undefined}
+            class="h-8 w-auto max-w-full object-contain opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0 md:h-10"
+            loading="lazy"
+          />
+        ) : (
+          <span class="text-sm text-muted">{logo.name}</span>
+        )
+        return <li class="flex justify-center">{logo.url ? <a href={clean(logo.url)} target="_blank" rel="noopener noreferrer">{img}<NewTab /></a> : img}</li>
+      })
+    }
+  </ul>
+</Section>

@@ -1,0 +1,40 @@
+---
+// Brand marks from src/assets/brand. They inherit the text colour, so they
+// work on light and dark (Contrast) sections. For a client project, replace
+// the SVG files with theirs and keep the same file names.
+import Crest from '../../assets/brand/crest.svg'
+import Icon from '../../assets/brand/icon.svg'
+import Lockup from '../../assets/brand/lockup.svg'
+import Tagline from '../../assets/brand/script-tagline.svg'
+import Wordmark from '../../assets/brand/wordmark.svg'
+import WordmarkStacked from '../../assets/brand/wordmark-stacked.svg'
+
+const variants = {
+  wordmark: Wordmark,
+  stacked: WordmarkStacked,
+  icon: Icon,
+  crest: Crest,
+  lockup: Lockup,
+  tagline: Tagline,
+}
+
+interface Props {
+  variant?: keyof typeof variants
+  class?: string
+  /** Accessible name. Leave empty when the logo is decorative or the link already has a label. */
+  label?: string
+  [key: `data-${string}`]: unknown
+}
+
+const {variant = 'wordmark', class: className, label, ...rest} = Astro.props
+const Svg = variants[variant]
+---
+
+<Svg
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  {...rest}
+/>

@@ -1,0 +1,87 @@
+---
+// Link columns shared by the Wordmark and Reveal footers: Studio text, Explore, Contact, Follow.
+import type {Footer} from '../../lib/footer'
+import NewTab from '../NewTab.astro'
+import {t} from '../../lib/i18n'
+
+interface Props {
+  footer: Footer
+  /** Show the Studio text column. */
+  studio?: boolean
+  class?: string
+}
+const {footer, studio = true, class: className} = Astro.props
+const label = 'text-xs uppercase tracking-[0.16em] text-muted'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<div class:list={['grid gap-10 text-sm sm:grid-cols-2 lg:grid-cols-4', className]}>
+  {
+    studio && (
+      <div class="col-span-full space-y-3 lg:col-span-1">
+        <p class={label}>{t('studio', lang)}</p>
+        {footer.text && <p class="max-w-xs whitespace-pre-line text-muted">{footer.text}</p>}
+      </div>
+    )
+  }
+
+  {
+    footer.links.length > 0 && (
+      <nav aria-label={t('footerNav', lang)} class="space-y-3">
+        <p class={label}>{t('explore', lang)}</p>
+        <ul class="space-y-2">
+          {footer.links.map((link) => (
+            <li>
+              <a href={link.href} target={link.newTab ? '_blank' : undefined} class="transition hover:text-muted">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  {
+    (footer.email || footer.phone || footer.address) && (
+      <div class="space-y-3">
+        <p class={label}>{t('contact', lang)}</p>
+        <ul class="space-y-2">
+          {footer.email && (
+            <li>
+              <a href={`mailto:${footer.email}`} class="transition hover:text-muted">
+                {footer.email}
+              </a>
+            </li>
+          )}
+          {footer.phone && (
+            <li>
+              <a href={`tel:${footer.phone.replace(/\s+/g, '')}`} class="transition hover:text-muted">
+                {footer.phone}
+              </a>
+            </li>
+          )}
+          {footer.address && <li class="whitespace-pre-line text-muted">{footer.address}</li>}
+        </ul>
+      </div>
+    )
+  }
+
+  {
+    footer.socials.length > 0 && (
+      <div class="space-y-3">
+        <p class={label}>{t('follow', lang)}</p>
+        <ul class="space-y-2">
+          {footer.socials.map((social) => (
+            <li>
+              <a href={social.url} target="_blank" rel="noopener noreferrer" class="transition hover:text-muted">
+                {social.label}
+                <NewTab />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+</div>

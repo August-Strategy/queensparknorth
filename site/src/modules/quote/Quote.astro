@@ -1,0 +1,27 @@
+---
+import SanityImage from '../../components/SanityImage.astro'
+import Section from '../../components/Section.astro'
+
+const {block} = Astro.props
+---
+
+<Section block={block} width="narrow">
+  <figure data-reveal>
+    <blockquote class="text-title">“{block.quote}”</blockquote>
+    {
+      (block.name || block.role) && (
+        <figcaption class="mt-8 flex items-center gap-4">
+          {block.image?.asset && (
+            <div class="h-12 w-12 overflow-hidden rounded-full">
+              <SanityImage image={block.image} aspect={1} sizes="48px" />
+            </div>
+          )}
+          <div>
+            {block.name && <p class="font-medium">{block.name}</p>}
+            {block.role && <p class="text-sm text-muted">{block.role}</p>}
+          </div>
+        </figcaption>
+      )
+    }
+  </figure>
+</Section>

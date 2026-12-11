@@ -1,0 +1,104 @@
+---
+// The page transition layer, and the script that starts the engine
+// (src/lib/interlude, from codrops/interlude, MIT). Adapted from its Interlude.astro.
+//
+// Always on the page: the engine also runs each page's setup (src/lib/page.ts).
+// It only animates when Site settings picks a transition, which also adds
+// Astro's router (Base.astro). Kept across navigations (transition:persist), so
+// the same element covers the screen while the page is swapped underneath.
+// Must stay a direct child of <body>: everything else there is made inert
+// while a transition runs.
+//
+// If the router can't swap the next page in (a slow or failed fetch, or a
+// reload during development), the browser loads it normally, after the cover
+// has already played. So the leave is remembered for a few seconds, and a page
+// that arrives that way starts covered and plays the reveal (the engine's
+// "reveal on load" path), instead of popping in with no "out" animation.
+---
+
+<div class="interlude" data-interlude data-state="idle" aria-hidden="true" transition:persist="interlude"></div>
+<!-- Runs while the page is parsed, before the first paint. The router doesn't run it again on its own swaps. -->
+<script is:inline>
+  ;(function () {
+    var layer = document.currentScript && document.currentScript.previousElementSibling
+    if (!layer || !layer.hasAttribute('data-interlude')) return
+    try {
+      var since = Number(sessionStorage.getItem('august-transition-pending'))
+      sessionStorage.removeItem('august-transition-pending')
+      var name = document.documentElement.getAttribute('data-page-transition')
+      if (!since || Date.now() - since > 10000 || !name || name === 'none') return
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      layer.setAttribute('data-state', 'covered')
+      layer.setAttribute('data-cover', 'solid')
+    } catch (e) {}
+  })()
+</script>
+
+<style is:global>
+  .interlude {
+    /* The transition panels' colour: --color-page-transition in tokens.css */
+    --interlude-color: var(--color-page-transition);
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* While a transition runs, the layer also blocks clicks on the page below. */
+  .interlude:is([data-state='leaving'], [data-state='entering'], [data-state='covered']) {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .interlude:where([data-state='covered'][data-cover='solid']) {
+    background: var(--interlude-color);
+  }
+
+  /* A page that starts covered is uncovered after 3s if the scripts never start. */
+  .interlude:not([data-ready])[data-state='covered'] {
+    animation: interlude-failsafe 0s 3s forwards;
+  }
+
+  @keyframes interlude-failsafe {
+    to {
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .interlude {
+      display: none;
+    }
+  }
+
+  /* A full-screen filled layer, created by transitions with panel(). */
+  .interlude__panel {
+    position: absolute;
+    inset: 0;
+    background: var(--interlude-color);
+    will-change: transform, clip-path, opacity;
+  }
+</style>
+
+<script>
+  import {startInterlude} from '../lib/interlude/controller'
+
+  // Remember a navigation that's covering the page, until the next page is shown
+  // (see the note at the top). "none": nothing covers, nothing to remember.
+  const PENDING = 'august-transition-pending'
+  document.addEventListener('interlude:leave', (event) => {
+    if ((event as CustomEvent<{transition?: string}>).detail?.transition === 'none') return
+    try {
+      sessionStorage.setItem(PENDING, String(Date.now()))
+    } catch {}
+  })
+  document.addEventListener('interlude:idle', () => {
+    try {
+      sessionStorage.removeItem(PENDING)
+    } catch {}
+  })
+
+  startInterlude()
+</script>

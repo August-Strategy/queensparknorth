@@ -1,0 +1,17 @@
+---
+import Media from '../../components/Media.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+
+const {block} = Astro.props
+const full = clean(block.size) === 'full'
+---
+
+<Section block={block} width={full ? 'full' : 'contained'}>
+  <figure data-reveal>
+    <div class:list={['overflow-hidden', !full && 'rounded-media']}>
+      <Media media={block.media} aspect={16 / 9} sizes={full ? '100vw' : '(min-width: 1440px) 1360px, 100vw'} />
+    </div>
+    {block.caption && <figcaption class:list={['mt-3 text-sm text-muted', full && 'container-site']}>{block.caption}</figcaption>}
+  </figure>
+</Section>

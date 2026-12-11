@@ -1,0 +1,25 @@
+---
+import SanityImage from './SanityImage.astro'
+import {clean} from '../lib/clean'
+import {paths} from '../lib/project'
+
+interface Props {
+  post: any
+}
+
+const {post} = Astro.props
+const date = post?.publishedAt ? new Date(clean(post.publishedAt)) : null
+---
+
+<a href={paths.post(clean(post?.slug), Astro.locals.lang)} class="group block">
+  {
+    post?.cover?.asset && (
+      <div class="mb-4 overflow-hidden rounded-card bg-line">
+        <SanityImage image={post.cover} alt="" aspect={3 / 2} sizes="(min-width: 1024px) 30vw, 100vw" class="transition duration-700 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+      </div>
+    )
+  }
+  {date && <time datetime={date.toISOString()} class="text-sm text-muted">{date.toLocaleDateString('en', {year: 'numeric', month: 'long', day: 'numeric'})}</time>}
+  <h3 class="mt-1 text-xl font-medium group-hover:underline group-hover:underline-offset-4">{post?.title}</h3>
+  {post?.excerpt && <p class="mt-2 text-muted">{post.excerpt}</p>}
+</a>

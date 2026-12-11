@@ -1,0 +1,23 @@
+---
+import PostCard from '../../components/PostCard.astro'
+import Section from '../../components/Section.astro'
+import {t} from '../../lib/i18n'
+
+const {block} = Astro.props
+const posts = (block.posts ?? []).slice(0, block.limit ?? undefined)
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<Section block={block}>
+  {!block.heading && <h2 class="sr-only">{t('posts', lang)}</h2>}
+  {block.heading && <h2 class="mb-12 text-title" data-reveal>{block.heading}</h2>}
+  {
+    posts.length > 0 ? (
+      <div class="grid gap-x-gutter gap-y-gutter-y md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+        {posts.map((post: any) => <PostCard post={post} />)}
+      </div>
+    ) : (
+      <p class="text-muted">No posts yet.</p>
+    )
+  }
+</Section>

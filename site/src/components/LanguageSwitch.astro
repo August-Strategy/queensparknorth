@@ -1,0 +1,34 @@
+---
+// "FR" / "EN" in the header, when French is on: this page in the other
+// language if it has a translation (linked in the Studio), else that
+// language's home page. Base.astro puts the page's language and its
+// translations in Astro.locals (src/lib/routes.ts builds them).
+import {frenchOn, languages, locale, t} from '../lib/i18n'
+import {paths} from '../lib/project'
+
+interface Props {
+  class?: string
+}
+const {class: className} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+const alternates = Astro.locals.alternates ?? []
+const others = languages.filter((l) => l !== lang)
+---
+
+{
+  frenchOn &&
+    others.map((other) => {
+      const href = alternates.find((a) => a.lang === other)?.href ?? paths.home(other)
+      return (
+        <a
+          href={href}
+          hreflang={locale[other].html}
+          lang={locale[other].html}
+          aria-label={t('languageSwitch', lang)}
+          class:list={['text-sm font-medium uppercase transition hover:text-muted', className]}
+        >
+          {other}
+        </a>
+      )
+    })
+}

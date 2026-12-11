@@ -1,0 +1,11 @@
+---
+// Blog posts, in English. The folder name ("blog") must match routes.posts in
+// august.config.json. Returns 404 when the blog feature is off. French: pages/fr/[...path].astro.
+import Unavailable from '../../components/Unavailable.astro'
+import PostTemplate from '../../components/templates/PostTemplate.astro'
+import {loadPost} from '../../lib/routes'
+
+const route = await loadPost(Astro, 'en', Astro.params.slug ?? '')
+---
+
+{route.unavailable ? <Unavailable /> : !route.redirect && <PostTemplate data={route.data} preview={route.preview} alternates={route.alternates} />}

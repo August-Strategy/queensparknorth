@@ -1,0 +1,59 @@
+---
+// Curtain: full screen. Strips drop in a stepped wave; big centred links with index numbers.
+import MenuMeta from './MenuMeta.astro'
+import MenuTopBar from './MenuTopBar.astro'
+import type {Nav} from '../../lib/nav'
+import {t} from '../../lib/i18n'
+
+interface Props {
+  nav: Nav
+}
+const {nav} = Astro.props
+const STRIPS = 8
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<div id="site-menu" role="dialog" aria-modal="true" aria-label={t('menu', lang)} hidden inert data-tone="contrast" class="fixed inset-0 z-50 text-ink">
+  <div class="absolute inset-0 flex" aria-hidden="true">
+    {Array.from({length: STRIPS}).map(() => <span data-curtain-strip class="-mx-px h-full flex-1 bg-paper" />)}
+  </div>
+
+  <div class="relative flex h-full flex-col overflow-y-auto">
+    <MenuTopBar siteTitle={nav.siteTitle} />
+
+    <nav aria-label={t('mainMenu', lang)} class="container-site flex flex-1 flex-col items-center justify-center py-12">
+      <ul class="flex flex-col items-center gap-1 text-center">
+        {
+          nav.items.map((item, i) => (
+            <li class="reveal-mask px-2 text-[clamp(2.5rem,min(8vw,11vh),6.5rem)]">
+              <div data-menu-item>
+                <a
+                  href={item.href}
+                  aria-current={item.href === Astro.url.pathname ? 'page' : undefined}
+                  target={item.newTab ? '_blank' : undefined}
+                  class="group inline-flex items-start gap-2 font-display text-[clamp(2.5rem,min(8vw,11vh),6.5rem)] leading-[1.02] tracking-heading transition hover:text-muted"
+                >
+                  {item.label}
+                  <span aria-hidden="true" class="mt-[0.35em] text-xs font-normal tabular-nums text-muted">{String(i + 1).padStart(2, '0')}</span>
+                </a>
+                {item.children.length > 0 && (
+                  <ul class="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-2 pb-3 text-sm text-muted">
+                    {item.children.map((child) => (
+                      <li>
+                        <a href={child.href} aria-current={child.href === Astro.url.pathname ? 'page' : undefined} target={child.newTab ? '_blank' : undefined} class="transition hover:text-ink">
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <MenuMeta nav={nav} align="center" class="container-site pb-10" />
+  </div>
+</div>

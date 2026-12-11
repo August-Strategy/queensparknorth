@@ -1,0 +1,40 @@
+---
+import {dimensions, srcSet, urlFor, type SanityImage} from '../lib/sanity/image'
+
+interface Props {
+  image: SanityImage
+  /** How wide the image shows on screen, e.g. "(min-width: 1024px) 50vw, 100vw" */
+  sizes?: string
+  /** Force a crop, as width / height. e.g. 4/3. Respects the editor's hotspot. */
+  aspect?: number
+  class?: string
+  /** Set true for the first large image on a page. */
+  priority?: boolean
+  alt?: string
+}
+
+const {image, sizes = '100vw', aspect, class: className, priority = false, alt} = Astro.props
+const dims = dimensions(image)
+const ratio = aspect ?? dims.aspectRatio
+const width = 1600
+const height = Math.round(width / ratio)
+const lqip = image?.asset?.metadata?.lqip
+---
+
+{
+  image?.asset ? (
+    <img
+      src={(aspect ? urlFor(image).width(width).height(height).fit('crop') : urlFor(image).width(width)).url()}
+      srcset={srcSet(image, aspect)}
+      sizes={sizes}
+      width={width}
+      height={height}
+      alt={alt ?? image.alt ?? ''}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding="async"
+      class:list={['block h-auto w-full object-cover', className]}
+      style={lqip ? `background-image:url(${lqip});background-size:cover` : undefined}
+    />
+  ) : null
+}

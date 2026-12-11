@@ -1,0 +1,25 @@
+---
+import Section from '../../components/Section.astro'
+
+const {block} = Astro.props
+const items = block.items ?? []
+---
+
+<Section block={block}>
+  <div class="grid gap-10 md:grid-cols-12">
+    {block.heading && <h2 class="text-title md:col-span-4" data-reveal>{block.heading}</h2>}
+    <div class:list={['divide-y divide-line border-y border-line', block.heading ? 'md:col-span-8' : 'md:col-span-12']} data-reveal>
+      {
+        items.map((item: any) => (
+          <details class="group py-6">
+            <summary class="flex cursor-pointer list-none items-start justify-between gap-6 text-lg font-medium [&::-webkit-details-marker]:hidden">
+              {item.question}
+              <span aria-hidden="true" class="mt-1 text-muted transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-4 max-w-2xl whitespace-pre-line text-muted">{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</Section>

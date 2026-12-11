@@ -1,0 +1,34 @@
+---
+// One case study card, shared by the drag carousel and the pinned row.
+import SanityImage from '../../components/SanityImage.astro'
+import CaseStudyCaption from '../../components/CaseStudyCaption.astro'
+import {clean} from '../../lib/clean'
+import {paths} from '../../lib/project'
+
+interface Props {
+  item: any
+  /** Attribute that marks the image layer for parallax, or none. */
+  parallaxAttr?: 'data-carousel-parallax' | 'data-hstory-parallax'
+  /** Extra styles for the parallax layer (the pinned row scales it up to hide edges). */
+  parallaxStyle?: string
+  sizes?: string
+  /** Position in the carousel, for the optional card numbers. */
+  index?: number
+}
+
+const {item, index, parallaxAttr, parallaxStyle, sizes = '(min-width: 1024px) 38vw, (min-width: 640px) 55vw, 80vw'} = Astro.props
+const layerAttrs = parallaxAttr ? {[parallaxAttr]: ''} : {}
+---
+
+<a href={paths.caseStudy(clean(item.slug), Astro.locals.lang)} class="group block">
+  <div data-carousel-frame class="overflow-hidden rounded-card bg-line">
+    <!-- Hover zoom and parallax on separate layers, so neither fights the other -->
+    <div class="transition duration-700 ease-out-soft group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+      <div {...layerAttrs} style={parallaxAttr ? parallaxStyle : undefined}>
+        <SanityImage image={item.cover} alt="" aspect={4 / 5} sizes={sizes} />
+      </div>
+    </div>
+  </div>
+  <!-- Slides are narrow, so the Caption line style leaves the services out -->
+  <CaseStudyCaption item={item} index={index} services={false} />
+</a>

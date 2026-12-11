@@ -1,0 +1,23 @@
+---
+import SanityImage from '../../components/SanityImage.astro'
+import Section from '../../components/Section.astro'
+
+const {block} = Astro.props
+const images = block.images ?? []
+---
+
+<Section block={block}>
+  {block.heading && <h2 class="mb-10 text-title" data-reveal>{block.heading}</h2>}
+  <div class="grid gap-gutter sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
+    {
+      images.map((image: any) => (
+        <figure>
+          <div class="overflow-hidden rounded-card">
+            <SanityImage image={image} aspect={4 / 5} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+          </div>
+          {image.caption && <figcaption class="mt-2 text-sm text-muted">{image.caption}</figcaption>}
+        </figure>
+      ))
+    }
+  </div>
+</Section>

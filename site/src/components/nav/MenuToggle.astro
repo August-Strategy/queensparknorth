@@ -1,0 +1,27 @@
+---
+import {t} from '../../lib/i18n'
+interface Props {
+  class?: string
+  /** Show the word "Menu" next to the icon */
+  showLabel?: boolean
+}
+const {class: className, showLabel = true} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<button
+  type="button"
+  data-menu-toggle
+  data-label-open={t('menu', lang)}
+  data-label-close={t('close', lang)}
+  aria-controls="site-menu"
+  aria-expanded="false"
+  class:list={['group inline-flex h-10 items-center gap-3 text-sm font-medium', className]}
+>
+  {showLabel && <span data-menu-label>{t('menu', lang)}</span>}
+  <span aria-hidden="true" class="relative block h-3 w-6">
+    <span class="absolute left-0 top-0 h-px w-full bg-current transition duration-300 group-aria-expanded:top-1.5 group-aria-expanded:rotate-45"></span>
+    <span class="absolute bottom-0 left-0 h-px w-full bg-current transition duration-300 group-aria-expanded:bottom-1.5 group-aria-expanded:-rotate-45"></span>
+  </span>
+  {!showLabel && <span class="sr-only" data-menu-label>{t('menu', lang)}</span>}
+</button>

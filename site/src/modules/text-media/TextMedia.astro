@@ -1,0 +1,32 @@
+---
+import LinkButton from '../../components/LinkButton.astro'
+import Media from '../../components/Media.astro'
+import RichText from '../../components/RichText.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+
+const {block} = Astro.props
+const mediaLeft = clean(block.mediaPosition) === 'left'
+---
+
+<Section block={block}>
+  <div class="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+    <div class:list={[mediaLeft && 'md:order-2']} data-reveal>
+      {block.eyebrow && <p class="mb-4 text-sm uppercase tracking-[0.14em] text-muted">{block.eyebrow}</p>}
+      {block.heading && <h2 class="text-title">{block.heading}</h2>}
+      <RichText value={block.body} class="mt-6" />
+      {
+        block.actions?.length > 0 && (
+          <div class="mt-8 flex flex-wrap gap-3">
+            {block.actions.map((link: any, i: number) => (
+              <LinkButton link={link} variant={i === 0 ? 'primary' : 'secondary'} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+    <div class:list={['overflow-hidden rounded-media', mediaLeft && 'md:order-1']} data-reveal>
+      <Media media={block.media} aspect={4 / 5} sizes="(min-width: 768px) 50vw, 100vw" />
+    </div>
+  </div>
+</Section>

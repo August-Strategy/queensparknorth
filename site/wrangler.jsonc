@@ -1,0 +1,14 @@
+// Used only when august.config.json "host" is "cloudflare".
+// The setup script sets "name" to the client slug.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "august-starter",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "observability": {"enabled": true}
+}

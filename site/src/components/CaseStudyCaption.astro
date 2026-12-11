@@ -1,0 +1,43 @@
+---
+// The text under a case study card's image, in the card style chosen in
+// Site settings → Layout & style → Cards (src/lib/cards.ts):
+//   Classic       title and year, client below
+//   Caption line  a thin rule, then number, title, services and year in small
+//                 uppercase (font-label), muted until the card is hovered or focused
+// Must sit inside the card's link, which carries the "group" class.
+interface Props {
+  item: any
+  /** Position in the list, for the optional 01, 02… numbers. */
+  index?: number
+  /** Show the services in the Caption line style (wide cards only; off in carousels). */
+  services?: boolean
+}
+
+const {item, index, services: showServices = true} = Astro.props
+const {style, numbers} = Astro.locals.cards ?? {style: 'classic', numbers: false}
+const services = showServices ? (item?.services ?? []).filter(Boolean).join(' + ') : ''
+const number = numbers && typeof index === 'number' ? String(index + 1).padStart(2, '0') : null
+---
+
+{
+  style === 'caption' ? (
+    <div class="mt-2 flex items-baseline gap-x-4 border-t border-muted pt-1.5 font-label text-xs uppercase text-muted transition-colors duration-300 group-hover:border-ink group-hover:text-ink group-focus-visible:border-ink group-focus-visible:text-ink motion-reduce:transition-none">
+      {number && (
+        <span class="w-7 shrink-0 tabular-nums" aria-hidden="true">
+          {number}
+        </span>
+      )}
+      <h3 class="min-w-0 flex-1 font-label font-normal">{item?.title}</h3>
+      {services && <span class="hidden text-right lg:inline">{services}</span>}
+      {item?.year && <span class="tabular-nums">{item.year}</span>}
+    </div>
+  ) : (
+    <>
+      <div class="mt-4 flex items-baseline justify-between gap-4">
+        <h3 class="text-xl font-medium">{item?.title}</h3>
+        {item?.year && <span class="text-sm tabular-nums text-muted">{item.year}</span>}
+      </div>
+      {item?.client && <p class="text-sm text-muted">{item.client}</p>}
+    </>
+  )
+}

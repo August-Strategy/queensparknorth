@@ -1,0 +1,24 @@
+---
+// A case study in a grid (Case study grid module, "More work"). The text under
+// the image follows Site settings → Layout & style → Cards (CaseStudyCaption).
+import SanityImage from './SanityImage.astro'
+import CaseStudyCaption from './CaseStudyCaption.astro'
+import {clean} from '../lib/clean'
+import {paths} from '../lib/project'
+
+interface Props {
+  item: any
+  /** Position in the list, for the optional card numbers. */
+  index?: number
+  sizes?: string
+}
+
+const {item, index, sizes = '(min-width: 1024px) 45vw, 100vw'} = Astro.props
+---
+
+<a href={paths.caseStudy(clean(item?.slug), Astro.locals.lang)} class="group block">
+  <div class="overflow-hidden rounded-card bg-line">
+    <SanityImage image={item?.cover} alt="" aspect={4 / 3} sizes={sizes} class="transition duration-700 ease-out-soft group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+  </div>
+  <CaseStudyCaption item={item} index={index} />
+</a>

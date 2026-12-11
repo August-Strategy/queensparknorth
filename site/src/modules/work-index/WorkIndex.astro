@@ -1,0 +1,89 @@
+---
+// Work index: a large-type list of projects. On desktop the hovered project's
+// image follows the cursor (src/motion/portfolio.ts); on phones each row shows
+// a small thumbnail instead.
+import SanityImage from '../../components/SanityImage.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+import {paths} from '../../lib/project'
+import {urlFor} from '../../lib/sanity/image'
+
+const {block} = Astro.props
+const limit = clean(block.mode) === 'selected' ? undefined : block.limit
+const items = (block.items ?? []).filter(Boolean).slice(0, limit ?? undefined)
+const details: string[] = (block.details ?? ['services', 'year']).map((d: string) => clean(d))
+const preview = block.preview !== false
+const size = block.textSize ?? 50
+const fontSize = `clamp(1.75rem, ${(2.5 + size * 0.04).toFixed(2)}vw, ${(2.5 + size * 0.04).toFixed(2)}rem)`
+const pad = (n: number) => String(n + 1).padStart(2, '0')
+---
+
+{
+  items.length > 0 && (
+    <Section block={block}>
+      <div data-windex>
+        <h2 class:list={['mb-10 text-sm uppercase tracking-[0.14em] text-muted', !block.heading && 'sr-only']} data-reveal>
+          {block.heading || 'Work'}
+        </h2>
+        <ol class="group/list border-b border-line">
+          {items.map((item: any, i: number) => (
+            <li class="border-t border-line">
+              <a
+                href={paths.caseStudy(clean(item.slug), Astro.locals.lang)}
+                data-windex-row={item._id}
+                class="group/row flex items-center gap-4 py-5 transition duration-500 ease-out-soft md:grid md:grid-cols-[3rem_minmax(0,1fr)_auto] md:items-baseline md:gap-6 md:py-6 md:group-hover/list:opacity-30 md:hover:!opacity-100 md:focus-visible:!opacity-100"
+              >
+                {preview && item.cover?.asset && (
+                  <div class="w-14 shrink-0 overflow-hidden rounded-thumb bg-line md:hidden">
+                    <SanityImage image={item.cover} alt="" aspect={4 / 5} sizes="56px" />
+                  </div>
+                )}
+                <span aria-hidden="true" class="hidden text-xs tabular-nums text-muted md:block">{pad(i)}</span>
+                <span class="min-w-0">
+                  <span class="block font-display leading-[1.05] tracking-heading transition-transform duration-500 ease-out-soft md:group-hover/row:translate-x-3 md:group-focus-visible/row:translate-x-3 motion-reduce:transform-none" style={`font-size:${fontSize}`}>{item.title}</span>
+                  {details.length > 0 && (
+                    <span class="mt-1 block text-sm text-muted md:hidden">
+                      {[details.includes('client') && item.client, details.includes('services') && item.services?.slice(0, 2).join(', '), details.includes('year') && item.year].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </span>
+                {details.length > 0 && (
+                  <span class="hidden items-baseline gap-8 text-sm text-muted md:flex">
+                    {details.includes('client') && item.client && <span>{item.client}</span>}
+                    {details.includes('services') && item.services?.length > 0 && <span>{item.services.slice(0, 2).join(', ')}</span>}
+                    {details.includes('year') && item.year && <span class="tabular-nums">{item.year}</span>}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ol>
+
+        {preview && (
+          <div
+            data-windex-preview
+            aria-hidden="true"
+            class="pointer-events-none fixed left-0 top-0 z-30 hidden aspect-[4/5] w-[min(20vw,18rem)] overflow-hidden rounded-card opacity-0 md:block"
+          >
+            {items.filter((item: any) => item.cover?.asset).map((item: any) => (
+              <img
+                data-windex-image={item._id}
+                src={urlFor(item.cover).width(600).height(750).fit('crop').url()}
+                alt=""
+                width="600"
+                height="750"
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover opacity-0"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+<script>
+  // Sets itself up on every page (src/lib/page.ts)
+  import '../../motion/portfolio'
+</script>

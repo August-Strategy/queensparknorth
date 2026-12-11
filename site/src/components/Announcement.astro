@@ -1,0 +1,83 @@
+---
+// Site settings → General → Announcement bar: a thin strip above the header.
+// It scrolls away with the page. Closing it hides it in this browser until the
+// text changes (the id below is made from the text).
+import {clean} from '../lib/clean'
+import {resolveLink} from '../lib/links'
+import NewTab from './NewTab.astro'
+import {t} from '../lib/i18n'
+
+interface Props {
+  settings: any
+}
+const announcement = Astro.props.settings?.announcement
+const text = announcement?.text as string | undefined
+const show = Boolean(clean(announcement?.show) && text)
+const link = announcement?.link?.label ? announcement.link : null
+const {href, newTab} = resolveLink(link)
+
+// A short id from the text, so a new announcement shows again after an old one was closed
+let hash = 5381
+for (const char of clean(text) ?? '') hash = ((hash * 33) ^ char.charCodeAt(0)) >>> 0
+const id = hash.toString(36)
+const lang = Astro.locals.lang ?? 'en'
+---
+
+{
+  show && (
+    <div data-announcement={id} data-menu-inert data-tone="contrast" class="bg-paper text-ink">
+      <div class="container-site flex items-center gap-4 py-2.5 text-sm">
+        <span class="size-8 shrink-0" aria-hidden="true" />
+        <p class="flex-1 text-center">
+          {text}
+          {link && (
+            <>
+              {' '}
+              <a
+                href={href}
+                target={newTab ? '_blank' : undefined}
+                rel={newTab ? 'noopener noreferrer' : undefined}
+                class="whitespace-nowrap underline underline-offset-4"
+              >
+                {link.label}
+                {newTab && <NewTab />}
+              </a>
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          data-announcement-close
+          aria-label={t('closeAnnouncement', lang)}
+          class="inline-flex size-8 shrink-0 items-center justify-center rounded-button text-lg leading-none transition hover:opacity-70"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+{/* Runs right away, before the page paints, so a closed bar never flashes */}
+{show && (
+<script is:inline data-astro-rerun>
+  ;(function () {
+    var bar = document.currentScript && document.currentScript.previousElementSibling
+    if (!bar || !bar.hasAttribute('data-announcement')) return
+    var key = 'august-announcement-closed'
+    try {
+      if (localStorage.getItem(key) === bar.getAttribute('data-announcement')) bar.hidden = true
+    } catch (e) {}
+    var close = bar.querySelector('[data-announcement-close]')
+    if (close)
+      close.addEventListener('click', function () {
+        bar.hidden = true
+        try {
+          localStorage.setItem(key, bar.getAttribute('data-announcement'))
+        } catch (e) {}
+        // The button is gone: hand keyboard focus to the next thing, the logo
+        var next = document.querySelector('[data-site-header] a')
+        if (next) next.focus({preventScroll: true})
+      })
+  })()
+</script>
+)}

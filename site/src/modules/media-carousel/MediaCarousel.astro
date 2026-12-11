@@ -1,0 +1,39 @@
+---
+// Image carousel: images or videos in a draggable row (src/carousel/index.ts).
+import Carousel from '../../components/Carousel.astro'
+import Media from '../../components/Media.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+import {carouselMotion, slideAttrs, slideGap, slideWidths} from '../../lib/carousel'
+
+const {block} = Astro.props
+const slides = (block.slides ?? []).filter((slide: any) => slide?.media)
+const size = (clean(block.slideSize) || 'medium') as keyof typeof slideWidths
+const aspect = size === 'small' ? 4 / 5 : size === 'large' ? 16 / 9 : 4 / 3
+const sizes = {small: '(min-width: 1024px) 30vw, 70vw', medium: '(min-width: 1024px) 45vw, 85vw', large: '(min-width: 1024px) 70vw, 90vw', full: '100vw'}[size]
+const motion = carouselMotion(block)
+---
+
+{
+  slides.length > 0 && (
+    <Section block={block} class="overflow-x-clip">
+      <Carousel label={block.heading || 'Images'} loop={block.loop !== false} motion={motion}>
+        {block.heading && <h2 slot="header" class="text-title" data-reveal>{block.heading}</h2>}
+        {slides.map((slide: any, i: number) => (
+          <figure class:list={[slideGap, slideWidths[size]]} {...slideAttrs(i, slides.length, Astro.locals.lang)}>
+            <div data-carousel-frame class="overflow-hidden rounded-card bg-line">
+              {motion && clean(slide.media.kind) !== 'video' ? (
+                <div data-carousel-parallax class="will-change-transform">
+                  <Media media={slide.media} aspect={aspect} sizes={sizes} />
+                </div>
+              ) : (
+                <Media media={slide.media} aspect={aspect} sizes={sizes} />
+              )}
+            </div>
+            {slide.caption && <figcaption class="mt-3 text-sm text-muted">{slide.caption}</figcaption>}
+          </figure>
+        ))}
+      </Carousel>
+    </Section>
+  )
+}

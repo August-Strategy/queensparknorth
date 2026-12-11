@@ -1,0 +1,84 @@
+---
+// Big CTA: one giant call to action across the full width (Site settings →
+// Footer → Footer button, else the email address), with a rolling hover.
+// Everything else stays small underneath.
+import FooterCredit from './FooterCredit.astro'
+import type {Footer} from '../../lib/footer'
+import NewTab from '../NewTab.astro'
+import {t} from '../../lib/i18n'
+
+interface Props {
+  footer: Footer
+}
+const {footer} = Astro.props
+const small = 'text-sm transition hover:text-muted'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<footer data-tone="contrast" class="overflow-hidden bg-paper text-ink">
+  <div class="container-site pt-section">
+    <p class="text-xs uppercase tracking-[0.16em] text-muted" data-reveal>{footer.heading}</p>
+
+    <a
+      href={footer.cta.href}
+      target={footer.cta.newTab ? '_blank' : undefined}
+      class="group mt-6 flex items-center justify-between gap-6 border-b border-line pb-6 md:pb-10"
+      data-reveal
+    >
+      <!-- Two copies stacked; hovering rolls the second into view -->
+      <span class="reveal-mask relative block font-display text-[clamp(3.5rem,13vw,13rem)] leading-[1.05] tracking-heading">
+        <span class="block transition-transform duration-500 ease-out-soft group-hover:-translate-y-[calc(100%+0.6em)] motion-reduce:transition-none">{footer.cta.label}</span>
+        <span aria-hidden="true" class="absolute inset-x-0 top-[calc(100%+0.6em)] block text-muted transition-transform duration-500 ease-out-soft group-hover:-translate-y-[calc(100%+0.6em)] motion-reduce:transition-none">
+          {footer.cta.label}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        class="inline-flex size-[clamp(3.5rem,9vw,9rem)] shrink-0 items-center justify-center rounded-button border border-line text-[clamp(1.5rem,4vw,4rem)] transition duration-500 ease-out-soft group-hover:rotate-45 motion-reduce:transition-none motion-reduce:group-hover:rotate-0 group-hover:bg-ink group-hover:text-paper"
+      >
+        ↗
+      </span>
+    </a>
+
+    <div class="flex flex-col gap-8 py-10 md:flex-row md:items-start md:justify-between">
+      {
+        footer.links.length > 0 && (
+          <nav aria-label={t('footerNav', lang)}>
+            <ul class="flex flex-wrap gap-x-8 gap-y-2">
+              {footer.links.map((link) => (
+                <li>
+                  <a href={link.href} target={link.newTab ? '_blank' : undefined} class={small}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      <ul class="flex flex-wrap gap-x-8 gap-y-2 text-muted">
+        {
+          footer.email && (
+            <li>
+              <a href={`mailto:${footer.email}`} class={small}>
+                {footer.email}
+              </a>
+            </li>
+          )
+        }
+        {
+          footer.socials.map((social) => (
+            <li>
+              <a href={social.url} target="_blank" rel="noopener noreferrer" class={small}>
+                {social.label}
+                <NewTab />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <FooterCredit footer={footer} class="border-t border-line py-6" />
+  </div>
+</footer>

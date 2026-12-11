@@ -1,0 +1,79 @@
+---
+// Site settings → Privacy → Cookie notice. A small card at the bottom of the
+// screen that asks once, then remembers the answer in this browser
+// (src/lib/consent.ts). "Cookie choices" in the footer brings it back.
+// It doesn't block the page and doesn't trap focus. Without JavaScript it
+// never shows, and nothing that needs consent runs either.
+import {clean} from '../lib/clean'
+import {hrefFor} from '../lib/project'
+import {t} from '../lib/i18n'
+
+interface Props {
+  settings: any
+}
+const notice = Astro.props.settings?.cookieNotice
+const show = Boolean(clean(notice?.show) && notice?.text)
+const privacy = Astro.props.settings?.privacyPage
+const privacyHref = privacy?.slug ? hrefFor({...privacy, slug: clean(privacy.slug)}) : null
+const button =
+  'rounded-button border border-current px-4 py-2 text-sm font-medium transition hover:bg-ink hover:text-paper hover:border-ink'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+{
+  show && (
+    <section
+      data-cookie-notice
+      hidden
+      aria-labelledby="cookie-notice-text"
+      class="fixed inset-x-4 bottom-4 z-50 rounded-card border border-line bg-paper p-5 text-ink shadow-lg md:inset-x-auto md:right-6 md:bottom-6 md:max-w-md"
+    >
+      <p id="cookie-notice-text" class="text-sm">
+        {notice.text}
+        {privacyHref && (
+          <>
+            {' '}
+            <a href={privacyHref} class="underline underline-offset-4">
+              {t('privacyPolicy', lang)}
+            </a>
+          </>
+        )}
+      </p>
+      {/* Both answers look the same: declining is as easy as accepting */}
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" data-consent="granted" class={button}>
+          {notice.acceptLabel || t('accept', lang)}
+        </button>
+        <button type="button" data-consent="denied" class={button}>
+          {notice.declineLabel || t('decline', lang)}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import {clearConsent, getConsent, setConsent, type Consent} from '../lib/consent'
+  import {onEveryPage, pageAll, pageOne} from '../lib/page'
+
+  // The notice is part of each page (swapped on navigation), so set it up every time
+  onEveryPage(() => {
+    const notice = pageOne<HTMLElement>('[data-cookie-notice]')
+    if (!notice) return
+    if (!getConsent()) notice.hidden = false
+    notice.addEventListener('click', (event) => {
+      const answer = (event.target as HTMLElement).closest<HTMLElement>('[data-consent]')?.dataset.consent as Consent | undefined
+      if (!answer) return
+      setConsent(answer)
+      notice.hidden = true
+    })
+    // "Cookie choices" in the footer: forget the answer and ask again
+    pageAll('[data-cookie-choices]').forEach((button) =>
+      button.addEventListener('click', () => {
+        clearConsent()
+        notice.hidden = false
+        notice.querySelector<HTMLElement>('[data-consent]')?.focus()
+      }),
+    )
+  })
+</script>

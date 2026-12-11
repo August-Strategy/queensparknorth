@@ -1,0 +1,41 @@
+---
+// The bottom bar every footer shares: copyright, privacy policy, cookie
+// choices (when the cookie notice is on), back to top, and the August credit.
+import Logo from '../brand/Logo.astro'
+import type {Footer} from '../../lib/footer'
+import NewTab from '../NewTab.astro'
+import {t} from '../../lib/i18n'
+
+interface Props {
+  footer: Footer
+  class?: string
+}
+const {footer, class: className} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<div class:list={['flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-xs text-muted', className]}>
+  <span>© {footer.year} {footer.siteTitle}</span>
+  {
+    (footer.privacyHref || footer.cookieChoices) && (
+      <span class="flex flex-wrap gap-x-6 gap-y-2">
+        {footer.privacyHref && (
+          <a href={footer.privacyHref} class="transition hover:text-ink">
+            {t('privacyPolicy', lang)}
+          </a>
+        )}
+        {footer.cookieChoices && (
+          <button type="button" data-cookie-choices class="transition hover:text-ink">
+            {t('cookieChoices', lang)}
+          </button>
+        )}
+      </span>
+    )
+  }
+  <a href="#main" class="transition hover:text-ink">{t('backToTop', lang)} <span aria-hidden="true">↑</span></a>
+  <a href="https://auguststrategy.com" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition hover:text-ink">
+    <Logo variant="icon" class="h-4 w-auto" />
+    {t('siteBy', lang)}
+    <NewTab />
+  </a>
+</div>

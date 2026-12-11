@@ -1,0 +1,96 @@
+---
+// Expanding media: a framed image or video that grows to fill the screen as
+// visitors scroll (src/motion/scroll-modules.ts). The section is tall and the
+// frame sticks to the screen while it grows.
+import Media from '../../components/Media.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+
+const {block} = Astro.props
+const hasMedia = block.media?.image?.asset || block.media?.video
+// The heading fits inside the starting frame (Starting size slider, % of the screen)
+const startSize = block.startSize ?? 40
+const split = block.heading && clean(block.headingStyle) !== 'fade'
+
+// Split style: break the heading at the word boundary nearest its middle
+function halves(text: string): [string, string] {
+  const words = text.trim().split(/\s+/)
+  if (words.length < 2) return [text, '']
+  let best = 1
+  let bestGap = Infinity
+  for (let i = 1; i < words.length; i++) {
+    const gap = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length)
+    if (gap < bestGap) [best, bestGap] = [i, gap]
+  }
+  return [words.slice(0, best).join(' '), words.slice(best).join(' ')]
+}
+const [left, right] = split ? halves(block.heading) : ['', '']
+// At the start both halves sit inside the frame, so each must fit in half of it:
+// shrink long headings to fit (about 0.55em per character), up to display size
+const longest = Math.max(left.length, right.length, 1)
+const splitSize = `max(1.5rem, min(var(--text-display), ${((startSize * 0.42) / (0.55 * longest)).toFixed(2)}vw))`
+---
+
+{
+  hasMedia && (
+    <Section block={block} width="full" spacing="none">
+      <div
+        data-expand
+        data-expand-size={block.startSize ?? 40}
+        data-expand-radius={block.rounding ?? 40}
+        class="relative h-[250svh] motion-reduce:flex motion-reduce:h-auto motion-reduce:flex-col"
+      >
+        <div class="sticky top-0 flex h-svh items-center justify-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:py-section">
+          <div data-expand-frame class="absolute inset-0 overflow-hidden bg-line motion-reduce:relative motion-reduce:mx-auto motion-reduce:aspect-video motion-reduce:w-[calc(100%-2.5rem)] motion-reduce:rounded-media">
+            <div data-expand-media class="h-full w-full [&_img]:h-full [&_img]:object-cover [&>*]:h-full">
+              <Media media={block.media} aspect={16 / 9} sizes="100vw" class="h-full" />
+            </div>
+          </div>
+          {
+            split && (
+              // Two halves meet in the middle, then slide out to the screen edges as the media grows
+              <h2
+                class="pointer-events-none absolute inset-x-0 z-10 flex items-center whitespace-nowrap font-display leading-none tracking-heading text-white mix-blend-difference motion-reduce:hidden"
+                style={`font-size:${splitSize}`}
+              >
+                <span class="flex w-1/2 justify-end pr-[0.12em]">
+                  <span data-expand-left class="inline-block text-right">{left}</span>
+                </span>
+                {right && (
+                  <span class="flex w-1/2 justify-start pl-[0.12em]">
+                    <span data-expand-right class="inline-block">{right}</span>
+                  </span>
+                )}
+              </h2>
+            )
+          }
+          {
+            block.heading && !split && (
+              <h2
+                data-expand-heading
+                class="pointer-events-none relative z-10 px-4 text-center text-title text-white mix-blend-difference motion-reduce:hidden"
+                style={`max-width:max(18rem, ${startSize - 4}vw)`}
+              >
+                {block.heading}
+              </h2>
+            )
+          }
+          {
+            block.caption && (
+              <p data-expand-caption class="absolute bottom-6 left-5 z-10 text-sm text-white opacity-0 mix-blend-difference md:left-10 motion-reduce:hidden">
+                {block.caption}
+              </p>
+            )
+          }
+        </div>
+        {/* Reduced motion: heading and caption sit around the media instead of over it */}
+        {block.heading && <h2 class="container-site hidden pt-section text-title motion-reduce:block motion-reduce:-order-1">{block.heading}</h2>}
+      </div>
+    </Section>
+  )
+}
+
+<script>
+  // Sets itself up on every page (src/lib/page.ts)
+  import '../../motion/scroll-modules'
+</script>

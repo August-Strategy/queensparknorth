@@ -1,0 +1,83 @@
+---
+// A case study (or a 404), in any language. Loaded by loadCaseStudy() in
+// src/lib/routes.ts; rendered by pages/<work>/[slug] and pages/fr/[...path].
+import Base from '../../layouts/Base.astro'
+import Modules from '../../modules/Modules.astro'
+import CaseStudyCard from '../CaseStudyCard.astro'
+import Media from '../Media.astro'
+import NotFound from '../NotFound.astro'
+import SanityImage from '../SanityImage.astro'
+import {t} from '../../lib/i18n'
+import type {Alternate} from '../../lib/routes'
+
+interface Props {
+  data: {settings: any; caseStudy: any}
+  preview: boolean
+  alternates: Alternate[]
+}
+
+const {data, preview, alternates} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+const item = data?.caseStudy
+const heroHasMedia = item?.hero?.image?.asset || item?.hero?.video
+const related = (item?.related ?? []).filter(Boolean)
+// Share card and search: fall back to the summary and the cover image
+const seo = item ? {...item.seo, description: item.seo?.description || item.summary, image: item.seo?.image?.asset ? item.seo.image : item.cover} : {noIndex: true}
+---
+
+<Base settings={data?.settings} title={item?.title ?? t('pageNotFound', lang)} seo={seo} preview={preview} alternates={alternates}>
+  {
+    item ? (
+      <article>
+        <header class="container-site pt-16 md:pt-24">
+          <div class="grid gap-8 md:grid-cols-12">
+            <div class="md:col-span-8">
+              {item.client && <p class="mb-6 text-sm uppercase tracking-[0.14em] text-muted">{item.client}</p>}
+              <h1 class="text-display" data-split>{item.title}</h1>
+            </div>
+            {item.summary && <p class="self-end text-lead text-muted md:col-span-4" data-reveal>{item.summary}</p>}
+          </div>
+          <dl class="mt-12 grid grid-cols-2 gap-6 border-t border-line py-6 text-sm sm:grid-cols-4">
+            {item.year && (
+              <div>
+                <dt class="text-muted">{t('year', lang)}</dt>
+                <dd class="mt-1">{item.year}</dd>
+              </div>
+            )}
+            {item.services?.length > 0 && (
+              <div class="col-span-2 sm:col-span-3">
+                <dt class="text-muted">{t('services', lang)}</dt>
+                <dd class="mt-1">{item.services.join(', ')}</dd>
+              </div>
+            )}
+          </dl>
+        </header>
+
+        <div class="container-site">
+          <div class="overflow-hidden rounded-media bg-line">
+            {heroHasMedia ? (
+              <Media media={item.hero} aspect={16 / 9} sizes="100vw" priority />
+            ) : (
+              <SanityImage image={item.cover} aspect={16 / 9} sizes="100vw" priority />
+            )}
+          </div>
+        </div>
+
+        <Modules modules={item.sections} startIndex={1} />
+
+        {related.length > 0 && (
+          <section class="container-site border-t border-line py-section">
+            <h2 class="mb-10 text-title">{t('moreWork', lang)}</h2>
+            <div class="grid gap-x-gutter gap-y-gutter-y cards-caption:gap-y-gutter md:grid-cols-2" data-reveal="stagger">
+              {related.map((caseStudy: any, i: number) => (
+                <CaseStudyCard item={caseStudy} index={i} />
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+    ) : (
+      <NotFound preview={preview} />
+    )
+  }
+</Base>

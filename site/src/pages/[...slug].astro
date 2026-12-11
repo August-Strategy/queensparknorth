@@ -1,0 +1,13 @@
+---
+// Every page built in Sanity's page builder, in English. "/" is the page chosen
+// in Site settings. French pages: pages/fr/[...path].astro.
+import Unavailable from '../components/Unavailable.astro'
+import PageTemplate from '../components/templates/PageTemplate.astro'
+import {loadPage} from '../lib/routes'
+
+const slug = Astro.params.slug
+const route = await loadPage(Astro, 'en', slug)
+if (route.redirect) return Astro.redirect(route.redirect, 301)
+---
+
+{route.unavailable ? <Unavailable /> : <PageTemplate data={route.data} preview={route.preview} alternates={route.alternates} home={!slug} />}

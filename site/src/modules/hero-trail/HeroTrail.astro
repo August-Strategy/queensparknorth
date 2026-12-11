@@ -1,0 +1,85 @@
+---
+// Hero · Image trail: full screen, a bold centred heading, and images that drop
+// along the cursor (src/motion/hero-trail.ts). Without a mouse, with reduced
+// motion, in preview or without JavaScript, the first six images sit still
+// around the heading instead. The images are decorative (alt="").
+import LinkButton from '../../components/LinkButton.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+
+const {block, index = 0} = Astro.props
+const Heading = index === 0 ? 'h1' : 'h2'
+const first = index === 0
+const images: any[] = (block.images ?? []).filter((image: any) => image?.asset)
+const size = Math.min(24, Math.max(10, block.imageSize ?? 15))
+const spacing = Math.min(200, Math.max(40, block.spacing ?? 90))
+const contrast = clean(block.tone) === 'contrast'
+
+// Resting spots around the heading (left %, top %, rotation), clear of the middle
+const spots = [
+  [6, 14, -4],
+  [74, 9, 3],
+  [2, 60, 3],
+  [80, 56, -3],
+  [24, 78, -2],
+  [60, 80, 4],
+]
+---
+
+<Section
+  block={block}
+  width="full"
+  spacing="none"
+  headerOver={first ? (contrast ? 'light' : 'clear') : undefined}
+  class:list={['relative overflow-hidden', first && 'hero-under-header']}
+  attrs={{'data-trail': '', 'data-trail-gap': String(spacing)}}
+>
+  <div class="relative isolate grid h-svh min-h-[34rem] place-items-center" style={`--trail-size:${size}vw`}>
+    <!-- Still images: phones, reduced motion, preview and no JavaScript -->
+    <div data-trail-scatter aria-hidden="true" class="absolute inset-0 -z-10" data-reveal="stagger">
+      {
+        images.slice(0, 6).map((image, i) => (
+          <div
+            class="absolute w-[clamp(7rem,var(--trail-size),16rem)] max-md:w-[clamp(5.5rem,24vw,8rem)]"
+            style={`left:${spots[i][0]}%;top:${spots[i][1]}%;rotate:${spots[i][2]}deg`}
+          >
+            <SanityImage image={image} sizes="(min-width: 768px) 20vw, 30vw" alt="" class="rounded-card" />
+          </div>
+        ))
+      }
+    </div>
+    <!-- Images the cursor trail copies from; never shown themselves -->
+    <div data-trail-pool hidden>
+      {images.map((image) => <SanityImage image={image} sizes="(min-width: 768px) 24vw, 30vw" alt="" />)}
+    </div>
+    <div data-trail-layer aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10"></div>
+
+    <div class="container-site text-center">
+      {block.eyebrow && <p class="mb-7 text-sm uppercase tracking-[0.14em] text-muted" data-reveal>{block.eyebrow}</p>}
+      <Heading
+        class:list={[
+          'mx-auto max-w-[14ch] whitespace-pre-line font-display text-[clamp(3.25rem,12vw,12rem)] font-strong leading-[0.9] tracking-heading',
+          block.invert && 'text-white mix-blend-difference',
+        ]}
+        data-split
+      >
+        {block.heading}
+      </Heading>
+      {
+        block.actions?.length > 0 && (
+          <div class="mt-10 flex flex-wrap justify-center gap-3" data-reveal>
+            {block.actions.map((link: any, i: number) => (
+              <LinkButton link={link} variant={i === 0 ? 'primary' : 'secondary'} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+</Section>
+
+<script>
+  // Sets itself up on every page (src/lib/page.ts)
+  import '../../motion/hero-trail'
+</script>

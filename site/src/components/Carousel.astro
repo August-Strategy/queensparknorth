@@ -1,0 +1,67 @@
+---
+import type {CarouselMotion} from '../lib/carousel'
+import {t} from '../lib/i18n'
+// Shared shell for every carousel module: labelled region, prev/next buttons,
+// counter and the track. Put each slide in the default slot as a direct child,
+// spread with slideAttrs(i, total) from lib/carousel.ts. The behaviour lives in
+// src/carousel/index.ts.
+
+interface Props {
+  /** Names the carousel for screen readers, e.g. "Case studies". */
+  label: string
+  loop?: boolean
+  /** From carouselMotion(block): parallax amount, direction and speed effect, or null for none. */
+  motion?: CarouselMotion
+  /** Where the buttons sit: beside the header (default) or under the slides. */
+  controls?: 'top' | 'bottom'
+  class?: string
+}
+
+const {label, loop = false, motion = null, controls = 'top', class: className} = Astro.props
+const button =
+  'inline-flex size-11 items-center justify-center rounded-button border border-line transition hover:border-ink aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:border-line'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<div
+  data-carousel
+  data-of={t('of', lang)}
+  data-loop={String(loop)}
+  data-drift={motion ? motion.amount : undefined}
+  data-drift-direction={motion?.direction}
+  data-speed-effect={motion ? motion.speed : undefined}
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+  class:list={['group/carousel flex flex-col', className]}
+>
+  <div class:list={['flex items-end justify-between gap-6', controls === 'top' ? 'mb-10' : 'order-last mt-8']}>
+    <div class="min-w-0"><slot name="header" /></div>
+    <div class="flex shrink-0 items-center gap-4 group-data-[carousel-static]/carousel:hidden" data-carousel-controls>
+      <span data-carousel-counter aria-hidden="true" class="text-sm tabular-nums text-muted"></span>
+      <button type="button" data-carousel-prev class={button}>
+        <span class="sr-only">{t('previousSlide', lang)}</span>
+        <span aria-hidden="true">←</span>
+      </button>
+      <button type="button" data-carousel-next class={button}>
+        <span class="sr-only">{t('nextSlide', lang)}</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Without JS: a native horizontal scroll with snap points -->
+  <div
+    data-carousel-track
+    class="-mx-1 flex snap-x snap-mandatory overflow-x-auto px-1 [scrollbar-width:none] group-data-[carousel-ready]/carousel:cursor-grab group-data-[carousel-ready]/carousel:snap-none group-data-[carousel-ready]/carousel:overflow-visible group-data-[carousel-ready]/carousel:select-none group-data-[carousel-ready]/carousel:active:cursor-grabbing"
+  >
+    <slot />
+  </div>
+
+  <p data-carousel-status aria-live="polite" class="sr-only"></p>
+</div>
+
+<script>
+  // Sets up every carousel on every page (see src/carousel/index.ts)
+  import '../carousel'
+</script>

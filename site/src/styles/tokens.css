@@ -1,0 +1,76 @@
+/*
+  Design tokens: the one file to restyle for each client.
+  Every module uses these through Tailwind classes (bg-paper, text-ink,
+  font-display, py-section...), so changing a value here re-themes the site.
+  Load client fonts in src/layouts/Base.astro (<head>) and name them below.
+*/
+@theme {
+  /* Colour */
+  --color-paper: #ffffff;
+  --color-ink: #141414;
+  --color-muted: #6e6e6e;
+  /* The panels of the page transition (Site settings → Layout & style → Page transition) */
+  --color-page-transition: var(--color-ink);
+  --color-line: #e6e6e6;
+  --color-accent: #141414;
+  /* Form field borders: at least 3:1 against the background */
+  --color-field: #8a8a8a;
+
+  /* Contrast sections swap paper and ink (see global.css) */
+  --color-paper-contrast: #141414;
+  --color-ink-contrast: #f5f5f5;
+  --color-muted-contrast: #a3a3a3;
+  --color-line-contrast: #2e2e2e;
+  --color-field-contrast: #6b6b6b;
+
+  /* Type */
+  --font-display: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  /* Italic words in the Editorial split hero; set a serif here for contrast */
+  --font-accent: var(--font-display);
+  /* Small uppercase captions, e.g. the Caption line card style (class font-label).
+     Set the client's monospace here, or var(--font-body) for no monospace. */
+  --font-label: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --text-display: clamp(2.75rem, 6.5vw, 6rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: var(--tracking-heading);
+  --text-title: clamp(2rem, 4vw, 3.5rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: var(--tracking-heading);
+  --text-lead: clamp(1.125rem, 1.6vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  /* Letter spacing for large type (class tracking-heading): the display and
+     title sizes and every big heading in the modules use it. Normal in this
+     version; a slightly negative value (e.g. -0.02em) tightens all of them. */
+  --tracking-heading: 0em;
+  /* The heaviest weight the theme uses (class font-strong): bold text,
+     <strong>, table headers and the boldest headings all use it. This
+     version tops out at medium; raise it per client if the brand wants bold. */
+  --font-weight-strong: 500;
+
+  /* Layout. Content width and corner rounding are set per site in
+     Site settings → Layout & style (Base.astro); these are the fallbacks. */
+  --container-site: 90rem;
+  --spacing-section: clamp(4rem, 9vw, 8rem);
+  /* Grid gap (Site settings → Layout & style): the space between cards,
+     gallery images and carousel slides (gap-gutter, gap-x-gutter, pr-gutter).
+     Rows of cards with captions under them add a little more (gap-y-gutter-y).
+     The asymmetric grid keeps its own wide, uneven spacing. */
+  --spacing-gutter: 1.5rem;
+  --spacing-gutter-y: calc(var(--spacing-gutter) + 2rem);
+
+  /* Corners: one base value, scaled to the size of the element so corners
+     look alike everywhere. Use the class for what the element is:
+     rounded-thumb (small inline thumbnails), rounded-field (inputs),
+     rounded-card (cards, grid and carousel images), rounded-media (large
+     single images and video), rounded-button (buttons and round icon buttons).
+     Avatars and decorative dots stay rounded-full. */
+  --radius-thumb: calc(var(--corner) * 0.5);
+  --radius-field: calc(var(--corner) * 0.75);
+  --radius-card: var(--corner);
+  --radius-media: calc(var(--corner) * var(--corner-media-scale));
+  --radius-button: var(--corner-button);
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}

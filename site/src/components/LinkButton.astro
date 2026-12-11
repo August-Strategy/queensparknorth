@@ -1,0 +1,38 @@
+---
+import {resolveLink, type LinkValue} from '../lib/links'
+import NewTab from './NewTab.astro'
+
+interface Props {
+  link: LinkValue
+  variant?: 'primary' | 'secondary' | 'text'
+  class?: string
+}
+
+const {link, variant = 'primary', class: className} = Astro.props
+const {href, newTab} = resolveLink(link)
+
+const styles = {
+  primary: 'bg-ink text-paper hover:opacity-85',
+  secondary: 'border border-current hover:bg-ink hover:text-paper hover:border-ink',
+  text: 'underline underline-offset-4 decoration-1 hover:decoration-2 px-0',
+}
+---
+
+{
+  link?.label ? (
+    <a
+      href={href}
+      target={newTab ? '_blank' : undefined}
+      rel={newTab ? 'noopener noreferrer' : undefined}
+      class:list={[
+        'inline-flex items-center gap-2 text-sm font-medium transition',
+        variant !== 'text' && 'rounded-button px-5 py-3',
+        styles[variant],
+        className,
+      ]}
+    >
+      {link.label}
+      {newTab && <NewTab />}
+    </a>
+  ) : null
+}

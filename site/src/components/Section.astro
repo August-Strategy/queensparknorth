@@ -1,0 +1,45 @@
+---
+import {clean} from '../lib/clean'
+
+interface Props {
+  block: {_type?: string; _key?: string; tone?: string | null; anchor?: string | null}
+  /** "contained" keeps content inside the page margins; "full" runs edge to edge. */
+  width?: 'contained' | 'full' | 'narrow'
+  class?: string
+  /** Vertical spacing. Hero and full-bleed media usually want "none". */
+  spacing?: 'default' | 'tight' | 'none'
+  /** Full-screen heroes: how the header looks while it sits over this section (src/nav/header-overlay.ts). */
+  headerOver?: 'light' | 'clear'
+  /** Extra attributes for the <section>, e.g. data-* hooks for a module's script. */
+  attrs?: Record<string, string | undefined>
+}
+
+const {block, width = 'contained', class: className, spacing = 'default', headerOver, attrs} = Astro.props
+const tone = clean(block.tone) || 'default'
+const anchor = clean(block.anchor) || undefined
+
+const inner = {
+  contained: 'container-site',
+  narrow: 'container-site max-w-3xl',
+  full: '',
+}[width]
+
+const pad = {
+  default: 'py-section',
+  tight: 'py-12 md:py-16',
+  none: '',
+}[spacing]
+---
+
+<section
+  id={anchor}
+  data-module={clean(block._type)}
+  data-tone={tone}
+  data-header-over={headerOver}
+  {...attrs}
+  class:list={['scroll-mt-24 bg-paper text-ink', pad, className]}
+>
+  <div class={inner}>
+    <slot />
+  </div>
+</section>

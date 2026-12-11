@@ -1,0 +1,41 @@
+---
+// Secondary links, contact details and social links shown inside menus.
+import type {Nav} from '../../lib/nav'
+import NewTab from '../NewTab.astro'
+
+interface Props {
+  nav: Nav
+  class?: string
+  align?: 'start' | 'center'
+}
+const {nav, class: className, align = 'start'} = Astro.props
+const center = align === 'center'
+---
+
+<div class:list={['flex flex-col gap-6 text-sm', center && 'items-center text-center', className]} data-menu-fade>
+  {
+    nav.secondary.length > 0 && (
+      <ul class:list={['flex flex-wrap gap-x-6 gap-y-2', center && 'justify-center']}>
+        {nav.secondary.map((link) => (
+          <li>
+            <a href={link.href} target={link.newTab ? '_blank' : undefined} class="text-muted transition hover:text-ink">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <div class:list={['flex flex-wrap gap-x-6 gap-y-2', center && 'justify-center']}>
+    {nav.email && <a href={`mailto:${nav.email}`} class="transition hover:text-muted">{nav.email}</a>}
+    {nav.phone && <span class="text-muted">{nav.phone}</span>}
+    {
+      nav.socials.map((social) => (
+        <a href={social.url} target="_blank" rel="noopener noreferrer" class="text-muted transition hover:text-ink">
+          {social.label}
+          <NewTab />
+        </a>
+      ))
+    }
+  </div>
+</div>

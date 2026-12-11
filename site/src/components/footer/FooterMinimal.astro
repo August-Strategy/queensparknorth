@@ -1,0 +1,68 @@
+---
+// Minimal: one quiet band on the page colour. For simple sites, or when the
+// last section of each page already carries a strong call to action.
+import Logo from '../brand/Logo.astro'
+import FooterCredit from './FooterCredit.astro'
+import type {Footer} from '../../lib/footer'
+import NewTab from '../NewTab.astro'
+import {t} from '../../lib/i18n'
+import {paths} from '../../lib/project'
+
+interface Props {
+  footer: Footer
+}
+const {footer} = Astro.props
+const small = 'transition hover:text-ink'
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<footer class="border-t border-line bg-paper text-ink">
+  <div class="container-site">
+    <div class="flex flex-col gap-8 py-10 md:flex-row md:items-center md:justify-between">
+      <a href={paths.home(lang)} aria-label={`${footer.siteTitle || 'Home'}, ${t('home', lang)}`} class="shrink-0">
+        <Logo variant="wordmark" class="h-7 w-auto" />
+      </a>
+
+      <div class="flex flex-col gap-4 text-sm text-muted md:flex-row md:items-center md:gap-10">
+        {
+          footer.links.length > 0 && (
+            <nav aria-label={t('footerNav', lang)}>
+              <ul class="flex flex-wrap gap-x-6 gap-y-2">
+                {footer.links.map((link) => (
+                  <li>
+                    <a href={link.href} target={link.newTab ? '_blank' : undefined} class={small}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+        {
+          (footer.email || footer.socials.length > 0) && (
+            <ul class="flex flex-wrap gap-x-6 gap-y-2">
+              {footer.email && (
+                <li>
+                  <a href={`mailto:${footer.email}`} class={small}>
+                    {footer.email}
+                  </a>
+                </li>
+              )}
+              {footer.socials.map((social) => (
+                <li>
+                  <a href={social.url} target="_blank" rel="noopener noreferrer" class={small}>
+                    {social.label}
+                <NewTab />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+
+    <FooterCredit footer={footer} class="border-t border-line py-5" />
+  </div>
+</footer>

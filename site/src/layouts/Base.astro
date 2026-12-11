@@ -1,0 +1,173 @@
+---
+import {VisualEditing} from '@sanity/astro/visual-editing'
+import {ClientRouter} from 'astro:transitions'
+import PageTransitions from '../components/PageTransitions.astro'
+import Announcement from '../components/Announcement.astro'
+import CookieNotice from '../components/CookieNotice.astro'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import {clean} from '../lib/clean'
+import {buildFooter} from '../lib/footer'
+import {project} from '../lib/project'
+import {urlFor} from '../lib/sanity/image'
+import {toJsonLd} from '../lib/structured-data'
+import {cardOptions} from '../lib/cards'
+import {pageTransition} from '../lib/page-transition'
+import {languages, locale, t} from '../lib/i18n'
+import type {Alternate} from '../lib/routes'
+import '../styles/global.css'
+
+interface Props {
+  settings: any
+  /** The page's own title, used when it has no SEO title. */
+  title?: string | null
+  seo?: {title?: string | null; description?: string | null; image?: any; noIndex?: boolean | null} | null
+  preview?: boolean
+  /** "article" for blog posts; everything else is a website page. */
+  ogType?: 'website' | 'article'
+  /** Structured data for search engines, built with src/lib/structured-data.ts. */
+  structuredData?: Record<string, unknown>[]
+  /** This page in each language (hreflang and the language switch); from src/lib/routes.ts. */
+  alternates?: Alternate[]
+}
+
+const {settings, title, seo, preview = false, ogType = 'website', structuredData = [], alternates = []} = Astro.props
+// The language this page is in: set by the route (src/lib/routes.ts), English otherwise
+const lang = Astro.locals.lang ?? 'en'
+Astro.locals.lang = lang
+Astro.locals.alternates = alternates
+const site = Astro.site ?? Astro.url.origin
+// hreflang: only when the page exists in more than one language
+const hreflang = languages.length > 1 && alternates.length > 1 ? alternates : []
+const fallback = settings?.seo ?? {}
+const siteTitle = clean(settings?.siteTitle) || ''
+const pageTitle = clean(seo?.title) || clean(title) || ''
+const fullTitle = pageTitle && pageTitle !== siteTitle ? `${pageTitle} | ${siteTitle}` : siteTitle || pageTitle
+const description = clean(seo?.description) || clean(fallback.description) || ''
+const shareImage = seo?.image?.asset ? seo.image : fallback.image?.asset ? fallback.image : null
+// Cropped to the share-card shape around the image's hotspot
+const ogImage = shareImage ? urlFor(shareImage).width(1200).height(630).fit('crop').url() : undefined
+const ogImageAlt = clean(shareImage?.alt) || ''
+const jsonLd = toJsonLd(structuredData)
+// /about and /about/ both work; the canonical is always without the slash
+const canonicalPath = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/'
+const canonical = new URL(canonicalPath, Astro.site ?? Astro.url.origin).toString()
+const noIndex = preview || Boolean(seo?.noIndex)
+// Layout & style from Site settings: written as CSS variables on <html>, so
+// every container, corner and grid gap follows them (see tokens.css)
+const between = (value: unknown, min: number, max: number) =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : null
+const containerWidth = between(settings?.containerWidth, 960, 2560)
+const cornerRadius = between(settings?.cornerRadius, 0, 40)
+const gridGap = between(settings?.gridGap, 0, 80)
+const buttonShape = clean(settings?.buttonShape) === 'corners' ? 'corners' : 'pill'
+const themeStyle = [
+  containerWidth !== null && `--container-site:${containerWidth / 16}rem`,
+  cornerRadius !== null && `--corner:${cornerRadius / 16}rem`,
+  gridGap !== null && `--spacing-gutter:${gridGap / 16}rem`,
+]
+  .filter(Boolean)
+  .join(';')
+// Card style for every case study card on this page (read in CaseStudyCaption.astro)
+const cards = cardOptions(settings, import.meta.env.DEV ? Astro.url.searchParams.get('cards') : null)
+Astro.locals.cards = cards
+// Page transition from Site settings. "none" leaves Astro's router out: plain page loads.
+// In development, ?transition=<name> tries one and sticks for the visit (a cookie), so it
+// plays on every link; ?transition=none goes back to Site settings' choice.
+let devTransition: string | null = null
+if (import.meta.env.DEV) {
+  const asked = Astro.url.searchParams.get('transition')
+  if (asked === 'none') Astro.cookies.delete('august-dev-transition', {path: '/'})
+  else if (asked) Astro.cookies.set('august-dev-transition', asked, {path: '/'})
+  devTransition = asked === 'none' ? null : (asked ?? Astro.cookies.get('august-dev-transition')?.value ?? null)
+}
+const transition = pageTransition(settings, devTransition, preview)
+const footer = buildFooter(settings, import.meta.env.DEV ? Astro.url.searchParams.get('footer') : null, lang)
+---
+
+<!doctype html>
+<html
+  lang={locale[lang].html}
+  data-preview={preview ? 'true' : 'false'}
+  data-buttons={buttonShape}
+  data-cards={cards.style}
+  data-page-transition={transition}
+  style={themeStyle || undefined}
+  transition:animate="none"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    {hreflang.map((a) => <link rel="alternate" hreflang={locale[a.lang].html} href={new URL(a.href, site).toString()} />)}
+    {hreflang.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(hreflang.find((a) => a.lang === 'en')?.href ?? hreflang[0].href, site).toString()} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {project.features.blog && siteTitle && <link rel="alternate" type="application/rss+xml" title={siteTitle} href="/rss.xml" />}
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content={ogType} />
+    {languages.length > 1 && <meta property="og:locale" content={locale[lang].og} />}
+    {siteTitle && <meta property="og:site_name" content={siteTitle} />}
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    <!-- Client fonts go here, e.g. a <link> to Google Fonts or a @font-face in tokens.css -->
+    <slot name="head" />
+    {transition !== 'none' && <ClientRouter />}
+    <!-- Hide animated elements before first paint (no flash), unless motion is off.
+         If the motion script never starts, show everything again after 3s. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement
+        if (root.dataset.preview === 'true' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        root.classList.add('motion-ready')
+        setTimeout(function () {
+          if (!root.classList.contains('motion-live')) root.classList.remove('motion-ready')
+        }, 3000)
+      })()
+    </script>
+  </head>
+  <body class="min-h-dvh bg-paper text-ink">
+    <PageTransitions />
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-3">{t('skipToContent', lang)}</a>
+    <Announcement settings={settings} />
+    <Header settings={settings} />
+    <!-- tabindex: after a page transition, focus moves here so keyboard users start from the new content -->
+    <main id="main" data-menu-inert tabindex="-1">
+      <slot />
+    </main>
+    <div data-menu-inert data-footer={footer.style}>
+      <Footer footer={footer} />
+    </div>
+
+    <CookieNotice settings={settings} />
+    <VisualEditing enabled={preview} />
+    {
+      preview && (
+        <a
+          href={`/api/draft-mode/disable?redirect=${encodeURIComponent(Astro.url.pathname)}`}
+          data-exit-preview
+          hidden
+          class="fixed bottom-4 right-4 z-50 rounded-full bg-ink px-4 py-2 text-sm text-paper shadow-lg"
+        >
+          Exit preview
+        </a>
+      )
+    }
+
+    <script>
+      import {initMotion} from '../motion'
+      initMotion()
+      // Show "Exit preview" only when the page is opened outside the Studio
+      const exit = document.querySelector<HTMLElement>('[data-exit-preview]')
+      if (exit && window.self === window.top) exit.hidden = false
+    </script>
+  </body>
+</html>

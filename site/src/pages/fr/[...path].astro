@@ -1,0 +1,61 @@
+---
+// Every French URL, when French is on (august.config.json → features.french):
+//   /fr                      the French home page (Site settings → Français)
+//   /fr/<slug>               a French page
+//   /fr/<projets>/<slug>     a French case study   } route words from
+//   /fr/<blogue>/<slug>      a French post          } routes.fr in august.config.json
+// Same loading and templates as the English routes (src/lib/routes.ts).
+import Unavailable from '../../components/Unavailable.astro'
+import NotFound from '../../components/NotFound.astro'
+import Base from '../../layouts/Base.astro'
+import CaseStudyTemplate from '../../components/templates/CaseStudyTemplate.astro'
+import PageTemplate from '../../components/templates/PageTemplate.astro'
+import PostTemplate from '../../components/templates/PostTemplate.astro'
+import {frenchOn, routeWords, t} from '../../lib/i18n'
+import {loadCaseStudy, loadNotFound, loadPage, loadPost} from '../../lib/routes'
+
+const parts = (Astro.params.path ?? '').split('/').filter(Boolean)
+const words = routeWords.fr
+
+// French switched off: /fr is an English 404
+const lang = frenchOn ? 'fr' : 'en'
+const kind = !frenchOn
+  ? 'missing'
+  : parts.length === 0
+    ? 'home'
+    : parts.length === 1
+      ? 'page'
+      : parts.length === 2 && parts[0] === words.caseStudies
+        ? 'caseStudy'
+        : parts.length === 2 && parts[0] === words.posts
+          ? 'post'
+          : 'missing'
+
+const route =
+  kind === 'home'
+    ? await loadPage(Astro, 'fr', undefined)
+    : kind === 'page'
+      ? await loadPage(Astro, 'fr', parts[0])
+      : kind === 'caseStudy'
+        ? await loadCaseStudy(Astro, 'fr', parts[1])
+        : kind === 'post'
+          ? await loadPost(Astro, 'fr', parts[1])
+          : await loadNotFound(Astro, lang)
+if (route.redirect) return Astro.redirect(route.redirect, 301)
+---
+
+{
+  route.unavailable ? (
+    <Unavailable />
+  ) : kind === 'home' || kind === 'page' ? (
+    <PageTemplate data={route.data as any} preview={route.preview} alternates={route.alternates} home={kind === 'home'} />
+  ) : kind === 'caseStudy' ? (
+    <CaseStudyTemplate data={route.data as any} preview={route.preview} alternates={route.alternates} />
+  ) : kind === 'post' ? (
+    <PostTemplate data={route.data as any} preview={route.preview} alternates={route.alternates} />
+  ) : (
+    <Base settings={(route.data as any)?.settings} title={t('pageNotFound', lang)} seo={{noIndex: true}} preview={route.preview}>
+      <NotFound preview={route.preview} />
+    </Base>
+  )
+}

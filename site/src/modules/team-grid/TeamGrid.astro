@@ -1,0 +1,43 @@
+---
+import SanityImage from '../../components/SanityImage.astro'
+import Section from '../../components/Section.astro'
+import NewTab from '../../components/NewTab.astro'
+import {clean} from '../../lib/clean'
+
+const {block} = Astro.props
+const members = (block.members ?? []).filter(Boolean)
+---
+
+<Section block={block}>
+  {
+    (block.heading || block.intro) && (
+      <div class="mb-12 max-w-3xl" data-reveal>
+        {block.heading && <h2 class="text-title">{block.heading}</h2>}
+        {block.intro && <p class="mt-4 text-lead text-muted">{block.intro}</p>}
+      </div>
+    )
+  }
+  <ul class="grid gap-x-gutter gap-y-gutter-y sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
+    {
+      members.map((member: any) => (
+        <li>
+          <div class="overflow-hidden rounded-card bg-line">
+            <SanityImage image={member.photo} aspect={4 / 5} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+          </div>
+          <p class="mt-4 font-medium">{member.name}</p>
+          {member.role && <p class="text-sm text-muted">{member.role}</p>}
+          {member.links?.length > 0 && (
+            <p class="mt-2 flex gap-3 text-sm">
+              {member.links.map((link: any) => (
+                <a href={clean(link.url)} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">
+                  {link.label}
+                  <NewTab />
+                </a>
+              ))}
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Section>

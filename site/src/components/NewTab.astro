@@ -1,0 +1,7 @@
+---
+import {t} from '../lib/i18n'
+// Tells screen reader users a link opens in a new tab. Put it inside the <a>.
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<span class="sr-only"> {t('opensNewTab', lang)}</span>

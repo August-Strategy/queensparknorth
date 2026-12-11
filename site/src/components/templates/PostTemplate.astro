@@ -1,0 +1,78 @@
+---
+// A blog post (or a 404), in any language. Loaded by loadPost() in
+// src/lib/routes.ts; rendered by pages/<blog>/[slug] and pages/fr/[...path].
+import Base from '../../layouts/Base.astro'
+import NotFound from '../NotFound.astro'
+import PostCard from '../PostCard.astro'
+import RichText from '../RichText.astro'
+import SanityImage from '../SanityImage.astro'
+import {clean} from '../../lib/clean'
+import {locale, t} from '../../lib/i18n'
+import type {Alternate} from '../../lib/routes'
+import {postSchema} from '../../lib/structured-data'
+
+interface Props {
+  data: {settings: any; post?: any; more?: any[]}
+  preview: boolean
+  alternates: Alternate[]
+}
+
+const {data, preview, alternates} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+const post = data?.post
+const date = post?.publishedAt ? new Date(clean(post.publishedAt)) : null
+const more = data?.more ?? []
+// Share card and search: fall back to the excerpt and the cover image
+const seo = post ? {...post.seo, description: post.seo?.description || post.excerpt, image: post.seo?.image?.asset ? post.seo.image : post.cover} : {noIndex: true}
+const origin = (Astro.site ?? Astro.url).origin
+const structuredData = post ? [postSchema(post, data?.settings, origin, new URL(Astro.url.pathname.replace(/\/+$/, ''), origin).toString())] : []
+---
+
+<Base
+  settings={data?.settings}
+  title={post?.title ?? t('pageNotFound', lang)}
+  seo={seo}
+  preview={preview}
+  ogType={post ? 'article' : 'website'}
+  structuredData={structuredData}
+  alternates={alternates}
+>
+  {
+    post ? (
+      <article class="pt-16 md:pt-24">
+        <header class="container-site max-w-4xl">
+          {date && (
+            <time datetime={date.toISOString()} class="text-sm text-muted">
+              {date.toLocaleDateString(locale[lang].html, {year: 'numeric', month: 'long', day: 'numeric'})}
+            </time>
+          )}
+          <h1 class="mt-4 text-title" data-split>{post.title}</h1>
+          {post.excerpt && <p class="mt-6 text-lead text-muted">{post.excerpt}</p>}
+          {post.author?.name && <p class="mt-6 text-sm">{t('by', lang)} {post.author.name}</p>}
+        </header>
+        {post.cover?.asset && (
+          <div class="container-site mt-12 max-w-6xl">
+            <div class="overflow-hidden rounded-media">
+              <SanityImage image={post.cover} aspect={16 / 9} sizes="(min-width: 1200px) 1152px, 100vw" priority />
+            </div>
+          </div>
+        )}
+        <div class="container-site max-w-4xl py-section">
+          <RichText value={post.body} />
+        </div>
+        {more.length > 0 && (
+          <section class="container-site border-t border-line py-section">
+            <h2 class="mb-10 text-title">{t('morePosts', lang)}</h2>
+            <div class="grid gap-x-gutter gap-y-gutter-y md:grid-cols-3">
+              {more.map((item: any) => (
+                <PostCard post={item} />
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+    ) : (
+      <NotFound preview={preview} />
+    )
+  }
+</Base>

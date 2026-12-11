@@ -1,0 +1,18 @@
+---
+import {clean} from '../../lib/clean'
+import {hrefFor} from '../../lib/project'
+import NewTab from '../NewTab.astro'
+
+const {node} = Astro.props
+const def = node?.markDef ?? {}
+const external = clean(def.href)
+const href = external || (def.internal ? hrefFor({...def.internal, slug: clean(def.internal.slug)}) : '#')
+const isOutside = Boolean(external && /^https?:/.test(external))
+---
+
+<a
+  href={href}
+  target={isOutside ? '_blank' : undefined}
+  rel={isOutside ? 'noopener noreferrer' : undefined}
+  class="underline underline-offset-4 decoration-1 hover:decoration-2"><slot />{isOutside && <NewTab />}</a
+>

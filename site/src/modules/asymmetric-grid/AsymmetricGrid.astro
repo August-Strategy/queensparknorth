@@ -1,0 +1,99 @@
+---
+// Asymmetric grid: case studies in uneven, staggered columns of mixed sizes.
+// On desktop the columns drift at different speeds (src/motion/portfolio.ts);
+// on phones it's one column with alternating widths.
+import LinkButton from '../../components/LinkButton.astro'
+import SanityImage from '../../components/SanityImage.astro'
+import Section from '../../components/Section.astro'
+import {clean} from '../../lib/clean'
+import {paths} from '../../lib/project'
+
+const {block} = Astro.props
+const limit = clean(block.mode) === 'selected' ? undefined : (block.limit ?? 6)
+const items = (block.items ?? []).filter(Boolean).slice(0, limit)
+const scatter = clean(block.pattern) === 'scatter'
+
+// Each column cycles through its own sizes, so no two neighbours match.
+// width: share of the column; aspect: image shape; align: which side it hugs.
+type Size = {width: string; aspect: number; align?: 'end'}
+const stagger: {offset: string; speed: number; sizes: Size[]}[] = [
+  {offset: '0', speed: 0, sizes: [{width: '100%', aspect: 4 / 5}, {width: '72%', aspect: 1, align: 'end'}, {width: '88%', aspect: 3 / 4}]},
+  {offset: '16vw', speed: 0.6, sizes: [{width: '80%', aspect: 3 / 4}, {width: '100%', aspect: 4 / 3}, {width: '70%', aspect: 4 / 5, align: 'end'}]},
+]
+const scattered: typeof stagger = [
+  {offset: '0', speed: 0, sizes: [{width: '100%', aspect: 3 / 4}, {width: '78%', aspect: 1, align: 'end'}]},
+  {offset: '14vw', speed: 0.8, sizes: [{width: '84%', aspect: 4 / 5, align: 'end'}, {width: '100%', aspect: 3 / 4}]},
+  {offset: '5vw', speed: 0.4, sizes: [{width: '90%', aspect: 1}, {width: '100%', aspect: 4 / 5}]},
+]
+const columns = scatter ? scattered : stagger
+const perColumn = columns.map((_, c) => items.filter((_: any, i: number) => i % columns.length === c))
+const sizes = scatter ? '(min-width: 768px) 30vw, 85vw' : '(min-width: 768px) 45vw, 85vw'
+---
+
+{
+  items.length > 0 && (
+    <Section block={block} class="overflow-x-clip">
+      <div class="mb-16 grid gap-6 md:grid-cols-12 md:items-end" data-reveal>
+        <div class="md:col-span-7">
+          <h2 class:list={['text-title', !block.heading && 'sr-only']}>{block.heading || 'Case studies'}</h2>
+          {block.intro && <p class="mt-4 text-lead text-muted">{block.intro}</p>}
+        </div>
+        {block.link?.label && (
+          <div class="md:col-span-5 md:text-right">
+            <LinkButton link={block.link} variant="text" />
+          </div>
+        )}
+      </div>
+
+      {/* Desktop: columns that drift */}
+      <div data-asym data-asym-drift={block.drift ?? 40} class:list={['hidden items-start gap-x-[5vw] md:grid', scatter ? 'grid-cols-3' : 'grid-cols-2']}>
+        {perColumn.map((columnItems: any[], c: number) => (
+          <div data-asym-col={columns[c].speed} class="grid gap-y-24 lg:gap-y-32" style={`padding-top:${columns[c].offset}`}>
+            {columnItems.map((item: any, n: number) => {
+              const size = columns[c].sizes[n % columns[c].sizes.length]
+              return (
+                <a
+                  href={paths.caseStudy(clean(item.slug), Astro.locals.lang)}
+                  class:list={['group block', size.align === 'end' && 'justify-self-end']}
+                  style={`width:${size.width}`}
+                  data-reveal
+                >
+                  <div class="overflow-hidden rounded-card bg-line">
+                    <div class="transition duration-700 ease-out-soft group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
+                      <SanityImage image={item.cover} alt="" aspect={size.aspect} sizes={sizes} />
+                    </div>
+                  </div>
+                  <div class="mt-4 flex items-baseline justify-between gap-4">
+                    <h3 class="text-xl font-medium">{item.title}</h3>
+                    {item.year && <span class="text-sm tabular-nums text-muted">{item.year}</span>}
+                  </div>
+                  {item.client && <p class="text-sm text-muted">{item.client}</p>}
+                </a>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+
+      {/* Phones: one column, widths alternating left and right */}
+      <div class="grid gap-y-16 md:hidden">
+        {items.map((item: any, i: number) => (
+          <a href={paths.caseStudy(clean(item.slug), Astro.locals.lang)} class:list={['group block', i % 2 ? 'ml-auto w-[82%]' : 'w-[92%]']} data-reveal>
+            <div class="overflow-hidden rounded-card bg-line">
+              <SanityImage image={item.cover} alt="" aspect={i % 3 === 1 ? 1 : 4 / 5} sizes="90vw" />
+            </div>
+            <div class="mt-3 flex items-baseline justify-between gap-4">
+              <h3 class="text-lg font-medium">{item.title}</h3>
+              {item.year && <span class="text-sm tabular-nums text-muted">{item.year}</span>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+<script>
+  // Sets itself up on every page (src/lib/page.ts)
+  import '../../motion/portfolio'
+</script>

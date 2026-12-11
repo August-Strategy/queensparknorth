@@ -1,0 +1,25 @@
+---
+import {PortableText} from 'astro-portabletext'
+import PtImage from './portable/PtImage.astro'
+import PtLink from './portable/PtLink.astro'
+import PtVideo from './portable/PtVideo.astro'
+
+interface Props {
+  value: any[] | null | undefined
+  class?: string
+}
+
+const {value, class: className} = Astro.props
+const components = {
+  type: {image: PtImage, video: PtVideo},
+  mark: {link: PtLink},
+}
+---
+
+{
+  value?.length ? (
+    <div class:list={['prose-site', className]}>
+      <PortableText value={value} components={components} />
+    </div>
+  ) : null
+}

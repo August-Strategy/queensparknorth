@@ -1,0 +1,37 @@
+---
+import LinkButton from '../../components/LinkButton.astro'
+import Media from '../../components/Media.astro'
+import Section from '../../components/Section.astro'
+
+const {block, index = 0} = Astro.props
+const Heading = index === 0 ? 'h1' : 'h2'
+const hasMedia = block.media?.image?.asset || block.media?.video
+// The first hero's media is the page's main image: shown at once, not faded in
+const revealMedia = index === 0 ? undefined : ''
+---
+
+<Section block={block} spacing="none" class="pt-16 md:pt-24">
+  <div class="max-w-5xl pb-12 md:pb-16">
+    {block.eyebrow && <p class="mb-6 text-sm uppercase tracking-[0.14em] text-muted" data-reveal>{block.eyebrow}</p>}
+    <Heading class="text-display whitespace-pre-line" data-split>{block.heading}</Heading>
+    {block.intro && <p class="mt-8 max-w-2xl text-lead text-muted" data-reveal>{block.intro}</p>}
+    {
+      block.actions?.length > 0 && (
+        <div class="mt-10 flex flex-wrap gap-3" data-reveal>
+          {block.actions.map((link: any, i: number) => (
+            <LinkButton link={link} variant={i === 0 ? 'primary' : 'secondary'} />
+          ))}
+        </div>
+      )
+    }
+  </div>
+  {
+    hasMedia && (
+      <div class="pb-section">
+        <div class="overflow-hidden rounded-media" data-reveal={revealMedia}>
+          <Media media={block.media} aspect={16 / 9} priority={index === 0} sizes="100vw" />
+        </div>
+      </div>
+    )
+  }
+</Section>

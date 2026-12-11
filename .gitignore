@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.wrangler/
+.sanity/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+studio/schema.json
+
+# Original photography and video stay local; only the resized web set is committed
+assets/High Resolution/
+assets/Video/
+
+# Dataset backups from npm run backup (contain all content; never commit)
+backups/

@@ -1,0 +1,33 @@
+---
+import Section from '../../components/Section.astro'
+import {t} from '../../lib/i18n'
+
+const {block} = Astro.props
+const services = (block.services ?? []).filter(Boolean)
+const lang = Astro.locals.lang ?? 'en'
+---
+
+<Section block={block}>
+  {!block.heading && <h2 class="sr-only">{t('services', lang)}</h2>}
+  <div class="grid gap-10 md:grid-cols-12">
+    {
+      (block.heading || block.intro) && (
+        <div class="md:col-span-4" data-reveal>
+          {block.heading && <h2 class="text-title">{block.heading}</h2>}
+          {block.intro && <p class="mt-4 text-muted">{block.intro}</p>}
+        </div>
+      )
+    }
+    <ul class:list={['divide-y divide-line border-y border-line', block.heading || block.intro ? 'md:col-span-8' : 'md:col-span-12']} data-reveal="stagger">
+      {
+        services.map((service: any, i: number) => (
+          <li class="grid gap-2 py-6 sm:grid-cols-[3rem_1fr_1.5fr] sm:gap-6">
+            <span class="text-sm text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="text-xl font-medium">{service.title}</h3>
+            {service.summary && <p class="text-muted">{service.summary}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Section>

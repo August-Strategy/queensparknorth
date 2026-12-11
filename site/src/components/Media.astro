@@ -1,0 +1,26 @@
+---
+import SanityImage from './SanityImage.astro'
+import Video from './Video.astro'
+import {clean} from '../lib/clean'
+
+interface Props {
+  media: {kind?: string; image?: any; video?: any} | null | undefined
+  aspect?: number
+  sizes?: string
+  class?: string
+  priority?: boolean
+  /** Cover the positioned parent (video) — images use class="absolute inset-0 h-full" */
+  fill?: boolean
+}
+
+const {media, aspect, sizes, class: className, priority, fill} = Astro.props
+const kind = clean(media?.kind) || 'image'
+---
+
+{
+  kind === 'video' ? (
+    <Video video={media?.video} aspect={aspect} class={className} priority={priority} fill={fill} />
+  ) : (
+    <SanityImage image={media?.image} aspect={aspect} sizes={sizes} class={className} priority={priority} />
+  )
+}

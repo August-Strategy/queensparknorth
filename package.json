@@ -1,0 +1,35 @@
+{
+  "name": "august-astro-base",
+  "private": true,
+  "version": "0.1.0",
+  "description": "August Strategy starter for agency and marketing sites: Astro + Sanity, modular page builder, live preview.",
+  "type": "module",
+  "workspaces": [
+    "site",
+    "studio"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n site,studio -c blue,magenta \"npm run dev -w site\" \"npm run dev -w studio\"",
+    "dev:site": "npm run dev -w site",
+    "dev:studio": "npm run dev -w studio",
+    "build": "npm run build -w studio && npm run build -w site",
+    "check": "npm run check -w site && npm run schema -w studio",
+    "typegen": "npm run typegen -w studio",
+    "new-project": "node scripts/new-project.mjs",
+    "seed": "node scripts/seed.mjs",
+    "webhook": "node scripts/webhook.mjs",
+    "backup": "node scripts/backup.mjs",
+    "deploy:studio": "npm run deploy -w studio",
+    "handbook": "npm --prefix handbook run dev",
+    "handbook:build": "npm --prefix handbook run build",
+    "handbook:preview": "npm --prefix handbook run build && npm --prefix handbook run preview",
+    "handbook:shots": "node scripts/module-shots.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "playwright-core": "^1.65.0"
+  }
+}

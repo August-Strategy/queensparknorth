@@ -1,0 +1,15 @@
+---
+import RichText from '../../components/RichText.astro'
+import Section from '../../components/Section.astro'
+
+const {block} = Astro.props
+---
+
+<Section block={block}>
+  <div class="grid gap-8 md:grid-cols-12">
+    {block.heading && <h2 class="text-title md:col-span-4" data-reveal>{block.heading}</h2>}
+    <div class:list={[block.heading ? 'md:col-span-8' : 'md:col-span-8 md:col-start-3']} data-reveal>
+      <RichText value={block.body} />
+    </div>
+  </div>
+</Section>
