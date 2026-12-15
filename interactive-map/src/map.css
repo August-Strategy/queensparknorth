@@ -53,7 +53,7 @@
 .qpn-map .sty button:focus-visible{outline:2px solid #141414;outline-offset:2px}
 .qpn-map .grain{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
 .qpn-map .stage.wc .grain{opacity:1}
-.qpn-map .glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;mix-blend-mode:soft-light;background:radial-gradient(120% 90% at 22% 0%,rgba(255,214,160,.75) 0,rgba(255,226,190,.25) 38%,rgba(120,130,190,.28) 100%)}
+.qpn-map .glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;mix-blend-mode:soft-light;background:radial-gradient(120% 90% at 22% 0%,rgba(255,214,160,.75) 0,rgba(255,226,190,.25) 38%,rgba(120,130,190,.28) 100%);-webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 48%,#000 40%,transparent 88%);mask-image:radial-gradient(ellipse 60% 62% at 50% 48%,#000 40%,transparent 88%)}
 .qpn-map .stage.render .glow{opacity:1}
 .qpn-map .stage.render canvas#qpn-c{filter:contrast(1.07) saturate(1.04)}
 .qpn-map .stage.wc .skey,.qpn-map .stage.wc .sty{box-shadow:0 1px 6px rgba(60,60,40,.08)}

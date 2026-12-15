@@ -744,7 +744,7 @@ let library=null;
 if(dev){const {createLibrary}=await import('./library.js');if(!alive)return api;library=createLibrary({$,reduce,MODELS,T,VARS,EZNAME,EZ,woodMat,RUN,getStyle:()=>style});window.__qpn.lib=library;disposers.push(()=>library.dispose())}
 focusKey=key=>{const zi=data.zones.findIndex(z=>z.key===key);if(zi>=0){focusZone(zi);return true}const fi=data.features.findIndex(f=>f.key===key);if(fi>=0){focusFeature(fi);return true}if(key==null)focusZone(-1);return false};
 function applyStyle(n){if(!STY[n])n='render';style=n;const S=STY[n];
- WASH.value=S.wash;REND.value=S.render?1:0;bg.set(S.bg);scene.fog.color.set(S.bg);FOGK[0]=S.fog[0];FOGK[1]=S.fog[1];
+ WASH.value=S.wash;REND.value=S.render?1:0;bg.set(S.clear||S.bg);scene.fog.color.set(S.clear||S.bg);FOGK[0]=S.fog[0];FOGK[1]=S.fog[1];
  for(const k in S.ground)if(GM[k])GM[k].color.set(S.ground[k]);
  edgeWc.opacity=S.edgeWc;edgeMat.color.set(S.edge[0]);edgeMat.opacity=S.edge[1];
  shade.visible=!S.render;shadeR.visible=!!S.render;(S.render?shadeR:shade).material.color.set(S.shade[0]);(S.render?shadeR:shade).material.opacity=S.shade[1];sun.intensity=S.sun;
