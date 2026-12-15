@@ -620,8 +620,8 @@ let lastZoneBtn=null;
 function openDrawer(Z,extra='',key=-1){const imgs=Z.images||[];
     dbody.innerHTML=(imgs.length?`<div class="gal" id="qpn-gal">${imgs.map((m,k)=>`<img src="${esc(m.src)}"${m.srcset?` srcset="${esc(m.srcset)}" sizes="(max-width: 600px) 100vw, 560px"`:''} alt="${esc(m.alt||'')}" loading="lazy">`).join('')}</div>`:'')+
       (imgs.length>1?`<div class="gnav"><button type="button" data-g="-1" aria-label="${esc(TXT.prevImage)}">&larr;</button><span id="qpn-gcount">1 / ${imgs.length}</span><button type="button" data-g="1" aria-label="${esc(TXT.nextImage)}">&rarr;</button></div>`:'')+
-      (Z.status?`<span class="kind" style="${imgs.length?'':'margin-top:74px'}">${esc(TXT.status[Z.status]||Z.status)}</span>`:'')+
-      `<h2 id="qpn-dname" tabindex="-1" style="${!imgs.length&&!Z.status?'margin-top:74px':''}">${esc(Z.name)}</h2>`+(Z.summary?`<p class="ld">${esc(Z.summary)}</p>`:'')+
+      (Z.status?`<span class="kind" style="${imgs.length?'':'margin-top:84px'}">${esc(TXT.status[Z.status]||Z.status)}</span>`:'')+
+      `<h2 id="qpn-dname" tabindex="-1" style="${!imgs.length&&!Z.status?'margin-top:84px':''}">${esc(Z.name)}</h2>`+(Z.summary?`<p class="ld">${esc(Z.summary)}</p>`:'')+
       (Z.facts&&Z.facts.length?`<div class="facts">${Z.facts.map(f=>`<div><strong>${esc(f.value)}</strong>${esc(f.label)}</div>`).join('')}</div>`:'')+
       (Z.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')+extra+
       (Z.href?`<p class="more"><a href="${esc(Z.href)}">${esc(TXT.viewMore)}<span class="vh"> ${esc(TXT.about)} ${esc(Z.name)}</span></a></p>`:'')+
