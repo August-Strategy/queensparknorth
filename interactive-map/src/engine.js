@@ -19,7 +19,9 @@ let alive = true, raf = 0, focusKey = () => false
 const disposers = [], timers = new Set(), listeners = new AbortController(), signal = listeners.signal
 const later = (fn, ms) => {const id = setTimeout(() => {timers.delete(id); if (alive) fn()}, ms); timers.add(id)}
 const TXT = {...DEFAULT_STRINGS, ...strings, status: {...DEFAULT_STRINGS.status, ...strings?.status}}
-fontFamily ||= getComputedStyle(root).fontFamily || 'system-ui, sans-serif'
+fontFamily ||= '"Haskoy", system-ui, sans-serif'
+// street names are painted into textures, so wait for the map font first
+try{await Promise.race([document.fonts.load(`500 54px ${fontFamily.split(',')[0]}`),new Promise(r=>setTimeout(r,1500))])}catch(e){}
 const api = {
   /** Fly to a landmark and open its panel; focus(null) goes back to the whole park. */
   focus: (key) => focusKey(key),
@@ -95,7 +97,7 @@ const TX={5:[aggTex(11,7000,1.2,3.4,90,190,140,0),7.0,.55],   // resin-bound / p
           6:[aggTex(23,9000,1,2.6,95,175,135,0),5.0,.45],  // sand / fine granular
           2:[aggTex(37,1400,5,12,80,205,130,.45),6.0,.55],   // gravel beds
           7:[aggTex(53,12000,.8,2,70,170,125,0),6.0,.3]};  // asphalt
-let style='model';const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],roadLabels=[],FOGK=[1,1.9];
+let style='render';const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],roadLabels=[],FOGK=[1,1.9];
 function groundMat(color,kind){const m=new THREE.MeshBasicMaterial({color,depthWrite:false});m.customProgramCacheKey=()=>'ground'+kind;
   m.onBeforeCompile=sh=>{sh.uniforms.grassMap={value:grass};sh.uniforms.aggMap={value:(TX[kind]||TX[5])[0]};sh.uniforms.uWash=WASH;sh.uniforms.uRend=REND;sh.uniforms.swardMap={value:sward};sh.uniforms.flowerMap={value:flowers};sh.uniforms.paveMap={value:paveTex};
     sh.vertexShader='varying vec2 vWp;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xz;');
@@ -437,10 +439,10 @@ function paintOutside(){const S=SEAS[season];for(const c of outside){c.userData.
 const BLD=await loadJSON(assets.buildings);if(!alive)return api;
 const BCOL={stone:'#d8ccb4',brick:'#ad6c52',concrete:'#c2bfb7',glass:'#9aaab4',other:'#d9d5cb'},BROOF={stone:'#9c948a',brick:'#7d6a60',concrete:'#b3b0a8',glass:'#a9b2b6',other:'#c4c0b6'};
 const NAMEDCOL={'Ontario Legislative Building':'#b98d78','Whitney Block':'#cfc1a8','Hart House':'#cdbfa3','Soldiers\' Tower':'#cdbfa3','Victoria College':'#a9705a'};
-const bMats=[];const bKinds=['stone','brick','concrete','glass','other'];const BW={},BWp={},BR={};
-for(const k of bKinds){BW[k]=facadeTex(k,false);BWp[k]=facadeTex(k,true)}
+const bMats=[];const bKinds=['stone','brick','concrete','glass','other'];const BWp={},BR={};
+for(const k of bKinds)BWp[k]=facadeTex(k,true)
 const roofCache={},wallCache={};
-function wallMat(k,colr){const key=k+colr;if(!wallCache[key]){const m=new THREE.MeshLambertMaterial({color:colr,map:BW[k]});m.userData={k,col:colr};wallCache[key]=m;bMats.push(m)}return wallCache[key]}
+function wallMat(k,colr){const key=k+colr;if(!wallCache[key]){const m=new THREE.MeshLambertMaterial({color:colr,map:BWp[k]});m.userData={k,col:colr};wallCache[key]=m;bMats.push(m)}return wallCache[key]}
 function roofMat(k){if(!roofCache[k]){const m=new THREE.MeshLambertMaterial({color:BROOF[k]});m.userData={roof:k};roofCache[k]=m;bMats.push(m)}return roofCache[k]}
 const shp=(P,H)=>{const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z)));for(const h of (H||[]))sh.holes.push(new THREE.Path(h.map(([x,z])=>new THREE.Vector2(x,-z))));return sh};
 for(const b of BLD){
@@ -713,14 +715,14 @@ if(dev)window.__qpn={R:renderer,cam,goto:(x,z,d)=>{lookT.set(x,0,z);dzT=d;dirty=
 let library=null;
 if(dev){const {createLibrary}=await import('./library.js');if(!alive)return api;library=createLibrary({$,reduce,MODELS,T,VARS,EZNAME,EZ,woodMat,RUN,getStyle:()=>style});window.__qpn.lib=library;disposers.push(()=>library.dispose())}
 focusKey=key=>{const zi=data.zones.findIndex(z=>z.key===key);if(zi>=0){focusZone(zi);return true}const fi=data.features.findIndex(f=>f.key===key);if(fi>=0){focusFeature(fi);return true}if(key==null)focusZone(-1);return false};
-function applyStyle(n){if(!STY[n])n='model';style=n;const S=STY[n];
+function applyStyle(n){if(!STY[n])n='render';style=n;const S=STY[n];
  WASH.value=S.wash;REND.value=S.render?1:0;bg.set(S.bg);scene.fog.color.set(S.bg);FOGK[0]=S.fog[0];FOGK[1]=S.fog[1];
  for(const k in S.ground)if(GM[k])GM[k].color.set(S.ground[k]);
  edgeWc.opacity=S.edgeWc;edgeMat.color.set(S.edge[0]);edgeMat.opacity=S.edge[1];
  shade.visible=!S.render;shadeR.visible=!!S.render;(S.render?shadeR:shade).material.color.set(S.shade[0]);(S.render?shadeR:shade).material.opacity=S.shade[1];sun.intensity=S.sun;
  {const az=THREE.MathUtils.degToRad(S.az||218),el=THREE.MathUtils.degToRad(S.el||58);SUND.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el));
   if(S.render&&(!rimMesh||rimMesh.userData.az!==az)){buildRims(az);rimMesh.userData.az=az}if(rimMesh)rimMesh.visible=!!S.render;fitShadow(true)}hemi.intensity=S.hemi;hemi.color.set(S.sky);hemi.groundColor.set(S.gnd);sun.color.set(S.sunC);
- SEAS.summer.cols=S.trees.slice();OUT_COLS=S.out.slice();for(const m of [crownMat,outCrown,...Object.values(ezLeafMats)]){m.emissive.set(S.emiC||'#8a9d76');m.emissiveIntensity=S.emi}outCrown.opacity=.7;bldMat.color.set(S.bld);for(const m of bMats){if(m.userData.roof){m.color.set(n==='wc'?'#f4efe4':BROOF[m.userData.roof])}else{m.color.set(n==='wc'?'#fdfcf8':m.userData.col);m.map=(n==='model'?BW:BWp)[m.userData.k];m.needsUpdate=true}}bldEdge.color.set(S.bldE[0]);bldEdge.opacity=S.bldE[1];
+ SEAS.summer.cols=S.trees.slice();OUT_COLS=S.out.slice();for(const m of [crownMat,outCrown,...Object.values(ezLeafMats)]){m.emissive.set(S.emiC||'#8a9d76');m.emissiveIntensity=S.emi}outCrown.opacity=.7;bldMat.color.set(S.bld);for(const m of bMats){if(m.userData.roof){m.color.set(n==='wc'?'#f4efe4':BROOF[m.userData.roof])}else{m.color.set(n==='wc'?'#fdfcf8':m.userData.col);m.map=BWp[m.userData.k];m.needsUpdate=true}}bldEdge.color.set(S.bldE[0]);bldEdge.opacity=S.bldE[1];
  // the city around the park: S.city = [fade toward the background, desaturation], so the park stays the focus
  {const [cf,cd]=S.city||[0,0],hsl={};const calm=c=>{c.getHSL(hsl);c.setHSL(hsl.h,hsl.s*(1-cd),hsl.l);return c.lerp(bg,cf)};
   for(const m of bMats){calm(m.color);m.emissive.copy(bg).multiplyScalar(cf*.35)}
@@ -738,8 +740,8 @@ function applyStyle(n){if(!STY[n])n='model';style=n;const S=STY[n];
  const el=$('grain');el.style.background=`url(${g.toDataURL()})`;el.style.mixBlendMode='normal';
  el.style.backgroundBlendMode='normal';}
 root.querySelectorAll('.sty button').forEach(b=>b.addEventListener('click',()=>applyStyle(b.dataset.s)));
-// the site ships the Render style; dev mode can switch with the toggle or #model / #watercolour in the URL
-applyStyle(!dev?'render':location.hash==='#watercolour'?'wc':location.hash==='#model'?'model':'render');
+// the site ships the Render style; dev mode can switch to Watercolour with the toggle or #watercolour in the URL
+applyStyle(dev&&location.hash==='#watercolour'?'wc':'render');
 if(dev)window.__qpn.applyStyle=applyStyle;
 }
 
@@ -801,7 +803,7 @@ function markup(dev, TXT) {
   <div class="grain" id="qpn-grain" aria-hidden="true"></div>
   <div class="glow" aria-hidden="true"></div>
   ${dev ? `<button type="button" class="libbtn" id="qpn-libbtn" aria-haspopup="dialog">Model library</button>
-  <div class="sty" role="group" aria-label="Render style"><button type="button" data-s="model" aria-pressed="false">Model</button><button type="button" data-s="wc" aria-pressed="false">Watercolour</button><button type="button" data-s="render" aria-pressed="true">Render</button></div>` : ''}
+  <div class="sty" role="group" aria-label="Render style"><button type="button" data-s="render" aria-pressed="true">Render</button><button type="button" data-s="wc" aria-pressed="false">Watercolour</button></div>` : ''}
   <div class="flat"><img id="qpn-flat" src="" alt="${esc(TXT.planAlt)}"></div>
   <div class="zl" id="qpn-fl"></div>
   <div class="zl" id="qpn-zl"></div>
