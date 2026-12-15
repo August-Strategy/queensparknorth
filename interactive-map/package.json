@@ -1,0 +1,15 @@
+{
+  "name": "@qpn/interactive-map",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Queen's Park North 3D park map (Three.js), mounted by the site's Park map module.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./stand-in": "./src/stand-in.ts",
+    "./keys": "./src/keys.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

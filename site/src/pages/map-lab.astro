@@ -1,0 +1,33 @@
+---
+// Development only: the park map on its own, full screen, with the design tools on
+// (style toggle, Model library, deck source notes). No Sanity needed. `npm run map` opens it.
+// In production this page is a 404.
+import {standInLandmarks} from '@qpn/interactive-map/stand-in'
+import {inlineJson, mapStrings} from '../modules/park-map/map-data'
+
+if (!import.meta.env.DEV) return new Response(null, {status: 404})
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Park map lab</title>
+    <style is:global>
+      html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; }
+    </style>
+  </head>
+  <body>
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Park map lab</h1>
+    <div id="map" style="height:100vh"></div>
+    <script type="application/json" id="map-data" set:html={inlineJson({landmarks: standInLandmarks, strings: mapStrings('en')})} />
+    <script>
+      import {mountParkMap} from '@qpn/interactive-map'
+      const {landmarks, strings} = JSON.parse(document.getElementById('map-data')!.textContent!)
+      // window.__map: the mounted map, for trying focus(key) and destroy() from the console
+      mountParkMap(document.getElementById('map')!, {landmarks, strings, dev: true}).then((map) => Object.assign(window, {__map: map}))
+    </script>
+  </body>
+</html>

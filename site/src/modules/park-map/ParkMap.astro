@@ -1,0 +1,31 @@
+---
+// Full-screen 3D park map (@qpn/interactive-map). The map loads when the section comes near the
+// screen; until then, and without WebGL or JavaScript, the list of places below stands in for it.
+import Section from '../../components/Section.astro'
+import {t} from '../../lib/i18n'
+import {inlineJson, mapLandmarks, mapStrings} from './map-data'
+
+const {block} = Astro.props
+const lang = Astro.locals.lang ?? 'en'
+const landmarks = mapLandmarks()
+const heading = block.heading || t('mapHeading', lang)
+---
+
+<Section block={block} width="full" spacing="none" class="overflow-x-clip" attrs={{'data-park-map': ''}}>
+  <h2 class="sr-only">{heading}</h2>
+  {block.summary && <p class="sr-only">{block.summary}</p>}
+  <div data-park-map-root class="relative h-svh min-h-[34rem] w-full">
+    <div class="container-site flex h-full flex-col justify-end py-section" data-park-map-fallback>
+      <h3 class="text-lead">{t('mapPlaces', lang)}</h3>
+      <ul class="mt-4 grid gap-x-gutter gap-y-2 text-muted sm:grid-cols-2 lg:grid-cols-3">
+        {landmarks.map((l) => <li>{l.href ? <a href={l.href}>{l.name}</a> : l.name}</li>)}
+      </ul>
+    </div>
+  </div>
+  <script type="application/json" data-park-map-data set:html={inlineJson({landmarks, strings: mapStrings(lang)})} />
+</Section>
+
+<script>
+  // Sets itself up on every page (src/lib/page.ts)
+  import './park-map'
+</script>

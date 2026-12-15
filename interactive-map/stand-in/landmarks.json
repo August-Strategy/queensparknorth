@@ -1,0 +1,306 @@
+[
+ {
+  "key": "tree-walk",
+  "name": "Tree Walk",
+  "type": "zone",
+  "status": null,
+  "summary": "An elevated path that rises gently through the Learning Forest, shaped to pass the park’s large mature trees and the new understory below.",
+  "facts": [
+   {
+    "value": "116 m",
+    "label": "Length"
+   },
+   {
+    "value": "2.7 m",
+    "label": "Highest point"
+   },
+   {
+    "value": "2 m",
+    "label": "Width"
+   },
+   {
+    "value": "5%",
+    "label": "Slope"
+   }
+  ],
+  "body": [
+   "Rising at an accessible slope, the view changes constantly as visitors wind along the route.",
+   "The outlook at the walk’s highest point is a new gathering space in a clearing of the forest. Fixed seating offers a moment of rest, and open space allows for lectures or small gatherings.",
+   "Planting around the walk is inspired by Indigenous companion planting. Oaks support moth and butterfly larvae, flowering shrubs give early nectar to pollinators, and fallen wood shelters amphibians and small mammals."
+  ],
+  "images": [
+   "render-tree-walk-01",
+   "render-tree-walk-02",
+   "render-tree-walk-03",
+   "render-tree-walk-04"
+  ],
+  "source": "Deck pages 11 to 16"
+ },
+ {
+  "key": "commemorative-garden",
+  "name": "Commemorative Garden",
+  "type": "zone",
+  "status": null,
+  "summary": "A series of garden rooms honouring Hilary Weston, Lieutenant Governor of Ontario from 1997 to 2002, who admired the park from her office in the Legislature.",
+  "facts": [],
+  "body": [
+   "The garden is a place for exploration, respite and enjoyment for all, made of distinct rooms: the Tapestry Garden, the Fountain Garden around the reimagined Austin Floyd Fountain, a labyrinth, and the Garden of Service and Reflection.",
+   "The rose garden reflects Mrs. Weston’s interest in literacy and her love of roses, with space for quiet reading and contemplation. Roses in soft, muted colours are paired with blues such as lavender and nepeta.",
+   "In the plan revised for Council, the rooms were repositioned and reduced to limit impacts on tree roots and protection zones."
+  ],
+  "images": [
+   "render-commemorative-garden"
+  ],
+  "source": "Deck pages 17 to 20"
+ },
+ {
+  "key": "the-heart",
+  "name": "The Heart",
+  "type": "zone",
+  "status": null,
+  "summary": "The centre of the park, where activity is concentrated, with planting pushing in to define the space.",
+  "facts": [],
+  "body": [
+   "Program elements read as extensions of the landscape that emerge as they approach the Heart.",
+   "An interactive water feature forms an undulating landscape with moving water, jets and fog. A seat-wall-height performance platform grows out of the planting, a place for small musical performances and civic happenings.",
+   "Seating boulders invite people to explore the restoration planting, and a permeable resin-bound plaza holds movable furniture. Limestone and granite, chosen to age gracefully, recall where Southern Ontario’s limestone meets the Canadian Shield."
+  ],
+  "images": [
+   "render-heart-01",
+   "render-heart-02",
+   "render-heart-winter"
+  ],
+  "source": "Deck pages 21 to 31"
+ },
+ {
+  "key": "cafe-and-washrooms",
+  "name": "Café and washrooms",
+  "type": "zone",
+  "status": null,
+  "summary": "An elegant timber café that sits in harmony with its site, with views out to the landscape around it, and a washroom within view of the Heart.",
+  "facts": [],
+  "body": [
+   "The café aims for indoor and outdoor seating through the seasons and a simple year-round menu that is accessible to all: a destination and a pit stop.",
+   "It sits southeast of the Heart, in an area without mature trees, and is placed to keep clear of the subway tunnel below. A handful of young trees planted in 2019 are candidates for transplanting elsewhere in the park."
+  ],
+  "images": [
+   "render-cafe-exterior",
+   "render-cafe-interior",
+   "render-washroom",
+   "model-cafe-plan"
+  ],
+  "source": "Deck pages 32 to 36 and the café tree impact diagram"
+ },
+ {
+  "key": "highlanders-memorial",
+  "name": "Highlanders Memorial",
+  "type": "feature",
+  "status": "existing",
+  "summary": "An existing memorial at the north end of the park.",
+  "facts": [],
+  "body": [
+   "It stays where it is in the concept plan approved by Council."
+  ],
+  "images": [],
+  "source": "p4"
+ },
+ {
+  "key": "welcome-and-wayfinding-area",
+  "name": "Welcome and wayfinding area",
+  "type": "feature",
+  "status": "new",
+  "summary": "A permeable welcome and wayfinding area at the north entrance, off Hoskin Avenue.",
+  "facts": [],
+  "body": [
+   "At the entrances, gateway seat walls give people a place to pause and mark the way into the park."
+  ],
+  "images": [],
+  "source": "p4, p55"
+ },
+ {
+  "key": "al-purdy-statue",
+  "name": "Al Purdy statue",
+  "type": "feature",
+  "status": "existing",
+  "summary": "The existing statue of the poet Al Purdy, beside one of the park’s most popular lawns.",
+  "facts": [],
+  "body": [
+   "The new performance platform in the Heart sits on axis with the Al Purdy lawn.",
+   "The Heart’s stonework draws on the line where the limestone of Southern Ontario meets the granite of the Canadian Shield, the site of Purdy’s poem The Country North of Belleville."
+  ],
+  "images": [],
+  "source": "p4, p25, p29"
+ },
+ {
+  "key": "flexible-lawn",
+  "name": "Flexible lawn",
+  "type": "feature",
+  "status": "existing",
+  "summary": "Popular open lawns are kept, and the lawn is improved and made more inviting.",
+  "facts": [],
+  "body": [
+   "Picnic tables dot the softscape, in groups and on their own."
+  ],
+  "images": [],
+  "source": "p5, p8, p55"
+ },
+ {
+  "key": "restoration-zones",
+  "name": "Restoration zones",
+  "type": "feature",
+  "status": "new",
+  "summary": "Planting modelled on a White Oak Savanna, to grow the next generation of hundred-year-old trees.",
+  "facts": [],
+  "body": [
+   "In the first year, temporary fences go up, understory species are planted and invasives are removed. A platform lets visitors step into the zone and could carry interpretive material.",
+   "By year five the savanna is established and young trees are growing, and the public has watched the process all along."
+  ],
+  "images": [
+   "render-understory-year1",
+   "render-understory-year15"
+  ],
+  "source": "p7, p8, p10"
+ },
+ {
+  "key": "permeable-tree-grove",
+  "name": "Permeable tree grove",
+  "type": "feature",
+  "status": "new",
+  "summary": "A grove with movable seating, on axis with the Heart and the performance platform.",
+  "facts": [],
+  "body": [
+   "Movable furniture can be rearranged for the season, the time of day or the kind of gathering."
+  ],
+  "images": [
+   "furniture-movable-seating"
+  ],
+  "source": "p25, p55"
+ },
+ {
+  "key": "performance-platform",
+  "name": "Performance platform",
+  "type": "feature",
+  "status": "new",
+  "summary": "A simple plane at seat-wall height that grows out of the planting beside it.",
+  "facts": [],
+  "body": [
+   "A place for small musical performances and other civic happenings."
+  ],
+  "images": [],
+  "source": "p25"
+ },
+ {
+  "key": "interactive-water-feature",
+  "name": "Interactive water feature",
+  "type": "feature",
+  "status": "new",
+  "summary": "An undulating landscape of moving water, jets and fog.",
+  "facts": [],
+  "body": [
+   "Limestone and granite are chosen to last and to age gracefully, each in its own way."
+  ],
+  "images": [
+   "render-heart-01"
+  ],
+  "source": "p21, p29"
+ },
+ {
+  "key": "seating-boulders",
+  "name": "Seating boulders",
+  "type": "feature",
+  "status": "new",
+  "summary": "Boulders set in and near the planting, for sitting and exploring.",
+  "facts": [],
+  "body": [
+   "They invite people into the restoration planting around the Heart."
+  ],
+  "images": [
+   "material-boulder"
+  ],
+  "source": "p26, p55"
+ },
+ {
+  "key": "running-path",
+  "name": "Running path",
+  "type": "feature",
+  "status": "existing",
+  "summary": "The running path that circles the park is kept and improved, as one continuous loop.",
+  "facts": [],
+  "body": [
+   "Today it is a loosely defined gravel path. The improved path is immersed in planting, inviting people to walk, run, or pause on fixed seating along the way.",
+   "The planting gives a sense of enclosure while staying porous, connecting to the gateways and lawns with views in and out.",
+   "On this map the loop is about 840 m around, measured from the concept plan."
+  ],
+  "images": [
+   "render-active-loop"
+  ],
+  "source": "p4, p55, p67, p68"
+ },
+ {
+  "key": "king-edward-vii-sculpture",
+  "name": "King Edward VII sculpture",
+  "type": "feature",
+  "status": "relocated",
+  "summary": "Moved from the centre of the park to the southeast corner, to make room for people in the Heart.",
+  "facts": [],
+  "body": [
+   "It becomes a key feature of the Wellesley Street and Queen’s Park Crescent East gateway. The horse and plinth come down to grade, where people can get close to it.",
+   "The strategy was developed with Indigenous and heritage specialists. The new setting avoids underground utilities and existing tree protection zones."
+  ],
+  "images": [
+   "render-king-edward",
+   "photo-archive"
+  ],
+  "source": "p62"
+ },
+ {
+  "key": "wellesley-streetscape",
+  "name": "Wellesley streetscape",
+  "type": "feature",
+  "status": "new",
+  "summary": "Streetscape upgrades along Wellesley Street, at the park’s south edge.",
+  "facts": [],
+  "body": [],
+  "images": [],
+  "source": "p4"
+ },
+ {
+  "key": "fountain-garden",
+  "name": "Fountain Garden",
+  "type": "feature",
+  "status": "new",
+  "summary": "A garden room around the reimagined Austin Floyd Fountain.",
+  "facts": [],
+  "body": [
+   "It has been made slightly smaller to reduce impacts on tree roots."
+  ],
+  "images": [],
+  "source": "p19"
+ },
+ {
+  "key": "labyrinth",
+  "name": "Labyrinth",
+  "type": "feature",
+  "status": "new",
+  "summary": "A labyrinth in the Commemorative Garden.",
+  "facts": [],
+  "body": [
+   "It has been shifted away from roots and reduced slightly."
+  ],
+  "images": [],
+  "source": "p19"
+ },
+ {
+  "key": "garden-of-service-and-reflection",
+  "name": "Garden of Service and Reflection",
+  "type": "feature",
+  "status": "new",
+  "summary": "A garden room with a reflecting pool and a red sandstone bench.",
+  "facts": [],
+  "body": [
+   "It was reworked to avoid dead ends and to connect through to Wellesley Street."
+  ],
+  "images": [],
+  "source": "p19"
+ }
+]

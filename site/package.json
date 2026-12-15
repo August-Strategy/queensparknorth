@@ -16,6 +16,7 @@
     "@astrojs/vercel": "^11.0.20",
     "@mux/mux-player": "^3.14.1",
     "@mux/mux-video": "^0.31.6",
+    "@qpn/interactive-map": "*",
     "@sanity/astro": "^3.6.0",
     "@sanity/client": "^8.15.0",
     "@sanity/image-url": "^2.1.1",
