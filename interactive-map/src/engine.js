@@ -95,7 +95,7 @@ const TX={5:[aggTex(11,7000,1.2,3.4,90,190,140,0),7.0,.55],   // resin-bound / p
           6:[aggTex(23,9000,1,2.6,95,175,135,0),5.0,.45],  // sand / fine granular
           2:[aggTex(37,1400,5,12,80,205,130,.45),6.0,.55],   // gravel beds
           7:[aggTex(53,12000,.8,2,70,170,125,0),6.0,.3]};  // asphalt
-let style='model';const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],FOGK=[1,1.9];
+let style='model';const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],roadLabels=[],FOGK=[1,1.9];
 function groundMat(color,kind){const m=new THREE.MeshBasicMaterial({color,depthWrite:false});m.customProgramCacheKey=()=>'ground'+kind;
   m.onBeforeCompile=sh=>{sh.uniforms.grassMap={value:grass};sh.uniforms.aggMap={value:(TX[kind]||TX[5])[0]};sh.uniforms.uWash=WASH;sh.uniforms.uRend=REND;sh.uniforms.swardMap={value:sward};sh.uniforms.flowerMap={value:flowers};sh.uniforms.paveMap={value:paveTex};
     sh.vertexShader='varying vec2 vWp;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xz;');
@@ -225,11 +225,11 @@ const edgeWc=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opaci
    const mid=F[Math.floor(n*(/Crescent$/.test(R.name)?.5:.62))];const cv2=document.createElement('canvas');cv2.width=1024;cv2.height=96;const c2=cv2.getContext('2d');
    c2.font=`500 54px ${fontFamily}`;c2.fillStyle='rgba(255,255,255,.9)';c2.textAlign='center';c2.textBaseline='middle';c2.fillText(R.name.toUpperCase().split('').join(String.fromCharCode(8202)),512,50);
    const tx=new THREE.CanvasTexture(cv2);tx.anisotropy=8;tx.colorSpace=THREE.SRGBColorSpace;
-   const lab=new THREE.Mesh(new THREE.PlaneGeometry(32,3).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
+   const lab=new THREE.Mesh(new THREE.PlaneGeometry(32,3).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));roadLabels.push(lab.material);
    let ang=Math.atan2(-mid.tz,mid.tx);if(Math.abs(ang)>Math.PI/2)ang+=Math.PI;lab.rotation.y=ang;lab.position.set(mid.x+mid.nx*(mid.w*.22),.03,mid.z+mid.nz*(mid.w*.22));lab.renderOrder=-8;scene.add(lab)});
  const lmat=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
  for(const [pts,c,o] of [[curbPts,'#ffffff',.95],[dashPts,'#f4f2ea',.8]]){const lm=lmat(c,o);roadLines.push(lm);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const l=new THREE.LineSegments(g,lm);l.renderOrder=-9;scene.add(l)}
- const zg=new THREE.PlaneGeometry(.55,3.2).rotateX(-Math.PI/2);const zm=new THREE.InstancedMesh(zg,new THREE.MeshBasicMaterial({color:'#f6f5ef',transparent:true,opacity:.9,depthWrite:false}),zebra.length);
+ const zg=new THREE.PlaneGeometry(.55,3.2).rotateX(-Math.PI/2);const zmat=new THREE.MeshBasicMaterial({color:'#f6f5ef',transparent:true,opacity:.9,depthWrite:false});roadLabels.push(zmat);const zm=new THREE.InstancedMesh(zg,zmat,zebra.length);
  const mz=new THREE.Matrix4(),qz=new THREE.Quaternion();zebra.forEach(([x,z,a],k)=>{qz.setFromAxisAngle(new THREE.Vector3(0,1,0),a);mz.compose(new THREE.Vector3(x,.025,z),qz,new THREE.Vector3(1,1,1));zm.setMatrixAt(k,mz)});zm.renderOrder=-8;scene.add(zm);
 }
 // ---------- Tree Walk: raised boardwalk swept along the centreline traced from the plan (walk.json)
@@ -721,8 +721,12 @@ function applyStyle(n){if(!STY[n])n='model';style=n;const S=STY[n];
  {const az=THREE.MathUtils.degToRad(S.az||218),el=THREE.MathUtils.degToRad(S.el||58);SUND.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el));
   if(S.render&&(!rimMesh||rimMesh.userData.az!==az)){buildRims(az);rimMesh.userData.az=az}if(rimMesh)rimMesh.visible=!!S.render;fitShadow(true)}hemi.intensity=S.hemi;hemi.color.set(S.sky);hemi.groundColor.set(S.gnd);sun.color.set(S.sunC);
  SEAS.summer.cols=S.trees.slice();OUT_COLS=S.out.slice();for(const m of [crownMat,outCrown,...Object.values(ezLeafMats)]){m.emissive.set(S.emiC||'#8a9d76');m.emissiveIntensity=S.emi}outCrown.opacity=.7;bldMat.color.set(S.bld);for(const m of bMats){if(m.userData.roof){m.color.set(n==='wc'?'#f4efe4':BROOF[m.userData.roof])}else{m.color.set(n==='wc'?'#fdfcf8':m.userData.col);m.map=(n==='model'?BW:BWp)[m.userData.k];m.needsUpdate=true}}bldEdge.color.set(S.bldE[0]);bldEdge.opacity=S.bldE[1];
+ // the city around the park: S.city = [fade toward the background, desaturation], so the park stays the focus
+ {const [cf,cd]=S.city||[0,0],hsl={};const calm=c=>{c.getHSL(hsl);c.setHSL(hsl.h,hsl.s*(1-cd),hsl.l);return c.lerp(bg,cf)};
+  for(const m of bMats){calm(m.color);m.emissive.copy(bg).multiplyScalar(cf*.35)}
+  if(GM.asph)calm(GM.asph.color);if(GM.outlawn&&cf){GM.outlawn.color.getHSL(hsl);GM.outlawn.color.setHSL(hsl.h,hsl.s*(1-cd*.8),hsl.l).lerp(bg,cf*.4)}if(cf)OUT_COLS=OUT_COLS.map(c=>'#'+calm(new THREE.Color(c)).getHexString());bldEdge.opacity*=1-cf*.6;
+  roadLines.forEach((m,i)=>m.opacity=S.road[i%2]*(1-cf*.6));roadLabels.forEach(m=>m.opacity=.9*(1-cf*.6))}
  for(const m of ARCH)m.color.copy(m.userData.c0).lerp(new THREE.Color('#fdfcf8'),n==='wc'?.28:0);
- roadLines.forEach((m,i)=>m.opacity=S.road[i%2]);
  paint();paintOutside();
  stage.classList.toggle('wc',n==='wc');stage.classList.toggle('render',n==='render');
  root.querySelectorAll('.sty button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===n)));
