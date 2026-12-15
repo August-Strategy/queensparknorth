@@ -82,7 +82,7 @@ const PARK={cx:-8,cz:-2,ax:108,az:156};
 const parkR=(x,z)=>Math.hypot((x-PARK.cx)/PARK.ax,(z-PARK.cz)/PARK.az);
 // the traced plan ends 312.6 m east/west and 176.1 m north/south of the origin; everything also fades out just before that edge
 const PLAN=[312.6,176.1],planEdge=(x,z)=>Math.max(Math.abs(x)-PLAN[0],Math.abs(z)-PLAN[1]);
-const edgeNoise=(x,z)=>{const h=Math.sin(x*.043+z*.021)*.5+Math.sin(x*.017-z*.051+1.7)*.35+Math.sin(x*.11+z*.083)*.15;return h*.16};
+const edgeNoise=(x,z)=>{const h=Math.sin(x*.043+z*.021)*.5+Math.sin(x*.017-z*.051+1.7)*.35+Math.sin(x*.11+z*.083)*.15;return h*.24};
 if(!THREE.ShaderChunk.fog_vertex.includes('vFogW')){
  THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n#endif';
  THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogW = ( inverse( viewMatrix ) * vec4( mvPosition.xyz, 1.0 ) ).xz;\n#endif';
@@ -90,12 +90,12 @@ if(!THREE.ShaderChunk.fog_vertex.includes('vFogW')){
  THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
 	vec2 fq = vFogW;
 	float fe = length( ( fq - vec2( ${PARK.cx.toFixed(1)}, ${PARK.cz.toFixed(1)} ) ) / vec2( ${PARK.ax.toFixed(1)}, ${PARK.az.toFixed(1)} ) );
-	fe += ( sin( fq.x * .043 + fq.y * .021 ) * .5 + sin( fq.x * .017 - fq.y * .051 + 1.7 ) * .35 + sin( fq.x * .11 + fq.y * .083 ) * .15 ) * .16;
+	fe += ( sin( fq.x * .043 + fq.y * .021 ) * .5 + sin( fq.x * .017 - fq.y * .051 + 1.7 ) * .35 + sin( fq.x * .11 + fq.y * .083 ) * .15 ) * .24;
 	#ifdef FOG_EXP2
 		float fogFactor = 1.0 - exp( - fogDensity * fogDensity * fe * fe );
 	#else
 		float fogFactor = smoothstep( fogNear, fogFar, fe );
-		fogFactor = max( fogFactor, smoothstep( -26.0, -2.0, max( abs( fq.x ) - 312.6, abs( fq.y ) - 176.1 ) + ( fe - length( ( fq - vec2( ${PARK.cx.toFixed(1)}, ${PARK.cz.toFixed(1)} ) ) / vec2( ${PARK.ax.toFixed(1)}, ${PARK.az.toFixed(1)} ) ) ) * 40.0 ) );
+		fogFactor = max( fogFactor, smoothstep( -30.0, 4.0, max( abs( fq.x ) - 312.6, abs( fq.y ) - 176.1 ) + ( fe - length( ( fq - vec2( ${PARK.cx.toFixed(1)}, ${PARK.cz.toFixed(1)} ) ) / vec2( ${PARK.ax.toFixed(1)}, ${PARK.az.toFixed(1)} ) ) ) * 40.0 ) );
 	#endif
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
 #endif`}
@@ -451,7 +451,7 @@ function paint(){
 }
 const outside=[],outCrown=crownMat.clone(),outWood=woodMat.clone();outCrown.transparent=true;outCrown.opacity=.7;outCrown.depthWrite=false;outWood.transparent=true;outWood.opacity=0;outWood.visible=false;outWood.depthWrite=false;
 {const groups=[0,2,4,1];const lists=groups.map(()=>[]);seed=5;
- data.outside.filter(([x,z])=>parkR(x,z)+edgeNoise(x,z)<FOGK[1]&&planEdge(x,z)<-8).forEach(([x,z,r])=>lists[Math.floor(rnd()*groups.length)].push({x,z,r,h:Math.min(22,6+r*1.5)*(.9+rnd()*.2),rot:rnd()*6.28,tone:rnd()}));
+ data.outside.filter(([x,z])=>parkR(x,z)+edgeNoise(x,z)<FOGK[1]&&planEdge(x,z)<2).forEach(([x,z,r])=>lists[Math.floor(rnd()*groups.length)].push({x,z,r,h:Math.min(22,6+r*1.5)*(.9+rnd()*.2),rot:rnd()*6.28,tone:rnd()}));
  lists.forEach((list,gi)=>{if(!list.length)return;const v=VARS[groups[gi]];
   const c=new THREE.InstancedMesh(v.crown,outCrown,list.length),w=new THREE.InstancedMesh(v.wood,outWood,list.length);c.renderOrder=w.renderOrder=2;
   list.forEach((t,k)=>{q.setFromAxisAngle(up,t.rot);m4.compose(p3.set(t.x,0,t.z),q,s3.set(t.r,t.h,t.r));c.setMatrixAt(k,m4);w.setMatrixAt(k,m4)});
@@ -471,7 +471,7 @@ function roofMat(k){if(!roofCache[k]){const m=new THREE.MeshLambertMaterial({col
 const shp=(P,H)=>{const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z)));for(const h of (H||[]))sh.holes.push(new THREE.Path(h.map(([x,z])=>new THREE.Vector2(x,-z))));return sh};
 for(const b of BLD){
   // the city thins out away from the park: buildings past the fade are left out altogether
-  {let cx=0,cz=0;for(const p of b.p){cx+=p[0];cz+=p[1]}cx/=b.p.length;cz/=b.p.length;if(parkR(cx,cz)+edgeNoise(cx,cz)>FOGK[1]+.05||planEdge(cx,cz)>-8)continue}
+  {let cx=0,cz=0;for(const p of b.p){cx+=p[0];cz+=p[1]}cx/=b.p.length;cz/=b.p.length;if(parkR(cx,cz)+edgeNoise(cx,cz)>FOGK[1]+.05||planEdge(cx,cz)>2)continue}
   const k=b.mat==='stone'||b.mat==='brick'||b.mat==='concrete'||b.mat==='glass'?b.mat:(b.h>30?'concrete':'other');
   const colr=NAMEDCOL[b.n]||BCOL[k],H=b.h*.9;
   const g=new THREE.ExtrudeGeometry(shp(b.p,b.holes),{depth:H,bevelEnabled:false,curveSegments:2});g.rotateX(-Math.PI/2);
@@ -679,8 +679,8 @@ setSun();paint();paintOutside();
 
 let px=0,py=0,tpx=0,tpy=0;
 // overview: pulled back far enough that the city fades out on every side, the south end included
-const HOME_DZ=1.2;
-const home=new THREE.Vector3(-8,0,6),look=home.clone(),lookT=home.clone(),L=new THREE.Vector3();
+const HOME_DZ=1.1;
+const home=new THREE.Vector3(-8,0,3),look=home.clone(),lookT=home.clone(),L=new THREE.Vector3();
 let dz=HOME_DZ,dzT=HOME_DZ,zoneOn=-1,zoneHover=-1;
 function placeCam(){
   const aspect=stage.clientWidth/stage.clientHeight;
