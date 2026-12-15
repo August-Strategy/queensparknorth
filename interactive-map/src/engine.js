@@ -80,6 +80,8 @@ scene=new THREE.Scene();const bg=new THREE.Color('#f1f2ed');scene.background=bg;
 // fog.near / fog.far are in park radii (1 = park edge); STY sets them.
 const PARK={cx:-8,cz:-2,ax:108,az:156};
 const parkR=(x,z)=>Math.hypot((x-PARK.cx)/PARK.ax,(z-PARK.cz)/PARK.az);
+// the traced plan ends 312.6 m east/west and 176.1 m north/south of the origin; everything also fades out just before that edge
+const PLAN=[312.6,176.1],planEdge=(x,z)=>Math.max(Math.abs(x)-PLAN[0],Math.abs(z)-PLAN[1]);
 const edgeNoise=(x,z)=>{const h=Math.sin(x*.043+z*.021)*.5+Math.sin(x*.017-z*.051+1.7)*.35+Math.sin(x*.11+z*.083)*.15;return h*.16};
 if(!THREE.ShaderChunk.fog_vertex.includes('vFogW')){
  THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n#endif';
@@ -93,6 +95,7 @@ if(!THREE.ShaderChunk.fog_vertex.includes('vFogW')){
 		float fogFactor = 1.0 - exp( - fogDensity * fogDensity * fe * fe );
 	#else
 		float fogFactor = smoothstep( fogNear, fogFar, fe );
+		fogFactor = max( fogFactor, smoothstep( -26.0, -2.0, max( abs( fq.x ) - 312.6, abs( fq.y ) - 176.1 ) + ( fe - length( ( fq - vec2( ${PARK.cx.toFixed(1)}, ${PARK.cz.toFixed(1)} ) ) / vec2( ${PARK.ax.toFixed(1)}, ${PARK.az.toFixed(1)} ) ) ) * 40.0 ) );
 	#endif
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
 #endif`}
@@ -303,7 +306,7 @@ shade.rotation.x=-Math.PI/2;shade.position.y=.05;shade.receiveShadow=true;scene.
 // render style: shadows multiply the ground, so paving goes violet-grey and grass goes deep blue-green, as in the design team's renders
 const shadeR=new THREE.Mesh(shade.geometry,new THREE.ShadowMaterial({color:'#6f7d96',opacity:.92}));
 shadeR.material.blending=THREE.CustomBlending;shadeR.material.blendSrc=THREE.DstColorFactor;shadeR.material.blendDst=THREE.ZeroFactor;
-shadeR.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );','gl_FragColor = vec4( mix( vec3( 1.0 ), color, opacity * ( 1.0 - getShadowMask() ) ), 1.0 );')};
+shadeR.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',THREE.ShaderChunk.fog_fragment.replace('mix( gl_FragColor.rgb, fogColor, fogFactor )','mix( gl_FragColor.rgb, vec3( 1.0 ), fogFactor )')).replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );','gl_FragColor = vec4( mix( vec3( 1.0 ), color, opacity * ( 1.0 - getShadowMask() ) ), 1.0 );')};
 shadeR.rotation.x=-Math.PI/2;shadeR.position.y=.05;shadeR.receiveShadow=true;shadeR.visible=false;scene.add(shadeR);
 
 const hemi=new THREE.HemisphereLight('#f4f6ee','#7c8468',2.0);scene.add(hemi);
@@ -448,7 +451,7 @@ function paint(){
 }
 const outside=[],outCrown=crownMat.clone(),outWood=woodMat.clone();outCrown.transparent=true;outCrown.opacity=.7;outCrown.depthWrite=false;outWood.transparent=true;outWood.opacity=0;outWood.visible=false;outWood.depthWrite=false;
 {const groups=[0,2,4,1];const lists=groups.map(()=>[]);seed=5;
- data.outside.filter(([x,z])=>parkR(x,z)+edgeNoise(x,z)<FOGK[1]).forEach(([x,z,r])=>lists[Math.floor(rnd()*groups.length)].push({x,z,r,h:Math.min(22,6+r*1.5)*(.9+rnd()*.2),rot:rnd()*6.28,tone:rnd()}));
+ data.outside.filter(([x,z])=>parkR(x,z)+edgeNoise(x,z)<FOGK[1]&&planEdge(x,z)<-8).forEach(([x,z,r])=>lists[Math.floor(rnd()*groups.length)].push({x,z,r,h:Math.min(22,6+r*1.5)*(.9+rnd()*.2),rot:rnd()*6.28,tone:rnd()}));
  lists.forEach((list,gi)=>{if(!list.length)return;const v=VARS[groups[gi]];
   const c=new THREE.InstancedMesh(v.crown,outCrown,list.length),w=new THREE.InstancedMesh(v.wood,outWood,list.length);c.renderOrder=w.renderOrder=2;
   list.forEach((t,k)=>{q.setFromAxisAngle(up,t.rot);m4.compose(p3.set(t.x,0,t.z),q,s3.set(t.r,t.h,t.r));c.setMatrixAt(k,m4);w.setMatrixAt(k,m4)});
@@ -468,7 +471,7 @@ function roofMat(k){if(!roofCache[k]){const m=new THREE.MeshLambertMaterial({col
 const shp=(P,H)=>{const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z)));for(const h of (H||[]))sh.holes.push(new THREE.Path(h.map(([x,z])=>new THREE.Vector2(x,-z))));return sh};
 for(const b of BLD){
   // the city thins out away from the park: buildings past the fade are left out altogether
-  {let cx=0,cz=0;for(const p of b.p){cx+=p[0];cz+=p[1]}cx/=b.p.length;cz/=b.p.length;if(parkR(cx,cz)+edgeNoise(cx,cz)>FOGK[1]+.05)continue}
+  {let cx=0,cz=0;for(const p of b.p){cx+=p[0];cz+=p[1]}cx/=b.p.length;cz/=b.p.length;if(parkR(cx,cz)+edgeNoise(cx,cz)>FOGK[1]+.05||planEdge(cx,cz)>-8)continue}
   const k=b.mat==='stone'||b.mat==='brick'||b.mat==='concrete'||b.mat==='glass'?b.mat:(b.h>30?'concrete':'other');
   const colr=NAMEDCOL[b.n]||BCOL[k],H=b.h*.9;
   const g=new THREE.ExtrudeGeometry(shp(b.p,b.holes),{depth:H,bevelEnabled:false,curveSegments:2});g.rotateX(-Math.PI/2);
@@ -639,7 +642,7 @@ function focusFeature(j){const f=data.features[j];featOn=j;zoneOn=-1;hideGone=tr
   openDrawer(f,'',TOUR.findIndex(e=>e.t==='f'&&e.i===j));paintZones()}
 function goTour(k){const n=TOUR.length,e=TOUR[(k+n)%n];if(e.t==='z'){lastZoneBtn=zbtn[e.i];focusZone(e.i)}else{lastZoneBtn=fbtn[e.i];focusFeature(e.i)}}
 function focusZone(i){zoneOn=i;featOn=-1;hideGone=i>=0;paint();
-  if(i<0){lookT.copy(home);dzT=1;drawer.classList.remove('open');later(()=>{if(zoneOn<0)drawer.hidden=true},450);if(lastZoneBtn)lastZoneBtn.focus({preventScroll:true});onSelect&&onSelect(null)}
+  if(i<0){lookT.copy(home);dzT=HOME_DZ;drawer.classList.remove('open');later(()=>{if(zoneOn<0)drawer.hidden=true},450);if(lastZoneBtn)lastZoneBtn.focus({preventScroll:true});onSelect&&onSelect(null)}
   else{const Z=data.zones[i];const wide=stage.clientWidth>800;
     const C=Z.fc||Z.c,dzz=Z.zoom||Math.max(.3,Math.max(Z.rx,Z.rz)/120),rr=dzz*80;lookT.set(C[0]+(wide?rr*(Z.zoom?1:1.35):0),0,C[1]+(wide?0:rr*.9));dzT=dzz;
     const inZ=T.filter(tr=>zoneAt(tr.x,tr.z)===i),c=STATUS.map((s,k)=>inZ.filter(tr=>tr.st===k).length);
@@ -675,8 +678,10 @@ function setSun(){
 setSun();paint();paintOutside();
 
 let px=0,py=0,tpx=0,tpy=0;
-const home=new THREE.Vector3(-8,0,-2),look=home.clone(),lookT=home.clone(),L=new THREE.Vector3();
-let dz=1,dzT=1,zoneOn=-1,zoneHover=-1;
+// overview: pulled back far enough that the city fades out on every side, the south end included
+const HOME_DZ=1.2;
+const home=new THREE.Vector3(-8,0,6),look=home.clone(),lookT=home.clone(),L=new THREE.Vector3();
+let dz=HOME_DZ,dzT=HOME_DZ,zoneOn=-1,zoneHover=-1;
 function placeCam(){
   const aspect=stage.clientWidth/stage.clientHeight;
   const yaw=THREE.MathUtils.degToRad(px*3.2),tilt=THREE.MathUtils.degToRad(63-py*2.6);
