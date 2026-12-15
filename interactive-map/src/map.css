@@ -35,12 +35,12 @@
 .qpn-map .tip i{width:6px;height:6px;border-radius:50%;display:inline-block}
 .qpn-map .tip span{color:#55524c}
 .qpn-map .zl{position:absolute;inset:0;pointer-events:none}
-.qpn-map .zone{position:absolute;left:0;top:0;pointer-events:auto;z-index:1;transform-origin:0 0;display:flex;align-items:center;gap:8px;min-height:26px;padding:0 10px 0 8px;border-radius:0;border:0;background:rgba(253,252,248,.94);color:#141414;font:400 11px/1 "Haskoy",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(20,20,20,.14);margin:-13px 0 0 0}
-.qpn-map .zone em{font-style:normal;color:#6e6a63;font-size:10px;letter-spacing:0;padding-right:8px;border-right:1px solid #d6d4cb;line-height:12px;flex:none}
+.qpn-map .zone{position:absolute;left:0;top:0;pointer-events:auto;z-index:1;transform-origin:0 0;display:flex;align-items:center;gap:9px;min-height:30px;padding:0 12px 0 9px;border-radius:0;border:0;background:rgba(253,252,248,.94);color:#141414;font:400 14px/1 "Haskoy",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(20,20,20,.14);margin:-15px 0 0 0}
+.qpn-map .zone em{font-style:normal;color:#6e6a63;font-size:11px;letter-spacing:0;padding-right:8px;border-right:1px solid #d6d4cb;line-height:12px;flex:none}
 .qpn-map .zone.on,.qpn-map .zone:hover{background:#2f3d24;color:#fdfcf8}
 .qpn-map .zone.dim{opacity:.55}
 .qpn-map .zone{transition:opacity .35s}
-.qpn-map .feat{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:20px;padding:0 7px 0 6px;border-radius:0;border:0;background:rgba(253,252,248,.82);color:#2b2a27;font:400 11px/1 "Haskoy",system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(20,20,20,.1);margin:-10px 0 0 0;transition:opacity .35s}
+.qpn-map .feat{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:22px;padding:0 8px 0 7px;border-radius:0;border:0;background:rgba(253,252,248,.82);color:#2b2a27;font:400 12px/1 "Haskoy",system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(20,20,20,.1);margin:-11px 0 0 0;transition:opacity .35s}
 .qpn-map .feat i{width:5px;height:5px;border-radius:50%;flex:none}
 .qpn-map .feat:hover,.qpn-map .feat.on{background:#2f3d24;color:#fdfcf8}
 .qpn-map .feat[hidden]{display:none}

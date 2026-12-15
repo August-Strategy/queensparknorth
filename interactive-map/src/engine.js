@@ -657,9 +657,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(zoneOn>=0||featOn>
 function placeFeats(){const W=stage.clientWidth,Hh=stage.clientHeight;(data.features||[]).forEach((f,j)=>{const b=fbtn[j];
     const show=f.z!=null?zoneOn===f.z||featOn===j:(zoneOn<0||true);
     if(!show){b.hidden=true;return}
-    const[x,y]=project(f.p[0],2,f.p[1]);if(x<-50||y<-30||x>W+50||y>Hh+30){b.hidden=true;return}
+    const L=f.l||f.p,[x,y]=project(L[0],2,L[1]);if(x<-50||y<-30||x>W+50||y>Hh+30){b.hidden=true;return}
     b.hidden=false;b.style.transform=`translate(${x}px,${y}px) translateX(-50%)`;b.classList.toggle('on',j===featOn);b.setAttribute('aria-expanded',j===featOn)})}
-function placeZones(){placeFeats();data.zones.forEach((Z,i)=>{const[x,y]=project(Z.top[0],1,Z.top[1]);zbtn[i].style.transform=`translate(${x}px,${y}px) translateX(-50%)`})}
+function placeZones(){placeFeats();data.zones.forEach((Z,i)=>{const L=Z.l||Z.top,[x,y]=project(L[0],1,L[1]);zbtn[i].style.transform=`translate(${x}px,${y}px) translateX(-50%)`})}
 const gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),gp=new THREE.Vector3();
 
 const SUND=new THREE.Vector3(-.33,.85,.42);let shExt=0;const shAt=new THREE.Vector3(1e9,0,0);
