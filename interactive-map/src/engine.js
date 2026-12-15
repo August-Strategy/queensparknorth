@@ -75,6 +75,27 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 scene=new THREE.Scene();const bg=new THREE.Color('#f1f2ed');scene.background=bg;scene.fog=new THREE.Fog(bg,500,900);
+// Radial fade: Three's fog is measured from the park instead of the camera, so the city thins out and dissolves into the
+// page colour the further it is from the park (an ellipse round the park, roughened with noise so the edge reads as organic).
+// fog.near / fog.far are in park radii (1 = park edge); STY sets them.
+const PARK={cx:-8,cz:-2,ax:108,az:156};
+const parkR=(x,z)=>Math.hypot((x-PARK.cx)/PARK.ax,(z-PARK.cz)/PARK.az);
+const edgeNoise=(x,z)=>{const h=Math.sin(x*.043+z*.021)*.5+Math.sin(x*.017-z*.051+1.7)*.35+Math.sin(x*.11+z*.083)*.15;return h*.16};
+if(!THREE.ShaderChunk.fog_vertex.includes('vFogW')){
+ THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n#endif';
+ THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogW = ( inverse( viewMatrix ) * vec4( mvPosition.xyz, 1.0 ) ).xz;\n#endif';
+ THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n\t#ifdef FOG_EXP2\n\t\tuniform float fogDensity;\n\t#else\n\t\tuniform float fogNear;\n\t\tuniform float fogFar;\n\t#endif\n#endif';
+ THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
+	vec2 fq = vFogW;
+	float fe = length( ( fq - vec2( ${PARK.cx.toFixed(1)}, ${PARK.cz.toFixed(1)} ) ) / vec2( ${PARK.ax.toFixed(1)}, ${PARK.az.toFixed(1)} ) );
+	fe += ( sin( fq.x * .043 + fq.y * .021 ) * .5 + sin( fq.x * .017 - fq.y * .051 + 1.7 ) * .35 + sin( fq.x * .11 + fq.y * .083 ) * .15 ) * .16;
+	#ifdef FOG_EXP2
+		float fogFactor = 1.0 - exp( - fogDensity * fogDensity * fe * fe );
+	#else
+		float fogFactor = smoothstep( fogNear, fogFar, fe );
+	#endif
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+#endif`}
 const cam=new THREE.PerspectiveCamera(34,1,5,2500);
 
 // fine detail: tileable grass blades + paving grain, blended in by colour so it only lands on lawns and paths
@@ -97,7 +118,7 @@ const TX={5:[aggTex(11,7000,1.2,3.4,90,190,140,0),7.0,.55],   // resin-bound / p
           6:[aggTex(23,9000,1,2.6,95,175,135,0),5.0,.45],  // sand / fine granular
           2:[aggTex(37,1400,5,12,80,205,130,.45),6.0,.55],   // gravel beds
           7:[aggTex(53,12000,.8,2,70,170,125,0),6.0,.3]};  // asphalt
-let style='render';const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],roadLabels=[],FOGK=[1,1.9];
+let style='render';const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],roadLabels=[],FOGK=[...STY.render.fog];
 function groundMat(color,kind){const m=new THREE.MeshBasicMaterial({color,depthWrite:false});m.customProgramCacheKey=()=>'ground'+kind;
   m.onBeforeCompile=sh=>{sh.uniforms.grassMap={value:grass};sh.uniforms.aggMap={value:(TX[kind]||TX[5])[0]};sh.uniforms.uWash=WASH;sh.uniforms.uRend=REND;sh.uniforms.swardMap={value:sward};sh.uniforms.flowerMap={value:flowers};sh.uniforms.paveMap={value:paveTex};
     sh.vertexShader='varying vec2 vWp;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xz;');
@@ -280,7 +301,7 @@ const edgeWc=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opaci
 const shade=new THREE.Mesh(new THREE.PlaneGeometry(data.W,data.H),new THREE.ShadowMaterial({color:'#1f2a17',opacity:.38}));
 shade.rotation.x=-Math.PI/2;shade.position.y=.05;shade.receiveShadow=true;scene.add(shade);
 // render style: shadows multiply the ground, so paving goes violet-grey and grass goes deep blue-green, as in the design team's renders
-const shadeR=new THREE.Mesh(shade.geometry,new THREE.ShadowMaterial({color:'#6f7d96',opacity:.92,fog:false}));
+const shadeR=new THREE.Mesh(shade.geometry,new THREE.ShadowMaterial({color:'#6f7d96',opacity:.92}));
 shadeR.material.blending=THREE.CustomBlending;shadeR.material.blendSrc=THREE.DstColorFactor;shadeR.material.blendDst=THREE.ZeroFactor;
 shadeR.material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );','gl_FragColor = vec4( mix( vec3( 1.0 ), color, opacity * ( 1.0 - getShadowMask() ) ), 1.0 );')};
 shadeR.rotation.x=-Math.PI/2;shadeR.position.y=.05;shadeR.receiveShadow=true;shadeR.visible=false;scene.add(shadeR);
@@ -427,7 +448,7 @@ function paint(){
 }
 const outside=[],outCrown=crownMat.clone(),outWood=woodMat.clone();outCrown.transparent=true;outCrown.opacity=.7;outCrown.depthWrite=false;outWood.transparent=true;outWood.opacity=0;outWood.visible=false;outWood.depthWrite=false;
 {const groups=[0,2,4,1];const lists=groups.map(()=>[]);seed=5;
- data.outside.forEach(([x,z,r])=>lists[Math.floor(rnd()*groups.length)].push({x,z,r,h:Math.min(22,6+r*1.5)*(.9+rnd()*.2),rot:rnd()*6.28,tone:rnd()}));
+ data.outside.filter(([x,z])=>parkR(x,z)+edgeNoise(x,z)<FOGK[1]).forEach(([x,z,r])=>lists[Math.floor(rnd()*groups.length)].push({x,z,r,h:Math.min(22,6+r*1.5)*(.9+rnd()*.2),rot:rnd()*6.28,tone:rnd()}));
  lists.forEach((list,gi)=>{if(!list.length)return;const v=VARS[groups[gi]];
   const c=new THREE.InstancedMesh(v.crown,outCrown,list.length),w=new THREE.InstancedMesh(v.wood,outWood,list.length);c.renderOrder=w.renderOrder=2;
   list.forEach((t,k)=>{q.setFromAxisAngle(up,t.rot);m4.compose(p3.set(t.x,0,t.z),q,s3.set(t.r,t.h,t.r));c.setMatrixAt(k,m4);w.setMatrixAt(k,m4)});
@@ -446,6 +467,8 @@ function wallMat(k,colr){const key=k+colr;if(!wallCache[key]){const m=new THREE.
 function roofMat(k){if(!roofCache[k]){const m=new THREE.MeshLambertMaterial({color:BROOF[k]});m.userData={roof:k};roofCache[k]=m;bMats.push(m)}return roofCache[k]}
 const shp=(P,H)=>{const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z)));for(const h of (H||[]))sh.holes.push(new THREE.Path(h.map(([x,z])=>new THREE.Vector2(x,-z))));return sh};
 for(const b of BLD){
+  // the city thins out away from the park: buildings past the fade are left out altogether
+  {let cx=0,cz=0;for(const p of b.p){cx+=p[0];cz+=p[1]}cx/=b.p.length;cz/=b.p.length;if(parkR(cx,cz)+edgeNoise(cx,cz)>FOGK[1]+.05)continue}
   const k=b.mat==='stone'||b.mat==='brick'||b.mat==='concrete'||b.mat==='glass'?b.mat:(b.h>30?'concrete':'other');
   const colr=NAMEDCOL[b.n]||BCOL[k],H=b.h*.9;
   const g=new THREE.ExtrudeGeometry(shp(b.p,b.holes),{depth:H,bevelEnabled:false,curveSegments:2});g.rotateX(-Math.PI/2);
@@ -660,7 +683,7 @@ function placeCam(){
   const d=(aspect<1?760:560)*dz;
   L.copy(look);L.x+=px*4*dz;L.z-=py*4*dz;
   cam.position.set(L.x+Math.sin(yaw)*Math.cos(tilt)*d,Math.sin(tilt)*d,L.z+Math.cos(yaw)*Math.cos(tilt)*d);
-  cam.lookAt(L);scene.fog.near=d*FOGK[0];scene.fog.far=d*FOGK[1];
+  cam.lookAt(L);scene.fog.near=FOGK[0];scene.fog.far=FOGK[1];
 }
 function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
 {const ro=new ResizeObserver(size);ro.observe(stage);disposers.push(()=>ro.disconnect())}size();
