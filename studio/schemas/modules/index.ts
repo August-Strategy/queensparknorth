@@ -14,6 +14,7 @@ import {heroSplit} from './hero-split'
 import {heroTrail} from './hero-trail'
 import {heroVideo} from './hero-video'
 import {logoWall} from './logo-wall'
+import {parkMap} from './park-map'
 import {mediaModule} from './media-module'
 import {postList} from './post-list'
 import {quote} from './quote'
@@ -56,6 +57,7 @@ export const allModules = [
   teamGrid,
   servicesList,
   logoWall,
+  parkMap,
   postList,
   cta,
   contactForm,

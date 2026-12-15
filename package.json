@@ -6,7 +6,8 @@
   "type": "module",
   "workspaces": [
     "site",
-    "studio"
+    "studio",
+    "interactive-map"
   ],
   "engines": {
     "node": ">=22.12.0"
@@ -15,6 +16,7 @@
     "dev": "concurrently -n site,studio -c blue,magenta \"npm run dev -w site\" \"npm run dev -w studio\"",
     "dev:site": "npm run dev -w site",
     "dev:studio": "npm run dev -w studio",
+    "map": "echo 'Park map lab: http://localhost:4321/map-lab' && npm run dev -w site",
     "build": "npm run build -w studio && npm run build -w site",
     "check": "npm run check -w site && npm run schema -w studio",
     "typegen": "npm run typegen -w studio",

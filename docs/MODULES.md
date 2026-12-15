@@ -34,6 +34,8 @@ Pages in Sanity are a list of **modules** (sections). Editors add, reorder and r
 | `cta` | Call to action | Actions | Heading, line of text, buttons | |
 | `contactForm` | Contact form | Actions | Emails + saves submissions | |
 
+**Queen's Park North only:** `parkMap` (Park map, Media): the full-screen 3D park map from `interactive-map/`. It mounts when the section nears the screen and is freed when the page is left. See `interactive-map/README.md`.
+
 Every module also has **Section options**: *Tone* (Default / Contrast, which flips the palette) and *Anchor* (an ID for `/#anchor` links).
 
 ## The contract

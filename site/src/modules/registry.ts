@@ -19,6 +19,7 @@ import {query as horizontalStory} from './horizontal-story/query'
 import {query as logoWall} from './logo-wall/query'
 import {query as mediaCarousel} from './media-carousel/query'
 import {query as mediaModule} from './media-module/query'
+import {query as parkMap} from './park-map/query'
 import {query as postList} from './post-list/query'
 import {query as quote} from './quote/query'
 import {query as richTextModule} from './rich-text-module/query'
@@ -54,6 +55,7 @@ export const moduleQueries: Record<string, string> = {
   teamGrid,
   servicesList,
   logoWall,
+  parkMap,
   postList,
   cta,
   contactForm,

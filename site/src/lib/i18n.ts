@@ -85,6 +85,26 @@ const strings = {
   pleaseCheck: {en: 'Please check:', fr: 'Veuillez vérifier :'},
   sendFailed: {en: 'Something went wrong. Please try again or email us directly.', fr: 'Un problème est survenu. Réessayez ou écrivez-nous directement.'},
   languageSwitch: {en: 'Version française', fr: 'English version'},
+  // Park map (the @qpn/interactive-map package)
+  mapHeading: {en: 'Explore the park', fr: 'Explorer le parc'},
+  mapLabel: {en: 'Interactive map of Queen’s Park North', fr: 'Carte interactive de Queen’s Park North'},
+  mapPlanAlt: {en: 'Concept plan of Queen’s Park North seen from above.', fr: 'Plan concept de Queen’s Park North vu du ciel.'},
+  mapPlaces: {en: 'Places on the map', fr: 'Lieux sur la carte'},
+  mapViewMore: {en: 'View more', fr: 'En savoir plus'},
+  mapAbout: {en: 'about', fr: 'sur'},
+  mapPrevious: {en: 'Previous', fr: 'Précédent'},
+  mapNext: {en: 'Next', fr: 'Suivant'},
+  mapOtherAreas: {en: 'Other areas', fr: 'Autres secteurs'},
+  mapPrevImage: {en: 'Previous image', fr: 'Image précédente'},
+  mapNextImage: {en: 'Next image', fr: 'Image suivante'},
+  mapGallery: {en: 'Images', fr: 'Images'},
+  mapTree: {en: 'Tree', fr: 'Arbre'},
+  mapPreserved: {en: 'Preserved', fr: 'Conservé'},
+  mapRemoved: {en: 'Removed', fr: 'Retiré'},
+  mapRelocated: {en: 'Relocated', fr: 'Déplacé'},
+  mapNew: {en: 'New', fr: 'Nouveau'},
+  mapExisting: {en: 'Existing', fr: 'Existant'},
+  mapTreesInZone: {en: '{n} trees in this zone: {list}.', fr: '{n} arbres dans ce secteur : {list}.'},
 } as const
 
 export type StringKey = keyof typeof strings
