@@ -1,10 +1,10 @@
 ---
-// The page's closing section, in place of the wireframe's What's next, Facts and FAQ preview
-// and Latest updates (low-fi Home, sections 10 to 12). Left: the steps ahead and the voices
-// clip. Right: the newest updates. Below: a few common questions and the way to the rest.
+// Stay informed (Figma 177:345): what's next as a timeline, then a few common questions beside
+// the newest updates as small article cards. In place of the wireframe's What's next, Facts and
+// FAQ preview and Latest updates (low-fi Home, sections 10 to 12).
 import Button from '../../components/Button.astro'
-import Clip from '../../components/Clip.astro'
 import Icon from '../../components/Icon.astro'
+import Img from '../../components/Img.astro'
 import Rule from '../../components/Rule.astro'
 import Section from '../../components/Section.astro'
 import type {ClosingModule} from '../../content/types'
@@ -15,90 +15,175 @@ const id = block._key
 ---
 
 <Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)">
-  <div class="grid-12 gap-y-12 lg:gap-y-16">
-    <!-- What's next, then the newest updates -->
-    <div class="content-cols grid grid-cols-subgrid gap-y-10">
-      <div class="col-span-full flex flex-col gap-8 lg:col-span-6">
-        <h2 class="text-h2 font-medium" data-split>{block.heading}</h2>
-        <ol class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-          {
-            block.steps.map((step) => (
-              <li class="relative flex flex-col gap-1 pt-2" data-reveal>
-                <Rule class="absolute inset-x-0 top-0" />
-                <span class="text-small text-muted">{step.date ?? 'Date to come'}</span>
-                <span class="text-lead">{step.title}</span>
-              </li>
-            ))
-          }
-        </ol>
-        {block.voices && <Clip clip={block.voices} sizes="(min-width: 64rem) 40vw, 100vw" class="aspect-[16/9] w-full" />}
-      </div>
+  <div class="grid-12 gap-y-12 lg:gap-y-[11.5rem]">
+    <!-- What's next: a track with a node per step, across on wider screens, down on phones -->
+    <div class="content-cols flex flex-col gap-6">
+      <h2 class="text-h2 font-medium" data-split>{block.heading}</h2>
+      <ol class="steps" data-reveal="stagger">
+        {
+          block.steps.map((step) => (
+            <li class="step">
+              <span class="step-rail" aria-hidden="true">
+                <span class="step-node" />
+                <span class="step-track" />
+              </span>
+              <span class="step-text">
+                <span class="label">{step.date ?? 'Date to come'}</span>
+                <span class="text-h3">{step.title}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
 
-      <div id={block.updatesAnchor} class="col-span-full flex scroll-mt-12 flex-col gap-4 lg:col-start-8 lg:col-end-13">
-        <h3 class="text-h3 font-medium" data-reveal>{block.updates.heading}</h3>
-        <ul>
+    <div class="content-cols flex flex-col gap-12 lg:flex-row lg:gap-10">
+      <!-- A few common questions -->
+      <div id={block.faqAnchor} class="flex min-w-0 flex-1 scroll-mt-12 flex-col items-start gap-4">
+        <h3 class="text-h3 font-medium" data-reveal>{block.faq.heading}</h3>
+        <ul class="w-full" data-accordion>
           {
-            block.updates.posts.map((post) => (
+            block.faq.questions.map((item, i) => (
               <li class="relative" data-reveal>
                 <Rule class="absolute inset-x-0 top-0" />
-                <a href={post.href} class="group grid grid-cols-6 items-baseline gap-x-3 gap-y-0.5 py-2">
-                  <span class:list={['col-span-full text-small sm:col-span-2', post.placeholder ? 'text-faint' : 'text-muted']}>{post.date}</span>
-                  <span class:list={['col-span-full flex items-baseline justify-between gap-2 sm:col-span-4', post.placeholder && 'text-muted']}>
-                    <span class="decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
-                    <Icon name="arrow-up-right" size={16} class="shrink-0 translate-y-0.5 transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-y-0 group-hover:translate-x-0.5" />
-                  </span>
-                </a>
+                <h4>
+                  <button
+                    type="button"
+                    id={`${id}-q${i}`}
+                    class="faq-toggle flex w-full items-center justify-between gap-4 py-2 text-left text-lead"
+                    aria-expanded={i === 0 ? 'true' : 'false'}
+                    aria-controls={`${id}-a${i}`}
+                    data-accordion-toggle
+                  >
+                    {item.question}
+                    <span class="faq-sign relative size-2 shrink-0" aria-hidden="true" />
+                  </button>
+                </h4>
+                <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} class="faq-panel" data-closed={i === 0 ? undefined : ''} inert={i !== 0}>
+                  <div class="overflow-hidden">
+                    <p class="pb-3 text-body-s">{item.answer}</p>
+                  </div>
+                </div>
               </li>
             ))
           }
           <li aria-hidden="true"><Rule /></li>
         </ul>
-        <a href={block.updates.link.href} class="label inline-flex items-center gap-2 self-start" data-reveal>
-          {block.updates.link.label}
-          <Icon name="arrow-right" size={16} />
-        </a>
+        <div data-reveal><Button variant="text" href={block.faq.link.href} label={block.faq.link.label} /></div>
       </div>
-    </div>
 
-    <!-- A few common questions -->
-    <div id={block.faqAnchor} class="content-cols grid scroll-mt-12 grid-cols-subgrid gap-y-6">
-      <div class="col-span-full flex flex-col items-start gap-4 lg:col-span-5">
-        <h3 class="text-h3 font-medium" data-reveal>{block.faq.heading}</h3>
-        <div data-reveal><Button href={block.faq.link.href} label={block.faq.link.label} /></div>
+      <!-- The newest updates, as small cards -->
+      <div id={block.updatesAnchor} class="flex min-w-0 flex-1 scroll-mt-12 flex-col items-start gap-4">
+        <h3 class="text-h3 font-medium" data-reveal>{block.updates.heading}</h3>
+        <ul class="flex w-full flex-col gap-3" data-reveal="stagger">
+          {
+            block.updates.posts.map((post) => (
+              <li>
+                <a href={post.href} class="update-card group flex items-start gap-2 bg-panel p-2">
+                  {post.image && (
+                    <span class="block h-[5.625rem] w-[7.5rem] shrink-0 overflow-hidden bg-card-media">
+                      <Img image={post.image} sizes="120px" decorative class="update-thumb h-full w-full object-cover" />
+                    </span>
+                  )}
+                  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span class="text-small">{post.date}</span>
+                    <span class="flex items-center gap-2">
+                      <span class="flex-1 text-lead leading-[1.75rem] decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
+                      <Icon name="arrow-up-right" size={16} class="shrink-0 transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div data-reveal><Button variant="text" href={block.updates.link.href} label={block.updates.link.label} /></div>
       </div>
-      <ul class="col-span-full lg:col-start-7 lg:col-end-13" data-accordion>
-        {
-          block.faq.questions.map((item, i) => (
-            <li class="relative" data-reveal>
-              <Rule class="absolute inset-x-0 top-0" />
-              <h4>
-                <button
-                  type="button"
-                  id={`${id}-q${i}`}
-                  class="faq-toggle flex w-full items-center justify-between gap-4 py-2 text-left text-lead"
-                  aria-expanded={i === 0 ? 'true' : 'false'}
-                  aria-controls={`${id}-a${i}`}
-                  data-accordion-toggle
-                >
-                  {item.question}
-                  <span class="faq-sign relative size-2 shrink-0" aria-hidden="true" />
-                </button>
-              </h4>
-              <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} class="faq-panel" data-closed={i === 0 ? undefined : ''} inert={i !== 0}>
-                <div class="overflow-hidden">
-                  <p class="max-w-[36rem] pb-3 text-body-s">{item.answer}</p>
-                </div>
-              </div>
-            </li>
-          ))
-        }
-        <li aria-hidden="true"><Rule /></li>
-      </ul>
     </div>
   </div>
 </Section>
 
 <style>
+  /* What's next: on phones the steps run down a track on the left */
+  .steps {
+    display: flex;
+    flex-direction: column;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 0.5rem 1fr;
+    column-gap: 1.5rem;
+  }
+  .step-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.25rem;
+  }
+  .step-node {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-moss-deep);
+  }
+  .step-track {
+    flex: 1;
+    width: 1px;
+    margin-top: 0.25rem;
+    background: var(--color-moss);
+  }
+  .step:last-child .step-track {
+    display: none;
+  }
+  .step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 2.5rem;
+  }
+  .step:last-child .step-text {
+    padding-bottom: 0;
+  }
+  /* Across from md up (Figma: a node and a track per step, the last track to the edge) */
+  @media (min-width: 48rem) {
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+    }
+    .step-rail {
+      flex-direction: row;
+      height: 1.5rem;
+      padding-top: 0;
+    }
+    .step-track,
+    .step:last-child .step-track {
+      display: block;
+      width: auto;
+      height: 1px;
+      margin-top: 0;
+    }
+    .step-text,
+    .step:last-child .step-text {
+      padding: 1.5rem 1.5rem 0 0;
+    }
+  }
+
+  .update-thumb {
+    transition: transform 0.8s var(--ease-out-soft, ease);
+  }
+  .update-card:hover .update-thumb {
+    transform: scale(1.04);
+  }
+  .update-card:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+
   /* Open and close by the panel's own height; static with reduced motion */
   .faq-panel {
     display: grid;
@@ -129,6 +214,7 @@ const id = block._key
     outline-offset: 4px;
   }
   @media (prefers-reduced-motion: reduce) {
+    .update-thumb,
     .faq-panel,
     .faq-sign::after {
       transition: none;

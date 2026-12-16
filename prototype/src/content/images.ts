@@ -39,10 +39,12 @@ import whiteOak from '../assets/images/tree-white-oak.jpg'
 import sugarMaple from '../assets/images/tree-sugar-maple.jpg'
 import tulipTree from '../assets/images/tree-tulip-tree.jpg'
 import hackberry from '../assets/images/tree-hackberry.jpg'
+import footerTree from '../assets/images/footer-tree.jpg'
 
 const img = (src: Image['src'], alt: string): Image => ({src, alt})
 
 export const images = {
+  footerTree: img(footerTree, 'A bare tree in the park, drawn from the client’s tree sheets'),
   treeWalkFamily: img(treeWalk03, 'A parent holds a child on the raised Tree Walk, looking out over the planting under mature trees'),
   treeWalkBoulders: img(treeWalk01, 'The Tree Walk curves through the Learning Forest past boulders and new understory planting'),
   heartTables: img(heart01, 'Tables and movable chairs under the trees at The Heart'),

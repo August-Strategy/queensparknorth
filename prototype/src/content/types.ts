@@ -21,6 +21,18 @@ export type SiteSettings = {
   /** The park's name; the header and hero set each word on its own. */
   name: string
   nav: NavItem[]
+  footer: FooterSettings
+}
+
+/** The site footer (Figma 169:344). The Explore column repeats `nav`. */
+export type FooterSettings = {
+  closingLine: string
+  blurb: string
+  /** Shown darkened behind the footer */
+  background: Image
+  columns: {heading: string; items: {label: string; href?: string}[]}[]
+  legal: {label: string; href?: string}[]
+  credit: {label: string; href?: string}
 }
 
 type ModuleBase = {
@@ -131,13 +143,13 @@ export type TeamListModule = ModuleBase & {_type: 'teamList'; heading: string; m
 export type ClosingModule = ModuleBase & {
   _type: 'closing'
   heading: string
-  /** The steps ahead, in order. No date until the client confirms one. */
+  /** The steps ahead, in order (dates as typed in Figma 177:345, placeholders until the client confirms) */
   steps: {title: string; date?: string}[]
   voices?: Clip
   updates: {
     heading: string
     /** Newest first. `placeholder` marks rows waiting for real posts. */
-    posts: {date: string; title: string; href: string; placeholder?: boolean}[]
+    posts: {date: string; title: string; href: string; image?: Image; placeholder?: boolean}[]
     link: {label: string; href: string}
   }
   faq: {

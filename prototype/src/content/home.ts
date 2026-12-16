@@ -12,6 +12,19 @@ export const settings: SiteSettings = {
     {key: 'made', label: 'Made in Canada', href: '#made-in-canada', marker: 'granite', icon: 'arrow-up'},
     {key: 'informed', label: 'Stay informed', href: '#stay-informed', marker: 'pebble', icon: 'arrow-right'},
   ],
+  // Copy as typed in Figma (footer, 169:344); the contact line and the owner are still to come
+  footer: {
+    closingLine: 'See you in the park.',
+    blurb:
+      'An extraordinary place for people and nature throughout the seasons, that respects the existing trees and heritage of Queen’s Park North.',
+    background: images.footerTree,
+    columns: [
+      {heading: 'Contact', items: [{label: 'City of Toronto'}, {label: 'Details to come'}]},
+      {heading: 'Design team', items: [{label: 'Janet Rosenberg & Studio'}, {label: 'Shim-Sutcliffe Architects'}]},
+    ],
+    legal: [{label: '© 2027 Owner to confirm'}, {label: 'Accessibility'}, {label: 'Privacy'}],
+    credit: {label: 'Site by August'},
+  },
 }
 
 const repurposed = 'Repurposed for new use'
@@ -205,18 +218,21 @@ export const modules: Module[] = [
     anchor: 'stay-informed',
     navKey: 'informed',
     heading: 'What’s next',
-    // Step names from the low-fi wireframe. Dates stay out until the client confirms them.
-    steps: [{title: 'Approved by Council'}, {title: 'Construction begins'}, {title: 'Park opens'}, {title: 'Stewardship'}],
-    // Justin and Pat's video is still to come: the still and the role are stand-ins.
-    voices: {poster: images.heartLawn, name: 'Justin and Pat', role: 'Video coming soon'},
+    // Steps and dates as typed in Figma (177:345): placeholders until the client confirms them
+    steps: [
+      {title: 'Approved by Council', date: 'June 2026'},
+      {title: 'Construction begins', date: 'Spring 2027'},
+      {title: 'Park opens', date: 'Fall 2028'},
+      {title: 'Stewardship', date: 'Fall 2028 onward'},
+    ],
     updatesAnchor: 'updates',
     updates: {
       heading: 'Latest updates',
       // No posts exist yet: these rows hold the place, as in the wireframe.
       posts: [
-        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', placeholder: true},
-        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', placeholder: true},
-        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', placeholder: true},
+        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', image: images.heartTables, placeholder: true},
+        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', image: images.commemorative, placeholder: true},
+        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', image: images.understoryYear1, placeholder: true},
       ],
       link: {label: 'View all updates', href: '#updates'},
     },
@@ -241,7 +257,7 @@ export const modules: Module[] = [
             'A site study weighed tree impact first. The chosen site has no existing mature trees, and Council capped the café at 2,700 sq ft above ground. Separate washrooms keep the footprint off tree roots.',
         },
       ],
-      link: {label: 'Facts and FAQ', href: '#faq'},
+      link: {label: 'More FAQ', href: '#faq'},
     },
   },
 ]

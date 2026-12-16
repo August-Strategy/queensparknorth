@@ -37,6 +37,13 @@
   --color-sage: #8a9d76;
   --color-rust: #814110;
   --color-pebble: #a6a498;
+  /* The What's next timeline: a moss track with deeper nodes (Figma 177:345) */
+  --color-moss: #7d9c56;
+  --color-moss-deep: #5f7346;
+  /* Small cards on paper: the update cards (Figma neutral/paper) */
+  --color-panel: #f4f4f1;
+  /* The footer: a deep green under the darkened tree */
+  --color-forest: #21281c;
   --color-shade: rgb(62 68 55 / 0.2);
 
   /* Type: Haskoy only, never heavier than Medium */

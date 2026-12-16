@@ -40,9 +40,13 @@ export function initHeader() {
     else setVisible(false)
   }
 
-  // Attached to the top of the second section until it reaches the top of the screen
+  // Attached to the top of the second section until it reaches the top of the screen; at the
+  // end of the page it rides up with the footer's top edge, so it never sits over the footer
+  const footer = document.querySelector<HTMLElement>('[data-footer]')
   const follow = () => {
-    gsap.set(header, {y: Math.max(0, hero.getBoundingClientRect().bottom)})
+    let y = Math.max(0, hero.getBoundingClientRect().bottom)
+    if (footer) y = Math.min(y, footer.getBoundingClientRect().top - header.offsetHeight)
+    gsap.set(header, {y})
   }
   follow()
   gsap.ticker.add(follow)
