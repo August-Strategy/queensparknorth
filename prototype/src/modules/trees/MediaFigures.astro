@@ -21,7 +21,7 @@ const {block} = Astro.props
         {
           block.figures.map((figure) => (
             <div class="relative flex items-start justify-between gap-3 pt-1">
-              <Rule class="absolute inset-x-0 top-0 opacity-100! bg-granite!" />
+              <Rule class="absolute inset-x-0 top-0" />
               <dt class="order-2 w-28 max-w-1/2 text-body" data-reveal>{figure.label}</dt>
               <dd class="order-1 text-figure font-light" data-reveal>{figure.value}</dd>
             </div>

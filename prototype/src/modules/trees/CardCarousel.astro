@@ -1,36 +1,61 @@
 ---
 // Cards in a sideways row: tree species, materials. Each card: image, name, an optional
-// Latin name and a short note.
+// Latin name and a short note. A drawing (the client's tree scans) is shown whole, its white
+// multiplied into the card's colour. With treeModels on, each card shows its tree as a 3D model
+// (./tree-cards.ts), drawn over the photo, which stays as the fallback.
 import Carousel from '../../components/Carousel.astro'
 import Img from '../../components/Img.astro'
 import Rule from '../../components/Rule.astro'
 import Section from '../../components/Section.astro'
+import {slideAttrs, slideGap} from '../../lib/carousel'
 import type {CardCarouselModule} from '../../content/types'
 
 type Props = {block: CardCarouselModule}
 const {block} = Astro.props
 const large = block.size === 'large'
+const models = !!block.treeModels
 ---
 
-<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip pt-(--spacing-section)">
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="relative overflow-x-clip pt-(--spacing-section)" attrs={models ? {'data-tree-cards': ''} : {}}>
   <Carousel label={block.heading}>
     <h2 slot="heading" class="text-h2 font-medium" data-split>{block.heading}</h2>
     {
-      block.cards.map((card) => (
-        <li class:list={['flex shrink-0 flex-col gap-2 bg-card p-2 text-ink', large ? 'w-[min(26.3rem,80vw)]' : 'w-[min(21.375rem,72vw)]']} data-reveal>
-          <div class="relative aspect-[294/318] overflow-hidden bg-card-media">
-            <Img image={card.image} sizes={large ? '421px' : '342px'} class="absolute inset-0 h-full w-full object-cover" />
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <Rule class={large ? 'opacity-100! bg-granite!' : ''} />
-            <div class="flex flex-col gap-0.5">
-              <h3 class="text-lead leading-7 font-medium">{card.title}</h3>
-              {card.latinName && <p class="text-small font-light text-muted italic">{card.latinName}</p>}
+      block.cards.map((card, i) => (
+        <div {...slideAttrs(i, block.cards.length)} class:list={[slideGap, large ? 'w-[calc(min(26.3rem,80vw)+var(--spacing-gutter))]' : 'w-[calc(min(21.375rem,72vw)+var(--spacing-gutter))]']}>
+          <div class="flex h-full flex-col gap-2 bg-card p-2 text-ink" data-reveal>
+            <div class={`relative aspect-[294/318] overflow-hidden ${card.drawing ? 'bg-paper' : 'bg-card-media'}`} data-tree-model={models ? card.title : undefined}>
+              <Img
+                image={card.image}
+                sizes={large ? '421px' : '342px'}
+                class={card.drawing ? 'tree-photo absolute inset-2 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain mix-blend-multiply' : 'tree-photo absolute inset-0 h-full w-full object-cover'}
+                attrs={{'data-carousel-parallax': ''}}
+              />
             </div>
-            {card.meta && (large ? <p class="text-body-s text-granite">{card.meta}</p> : <p class="label font-medium text-muted">{card.meta}</p>)}
+            <div class="flex flex-col gap-1.5">
+              <Rule />
+              <div class="flex flex-col gap-0.5">
+                <h3 class="text-lead leading-7 font-medium">{card.title}</h3>
+                {card.latinName && <p class="text-small font-light text-muted italic">{card.latinName}</p>}
+              </div>
+              {card.meta && (large ? <p class="text-body-s text-granite">{card.meta}</p> : <p class="label font-medium text-muted">{card.meta}</p>)}
+            </div>
           </div>
-        </li>
+        </div>
       ))
     }
   </Carousel>
+  {models && <canvas class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-tree-canvas />}
 </Section>
+
+<style>
+  /* Once a card's model is drawn, its photo steps back */
+  [data-tree-model][data-tree-ready] :global(.tree-photo) {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+</style>
+
+<script>
+  import {initTreeCards} from './tree-cards'
+  initTreeCards()
+</script>

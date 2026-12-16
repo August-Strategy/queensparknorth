@@ -10,9 +10,9 @@ export type Image = {src: ImageMetadata; alt: string}
 export type Tone = 'paper' | 'stone' | 'sage' | 'night'
 
 /** Where a nav item points, plus the colour of its marker. */
-export type NavItem = {key: string; label: string; href: string; marker: 'canopy' | 'sage' | 'rust' | 'pebble'; icon: IconName}
+export type NavItem = {key: string; label: string; href: string; marker: 'canopy' | 'sage' | 'rust' | 'granite' | 'pebble'; icon: IconName}
 
-export type IconName = 'arrow-up' | 'arrow-down-right' | 'arrows-horizontal' | 'loop-left' | 'arrow-right' | 'arrow-up-right' | 'play'
+export type IconName = 'arrow-up' | 'arrow-down' | 'arrow-down-right' | 'arrows-horizontal' | 'loop-left' | 'arrow-right' | 'arrow-up-right' | 'play'
 
 /** An interview clip. No video files yet: the card shows the still and who is speaking. */
 export type Clip = {poster: Image; name: string; role: string}
@@ -64,9 +64,51 @@ export type MediaFiguresModule = ModuleBase & {
   figures: {value: string; label: string}[]
 }
 
-export type Card = {image: Image; title: string; latinName?: string; meta?: string}
+export type Card = {
+  image: Image
+  title: string
+  latinName?: string
+  meta?: string
+  /** A drawing on white (the client's tree scans): shown whole, its white taking the card's colour */
+  drawing?: boolean
+}
 
-export type CardCarouselModule = ModuleBase & {_type: 'cardCarousel'; heading: string; cards: Card[]; size?: 'default' | 'large'}
+export type CardCarouselModule = ModuleBase & {
+  _type: 'cardCarousel'
+  heading: string
+  cards: Card[]
+  size?: 'default' | 'large'
+  /** Show each card's tree as a turnable 3D model (matched by the card's title), the photo as the fallback */
+  treeModels?: boolean
+}
+
+/** One tree from the client's scans, drawn as an elevation on a title-block card */
+export type SpeciesCard = {
+  /** Common name, e.g. Red oak */
+  species: string
+  botanicalName: string
+  /** The tree's tag in the park, as printed on the client's scan, e.g. T139 */
+  tag: string
+  /** Transparent scan, trimmed to the tree, trunk at the bottom edge */
+  image: Image
+  /**
+   * Height against the tallest tree in the set (0 to 1), so every tree is drawn at one scale.
+   * From the client's sheets, which carry no scale bar: see README.
+   */
+  relativeHeight: number
+}
+
+export type SpeciesCardsModule = ModuleBase & {_type: 'speciesCards'; heading: string; cards: SpeciesCard[]}
+
+/** The 3D material studies (modules/materials/scenes) */
+export type MaterialModel = 'brick' | 'clay' | 'clt' | 'fir'
+
+export type MaterialGridModule = ModuleBase & {
+  _type: 'materialGrid'
+  heading: string
+  /** In order: the first two make the top row, the next two the bottom row (set to the right) */
+  cards: {title: string; meta?: string; model: MaterialModel; image: Image}[]
+}
 
 export type KeyListModule = ModuleBase & {_type: 'keyList'; heading: string; items: {title: string; body: string}[]}
 
@@ -85,6 +127,29 @@ export type IntroSplitModule = ModuleBase & {_type: 'introSplit'; heading: strin
 
 export type TeamListModule = ModuleBase & {_type: 'teamList'; heading: string; members: {name: string; role: string; href?: string}[]}
 
+/** The page's closing section: what happens next, the newest updates, and a few common questions. */
+export type ClosingModule = ModuleBase & {
+  _type: 'closing'
+  heading: string
+  /** The steps ahead, in order. No date until the client confirms one. */
+  steps: {title: string; date?: string}[]
+  voices?: Clip
+  updates: {
+    heading: string
+    /** Newest first. `placeholder` marks rows waiting for real posts. */
+    posts: {date: string; title: string; href: string; placeholder?: boolean}[]
+    link: {label: string; href: string}
+  }
+  faq: {
+    heading: string
+    questions: {question: string; answer: string}[]
+    link: {label: string; href: string}
+  }
+  /** In-page anchors for the two halves the nav points to */
+  updatesAnchor: string
+  faqAnchor: string
+}
+
 export type Module =
   | HeroModule
   | StampModule
@@ -94,7 +159,10 @@ export type Module =
   | IntroMediaModule
   | MediaFiguresModule
   | CardCarouselModule
+  | SpeciesCardsModule
+  | MaterialGridModule
   | KeyListModule
   | ChangesModule
   | IntroSplitModule
   | TeamListModule
+  | ClosingModule

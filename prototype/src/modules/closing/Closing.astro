@@ -1,0 +1,156 @@
+---
+// The page's closing section, in place of the wireframe's What's next, Facts and FAQ preview
+// and Latest updates (low-fi Home, sections 10 to 12). Left: the steps ahead and the voices
+// clip. Right: the newest updates. Below: a few common questions and the way to the rest.
+import Button from '../../components/Button.astro'
+import Clip from '../../components/Clip.astro'
+import Icon from '../../components/Icon.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {ClosingModule} from '../../content/types'
+
+type Props = {block: ClosingModule}
+const {block} = Astro.props
+const id = block._key
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)">
+  <div class="grid-12 gap-y-12 lg:gap-y-16">
+    <!-- What's next, then the newest updates -->
+    <div class="content-cols grid grid-cols-subgrid gap-y-10">
+      <div class="col-span-full flex flex-col gap-8 lg:col-span-6">
+        <h2 class="text-h2 font-medium" data-split>{block.heading}</h2>
+        <ol class="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+          {
+            block.steps.map((step) => (
+              <li class="relative flex flex-col gap-1 pt-2" data-reveal>
+                <Rule class="absolute inset-x-0 top-0" />
+                <span class="text-small text-muted">{step.date ?? 'Date to come'}</span>
+                <span class="text-lead">{step.title}</span>
+              </li>
+            ))
+          }
+        </ol>
+        {block.voices && <Clip clip={block.voices} sizes="(min-width: 64rem) 40vw, 100vw" class="aspect-[16/9] w-full" />}
+      </div>
+
+      <div id={block.updatesAnchor} class="col-span-full flex scroll-mt-12 flex-col gap-4 lg:col-start-8 lg:col-end-13">
+        <h3 class="text-h3 font-medium" data-reveal>{block.updates.heading}</h3>
+        <ul>
+          {
+            block.updates.posts.map((post) => (
+              <li class="relative" data-reveal>
+                <Rule class="absolute inset-x-0 top-0" />
+                <a href={post.href} class="group grid grid-cols-6 items-baseline gap-x-3 gap-y-0.5 py-2">
+                  <span class:list={['col-span-full text-small sm:col-span-2', post.placeholder ? 'text-faint' : 'text-muted']}>{post.date}</span>
+                  <span class:list={['col-span-full flex items-baseline justify-between gap-2 sm:col-span-4', post.placeholder && 'text-muted']}>
+                    <span class="decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
+                    <Icon name="arrow-up-right" size={16} class="shrink-0 translate-y-0.5 transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-y-0 group-hover:translate-x-0.5" />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+          <li aria-hidden="true"><Rule /></li>
+        </ul>
+        <a href={block.updates.link.href} class="label inline-flex items-center gap-2 self-start" data-reveal>
+          {block.updates.link.label}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+
+    <!-- A few common questions -->
+    <div id={block.faqAnchor} class="content-cols grid scroll-mt-12 grid-cols-subgrid gap-y-6">
+      <div class="col-span-full flex flex-col items-start gap-4 lg:col-span-5">
+        <h3 class="text-h3 font-medium" data-reveal>{block.faq.heading}</h3>
+        <div data-reveal><Button href={block.faq.link.href} label={block.faq.link.label} /></div>
+      </div>
+      <ul class="col-span-full lg:col-start-7 lg:col-end-13" data-accordion>
+        {
+          block.faq.questions.map((item, i) => (
+            <li class="relative" data-reveal>
+              <Rule class="absolute inset-x-0 top-0" />
+              <h4>
+                <button
+                  type="button"
+                  id={`${id}-q${i}`}
+                  class="faq-toggle flex w-full items-center justify-between gap-4 py-2 text-left text-lead"
+                  aria-expanded={i === 0 ? 'true' : 'false'}
+                  aria-controls={`${id}-a${i}`}
+                  data-accordion-toggle
+                >
+                  {item.question}
+                  <span class="faq-sign relative size-2 shrink-0" aria-hidden="true" />
+                </button>
+              </h4>
+              <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} class="faq-panel" data-closed={i === 0 ? undefined : ''} inert={i !== 0}>
+                <div class="overflow-hidden">
+                  <p class="max-w-[36rem] pb-3 text-body-s">{item.answer}</p>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+        <li aria-hidden="true"><Rule /></li>
+      </ul>
+    </div>
+  </div>
+</Section>
+
+<style>
+  /* Open and close by the panel's own height; static with reduced motion */
+  .faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s var(--ease-out-soft, ease);
+  }
+  .faq-panel:not([data-closed]) {
+    grid-template-rows: 1fr;
+  }
+  /* Plus that turns into a minus */
+  .faq-sign::before,
+  .faq-sign::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: currentColor;
+    transition: transform 0.5s var(--ease-out-soft, ease);
+  }
+  .faq-sign::after {
+    transform: rotate(90deg);
+  }
+  [aria-expanded='true'] .faq-sign::after {
+    transform: rotate(0deg);
+  }
+  .faq-toggle:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-panel,
+    .faq-sign::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // One question open at a time. Closed answers are hidden from assistive tech and from Tab.
+  for (const list of document.querySelectorAll<HTMLElement>('[data-accordion]')) {
+    const toggles = Array.from(list.querySelectorAll<HTMLButtonElement>('[data-accordion-toggle]'))
+    const set = (open: HTMLButtonElement | null) => {
+      for (const toggle of toggles) {
+        const expanded = toggle === open
+        const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!
+        toggle.setAttribute('aria-expanded', String(expanded))
+        panel.toggleAttribute('data-closed', !expanded)
+        panel.toggleAttribute('inert', !expanded)
+      }
+    }
+    for (const toggle of toggles) {
+      toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') === 'true' ? null : toggle))
+    }
+  }
+</script>

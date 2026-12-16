@@ -1,0 +1,69 @@
+---
+// Materials: four cards, each with the material as a 3D model (./material-stage.ts) over its
+// photo, which stays as the fallback. From lg up a staggered 2 by 2: the top row from the content
+// edge, the bottom row set to the right. Below lg one column, the cards alternating sides.
+// Cards slide in as they arrive (./materials.ts): the top row from the left, the bottom row from
+// the right; on phones they alternate.
+import Img from '../../components/Img.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {MaterialGridModule} from '../../content/types'
+
+type Props = {block: MaterialGridModule}
+const {block} = Astro.props
+
+// Where each card sits on the 12 columns from lg up (column 1 is the nav rail)
+const columns = ['lg:col-start-2 lg:col-end-6', 'lg:col-start-6 lg:col-end-10', 'lg:col-start-5 lg:col-end-9', 'lg:col-start-9 lg:col-end-13']
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip py-(--spacing-section)" attrs={{'data-material-stage': ''}}>
+  <div class="grid-12 gap-y-5">
+    <h2 class="content-cols text-h2 font-medium" data-split>{block.heading}</h2>
+    {
+      block.cards.map((card, i) => (
+        <article
+          class:list={['col-span-full w-full max-w-[28rem] lg:max-w-none', i % 2 ? 'justify-self-end lg:justify-self-stretch' : 'justify-self-start lg:justify-self-stretch', columns[i]]}
+          data-material-card
+          data-from-desktop={i < 2 ? 'left' : 'right'}
+          data-from-mobile={i % 2 ? 'right' : 'left'}
+        >
+          <div class="flex h-full flex-col gap-2 bg-card p-2 text-ink">
+            <div class="material-model relative aspect-square overflow-hidden bg-model" data-material-model={card.model}>
+              <Img image={card.image} sizes="(min-width: 64rem) 30vw, 28rem" class="material-photo absolute inset-0 h-full w-full object-cover" />
+              <canvas class="absolute inset-0 h-full w-full" aria-hidden="true" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <Rule />
+              <h3 class="text-lead leading-7 font-medium">{card.title}</h3>
+              {card.meta && <p class="text-body-s text-granite">{card.meta}</p>}
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  /* Drag to turn: sideways drags belong to the model, vertical swipes still scroll the page */
+  .material-model {
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+  }
+  .material-model[data-dragging] {
+    cursor: grabbing;
+  }
+  /* Once its model is drawn, the photo steps back */
+  .material-model[data-material-ready] :global(.material-photo) {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+</style>
+
+<script>
+  import {initMaterialStage} from './material-stage'
+  import {initMaterialCards} from './materials'
+  initMaterialCards()
+  initMaterialStage()
+</script>

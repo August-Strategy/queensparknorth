@@ -39,17 +39,17 @@ const Heading = index === 0 ? 'h1' : 'h2'
     }
   </p>
 
-  <div class="absolute bottom-7 left-(--spacing-margin) flex md:min-h-[22.5rem] w-[calc(100%-2*var(--spacing-margin))] md:w-[20.375rem] flex-col justify-between gap-6 bg-card p-3 text-ink" data-hero-card>
-    <p class="text-body">{block.summary}</p>
+  <div class="absolute bottom-7 left-(--spacing-margin) flex md:min-h-[18rem] w-[calc(100%-2*var(--spacing-margin))] md:w-[17rem] flex-col justify-between gap-4 bg-card p-2 text-ink" data-hero-card>
+    <p class="text-small">{block.summary}</p>
     <nav aria-label="Sections">
       <ul class="flex flex-col gap-1">
         {
           settings.nav.map((item) => (
             <li class="relative pt-1">
-              <span class="rule absolute inset-x-0 top-0 opacity-100! bg-stone!" data-hero-rule />
-              <a href={item.href} class="group flex items-center justify-between text-nav leading-none">
-                <span class:list={['flex size-2 items-center justify-center rounded-full text-paper', markerBg[item.marker]]}>
-                  <Icon name={item.icon} size={10} />
+              <span class="rule absolute inset-x-0 top-0" data-hero-rule />
+              <a href={item.href} class="group flex items-center justify-between text-body leading-none">
+                <span class:list={['flex size-1.5 items-center justify-center rounded-full text-paper', markerBg[item.marker]]}>
+                  <Icon name={item.icon} size={8} />
                 </span>
                 <span class="transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-x-1">{item.label}</span>
               </a>

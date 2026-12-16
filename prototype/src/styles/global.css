@@ -22,6 +22,16 @@
     --column: calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter)) / 12);
     --content-start: calc(var(--spacing-margin) + var(--column) + var(--spacing-gutter));
   }
+  @media (min-width: 64rem) {
+    :root {
+      /* Column 1 is the rail for the sticky nav: wide enough that its longest label
+         (Facts and FAQ) keeps a clear gap (about 80px) before the content. The other
+         11 columns share what's left. */
+      --rail: max(10.5rem, calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter)) / 12));
+      --column: calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter) - var(--rail)) / 11);
+      --content-start: calc(var(--spacing-margin) + var(--rail) + var(--spacing-gutter));
+    }
+  }
   html {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -65,6 +75,9 @@
     grid-column: 1 / -1;
   }
   @media (min-width: 64rem) {
+    .grid-12 {
+      grid-template-columns: var(--rail) repeat(11, minmax(0, 1fr));
+    }
     .content-cols {
       grid-column: 2 / -1;
     }
@@ -81,12 +94,12 @@
     letter-spacing: var(--text-label--letter-spacing);
     text-transform: uppercase;
   }
-  /* Hairline rules; data-draw grows them from the left */
+  /* Hairline rules, one style everywhere (--rule-width, --color-rule in tokens.css);
+     data-draw grows them from the left (or top) */
   .rule {
     display: block;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.2;
+    height: var(--rule-width);
+    background: var(--color-rule);
     transform-origin: 0 50%;
   }
 }
@@ -99,4 +112,7 @@ html.motion [data-reveal="stagger"] > * {
 }
 html.motion [data-split] {
   visibility: hidden;
+}
+html.motion [data-material-card] {
+  opacity: 0;
 }

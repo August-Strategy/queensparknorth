@@ -22,7 +22,7 @@ const {block} = Astro.props
           {
             block.principles.map((principle, i) => (
               <li class="relative flex items-center justify-between gap-6 pt-2" data-reveal>
-                <Rule class="absolute inset-x-0 top-0 opacity-100!" />
+                <Rule class="absolute inset-x-0 top-0" />
                 <span class="text-h3" aria-hidden="true">{i + 1}</span>
                 <span class="max-w-58 text-right">{principle}</span>
               </li>

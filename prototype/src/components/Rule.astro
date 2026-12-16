@@ -1,11 +1,11 @@
 ---
-// A hairline rule that grows from the left when it scrolls in (trim path for straight lines).
+// A hairline rule (0.5px, granite: .rule in global.css) that grows from the left when it scrolls in (trim path for straight lines).
 type Props = {class?: string; vertical?: boolean}
 const {class: className, vertical = false} = Astro.props
 ---
 
 <span
-  class:list={['rule', vertical && 'h-auto w-px self-stretch', className]}
+  class:list={['rule', vertical && 'h-auto! w-(--rule-width) self-stretch', className]}
   data-draw={vertical ? 'y' : ''}
   aria-hidden="true"
 ></span>

@@ -18,6 +18,15 @@ import stampPeople from '../assets/images/stamp-people.png'
 import stampTrees from '../assets/images/stamp-trees.jpg'
 import brick from '../assets/images/material-render-brick-terracotta.jpg'
 import clay from '../assets/images/material-render-clay-pipe.jpg'
+// The client's scans of trees in the park, names cropped, on transparent ground
+// (ARTWORK/05 Tree models/Scans, names cropped), trimmed to the tree
+import treeT139 from '../assets/images/trees/tree-t139-red-oak.webp'
+import treeT314 from '../assets/images/trees/tree-t314-red-oak.webp'
+import treeT51 from '../assets/images/trees/tree-t51-white-oak.webp'
+import treeT286 from '../assets/images/trees/tree-t286-white-oak.webp'
+import treeT269 from '../assets/images/trees/tree-t269-pin-oak.webp'
+import treeT175 from '../assets/images/trees/tree-t175-european-ash.webp'
+import treeT276 from '../assets/images/trees/tree-t276-butternut.webp'
 import clt from '../assets/images/material-render-clt.jpg'
 import fir from '../assets/images/material-render-douglas-fir-slats.jpg'
 import redOak from '../assets/images/tree-red-oak.jpg'
@@ -63,4 +72,11 @@ export const images = {
   sugarMaple: img(sugarMaple, 'Sugar maple model'),
   tulipTree: img(tulipTree, 'Tulip tree model'),
   hackberry: img(hackberry, 'Hackberry model'),
+  treeT139: img(treeT139, 'Red oak T139, drawn from a scan of the tree in the park, branches bare'),
+  treeT314: img(treeT314, 'Red oak T314, drawn from a scan of the tree in the park, branches bare'),
+  treeT51: img(treeT51, 'White oak T51, drawn from a scan of the tree in the park, branches bare'),
+  treeT286: img(treeT286, 'White oak T286, drawn from a scan of the tree in the park, branches bare'),
+  treeT269: img(treeT269, 'Pin oak T269, drawn from a scan of the tree in the park, branches bare'),
+  treeT175: img(treeT175, 'European ash T175, drawn from a scan of the tree in the park, branches bare'),
+  treeT276: img(treeT276, 'Butternut T276, drawn from a scan of the tree in the park, branches bare'),
 }

@@ -30,11 +30,11 @@ const id = block._key
           {
             block.changes.map((change, i) => (
               <li class="changes-row relative" data-changes-row data-active={i === 0 ? '' : undefined}>
-                <Rule class="absolute inset-x-0 top-0 opacity-100! bg-granite/50!" />
+                <Rule class="absolute inset-x-0 top-0" />
                 <h3>
                   <button
                     type="button"
-                    class="changes-topic w-full pt-3.5 text-left text-h3"
+                    class="changes-topic w-full pt-3.5 pb-3.5 text-left text-h3"
                     id={`${id}-topic-${i}`}
                     aria-controls={`${id}-panel-${i}`}
                     aria-expanded="true"
@@ -43,14 +43,9 @@ const id = block._key
                     {change.topic}
                   </button>
                 </h3>
-                <div class="changes-preview" aria-hidden="true">
-                  <div class="overflow-hidden">
-                    <p class="pt-1 pb-4 text-body-s">{change.concern}</p>
-                  </div>
-                </div>
                 <div class="changes-panel" id={`${id}-panel-${i}`} role="region" aria-labelledby={`${id}-topic-${i}`}>
                   <div class="overflow-hidden">
-                    <div class="grid gap-3 pt-3.5 pb-4 sm:grid-cols-2">
+                    <div class="grid gap-3 pb-4 sm:grid-cols-2">
                       <div class="flex flex-col gap-1">
                         <p class="label text-muted">The concern</p>
                         <p class="text-body-s">{change.concern}</p>
@@ -73,7 +68,7 @@ const id = block._key
           }
         </ol>
         <div class="relative flex flex-wrap items-center justify-between gap-3 pt-4">
-          <Rule class="absolute inset-x-0 top-0 opacity-100! bg-granite/50!" />
+          <Rule class="absolute inset-x-0 top-0" />
           <Button href={block.link.href} label={block.link.label} />
           <p class="label text-muted">{block.source}</p>
         </div>
@@ -99,9 +94,6 @@ const id = block._key
 </Section>
 
 <style>
-  .changes-preview {
-    display: none;
-  }
   .changes-panel {
     display: grid;
     grid-template-rows: 1fr;
@@ -130,16 +122,9 @@ const id = block._key
   :global([data-live]) .changes-row:not([data-active]) .changes-topic:hover {
     color: var(--color-muted);
   }
-  :global([data-live]) .changes-preview,
   :global([data-live]) .changes-panel {
     display: grid;
     transition: grid-template-rows 0.6s var(--ease-in-out-soft);
-  }
-  :global([data-live]) .changes-preview {
-    grid-template-rows: 1fr;
-  }
-  :global([data-live]) .changes-row[data-active] .changes-preview {
-    grid-template-rows: 0fr;
   }
   :global([data-live]) .changes-panel {
     grid-template-rows: 0fr;

@@ -1,5 +1,6 @@
-// Shows the name + nav once the hero has left the screen, hides them again on the way back,
-// switches their colour over dark sections and marks the nav item for the section in view.
+// The name + nav ride in on top of the second section as it scrolls up over the hero, then
+// stay pinned to the top for the rest of the page. They switch colour over dark sections and
+// mark the nav item for the section in view.
 import {gsap, motionOk, ScrollTrigger} from '../lib/motion'
 
 export function initHeader() {
@@ -39,12 +40,21 @@ export function initHeader() {
     else setVisible(false)
   }
 
-  // Comes in a little before the hero has fully left, as the next section arrives
-  ScrollTrigger.create({trigger: hero, start: 'bottom 25%', onEnter: show, onLeaveBack: hide})
+  // Attached to the top of the second section until it reaches the top of the screen
+  const follow = () => {
+    gsap.set(header, {y: Math.max(0, hero.getBoundingClientRect().bottom)})
+  }
+  follow()
+  gsap.ticker.add(follow)
+  // Appears once the second section's top edge reaches the middle of the screen
+  ScrollTrigger.create({trigger: hero, start: 'bottom 50%', onEnter: show, onLeaveBack: hide})
 
   // Colour over dark sections, and the current nav item
   const links = header.querySelectorAll<HTMLElement>('[data-nav-link]')
-  for (const section of document.querySelectorAll<HTMLElement>('section[data-theme]')) {
+  // (The hero is left out: over it, the bar belongs to the section it rides on.)
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('section[data-theme]')).filter((s) => s !== hero)
+  if (sections[0]) header.style.setProperty('--header-bg', getComputedStyle(sections[0]).backgroundColor)
+  for (const section of sections) {
     ScrollTrigger.create({
       trigger: section,
       start: 'top 40px',
@@ -53,6 +63,16 @@ export function initHeader() {
         if (!isActive) return
         header.dataset.theme = section.dataset.theme
         header.style.setProperty('--header-bg', getComputedStyle(section).backgroundColor)
+      },
+    })
+    // The current nav item follows the section across the middle of the screen, so a nav jump
+    // (which lands a section's top under the bar, below the 40px line) lights its own item
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 50%',
+      end: 'bottom 50%',
+      onToggle: ({isActive}) => {
+        if (!isActive) return
         for (const link of links) {
           link.setAttribute('aria-current', String(link.dataset.navLink === section.dataset.navKey))
         }

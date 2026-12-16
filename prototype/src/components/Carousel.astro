@@ -1,18 +1,21 @@
 ---
-// A row of cards that scrolls sideways (native scroll with snap), with previous / next
-// buttons, and click-and-drag with a mouse. The row starts at the content column and runs to the screen edge.
-// In the site this becomes the starter's <Carousel> (smooothy).
+// A row of slides that runs to the screen edge, with previous / next buttons. A port of the
+// site's <Carousel> (smooothy): drag with inertia, snapping, keyboard, per-slide parallax.
+// The row starts at the content column and, on desktop, slides away at the nav rail.
+// Put each slide in the default slot as a direct child, spread with slideAttrs(i, total) and
+// given the slideGap class from lib/carousel.ts. The behaviour lives in ./carousel.ts.
+// Without JavaScript the row is a native horizontal scroll with snap points.
 import Icon from './Icon.astro'
 
 type Props = {label: string; class?: string}
 const {label, class: className} = Astro.props
 ---
 
-<div class:list={['carousel', className]} data-carousel>
+<div class:list={['carousel group/carousel', className]} data-carousel role="region" aria-roledescription="carousel" aria-label={label}>
   <div class="grid-12 items-end">
     <div class="content-cols flex items-end justify-between gap-3">
       <slot name="heading" />
-      <div class="flex gap-1">
+      <div class="flex gap-1 group-data-[carousel-static]/carousel:invisible">
         <button type="button" class="carousel-button" data-carousel-prev aria-label={`Previous: ${label}`}>
           <Icon name="arrow-right" class="rotate-180" />
         </button>
@@ -22,9 +25,10 @@ const {label, class: className} = Astro.props
       </div>
     </div>
   </div>
-  <ul class="carousel-track mt-5 flex snap-x snap-mandatory gap-(--spacing-gutter) overflow-x-auto px-(--spacing-margin) pb-1 [scrollbar-width:none] lg:pl-(--content-start)" aria-label={label} data-carousel-track tabindex="0">
+  <div class="carousel-track mt-5 flex snap-x snap-mandatory overflow-x-auto px-(--spacing-margin) pb-1 [scrollbar-width:none] lg:pl-(--content-start)" data-carousel-track>
     <slot />
-  </ul>
+  </div>
+  <p data-carousel-status aria-live="polite" class="sr-only"></p>
 </div>
 
 <style>
@@ -32,31 +36,33 @@ const {label, class: className} = Astro.props
     scroll-padding-inline: var(--spacing-margin);
   }
   @media (min-width: 64rem) {
-    /* Cards slide away at the rail, so nothing passes under the nav */
+    /* Slides go away at the rail, so nothing passes under the nav */
     .carousel-track {
       scroll-padding-left: var(--content-start);
-      clip-path: inset(-0.5rem -0.5rem -0.5rem var(--content-start));
+      clip-path: inset(-0.5rem -100vw -0.5rem var(--content-start));
     }
   }
-  .carousel-track > :global(*) {
-    scroll-snap-align: start;
-  }
-  @media (pointer: fine) {
-    .carousel-track {
-      cursor: grab;
-    }
-  }
-  /* While dragging, the row follows the pointer freely */
-  .carousel-track[data-dragging] {
-    cursor: grabbing;
+  /* Once the engine runs, it moves the slides itself */
+  [data-carousel-ready] .carousel-track {
+    overflow: visible;
     scroll-snap-type: none;
     user-select: none;
+    touch-action: pan-y;
+  }
+  @media (pointer: fine) {
+    [data-carousel-ready]:not([data-carousel-static]) .carousel-track {
+      cursor: grab;
+    }
+    [data-carousel-ready]:not([data-carousel-static]) .carousel-track:active {
+      cursor: grabbing;
+    }
   }
   .carousel-button {
     transition: opacity 0.3s;
   }
-  .carousel-button:disabled {
+  .carousel-button[aria-disabled='true'] {
     opacity: 0.3;
+    cursor: default;
   }
 </style>
 

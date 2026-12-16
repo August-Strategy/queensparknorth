@@ -6,15 +6,14 @@ import type {Module, SiteSettings} from './types'
 export const settings: SiteSettings = {
   name: 'Queen’s Park North',
   nav: [
-    {key: 'the-park', label: 'The Park', href: '#the-park', marker: 'canopy', icon: 'arrow-up'},
+    {key: 'the-park', label: 'The Park', href: '#the-park', marker: 'canopy', icon: 'arrow-down'},
     {key: 'the-trees', label: 'The Trees', href: '#the-trees', marker: 'sage', icon: 'arrow-down-right'},
-    {key: 'facts', label: 'Facts and FAQ', href: '#shaped-by-toronto', marker: 'rust', icon: 'arrows-horizontal'},
-    {key: 'updates', label: 'Updates', href: '#made-here', marker: 'pebble', icon: 'loop-left'},
+    {key: 'heard', label: 'What we heard', href: '#what-we-heard', marker: 'rust', icon: 'arrows-horizontal'},
+    {key: 'made', label: 'Made in Canada', href: '#made-in-canada', marker: 'granite', icon: 'arrow-up'},
+    {key: 'informed', label: 'Stay informed', href: '#stay-informed', marker: 'pebble', icon: 'arrow-right'},
   ],
 }
 
-const inThePark = 'In the park today'
-const proposed = 'Proposed planting'
 const repurposed = 'Repurposed for new use'
 
 export const modules: Module[] = [
@@ -86,22 +85,21 @@ export const modules: Module[] = [
     ],
   },
   {
-    _type: 'cardCarousel',
+    _type: 'speciesCards',
     _key: 'species',
     tone: 'sage',
     navKey: 'the-trees',
     heading: 'Species',
+    // One card per scan from the client. relativeHeight: each tree's drawn height on the
+    // client's sheets against the tallest (pin oak), as the sheets carry no scale bar.
     cards: [
-      {image: images.redOak, title: 'Red oak', latinName: 'Quercus rubra', meta: inThePark},
-      {image: images.norwayMaple, title: 'Norway maple', latinName: 'Acer platanoides', meta: inThePark},
-      {image: images.planetree, title: 'London planetree', latinName: 'Platanus × acerifolia', meta: inThePark},
-      {image: images.honeyLocust, title: 'Honey locust', latinName: 'Gleditsia triacanthos', meta: inThePark},
-      {image: images.elm, title: 'Elm', latinName: 'Ulmus sp.', meta: inThePark},
-      {image: images.yellowwood, title: 'Yellowwood', latinName: 'Cladrastis kentukea', meta: inThePark},
-      {image: images.whiteOak, title: 'White oak', latinName: 'Quercus alba', meta: proposed},
-      {image: images.sugarMaple, title: 'Sugar maple', latinName: 'Acer saccharum', meta: proposed},
-      {image: images.tulipTree, title: 'Tulip tree', latinName: 'Liriodendron tulipifera', meta: proposed},
-      {image: images.hackberry, title: 'Hackberry', latinName: 'Celtis occidentalis', meta: proposed},
+      {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T139', image: images.treeT139, relativeHeight: 0.989},
+      {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T314', image: images.treeT314, relativeHeight: 0.98},
+      {species: 'White oak', botanicalName: 'Quercus alba', tag: 'T51', image: images.treeT51, relativeHeight: 0.996},
+      {species: 'White oak', botanicalName: 'Quercus alba', tag: 'T286', image: images.treeT286, relativeHeight: 0.994},
+      {species: 'Pin oak', botanicalName: 'Quercus palustris', tag: 'T269', image: images.treeT269, relativeHeight: 1.0},
+      {species: 'European ash', botanicalName: 'Fraxinus excelsior', tag: 'T175', image: images.treeT175, relativeHeight: 0.956},
+      {species: 'Butternut', botanicalName: 'Juglans cinerea', tag: 'T276', image: images.treeT276, relativeHeight: 0.981},
     ],
   },
   {
@@ -119,8 +117,8 @@ export const modules: Module[] = [
   {
     _type: 'changes',
     _key: 'shaped-by-toronto',
-    anchor: 'shaped-by-toronto',
-    navKey: 'facts',
+    anchor: 'what-we-heard',
+    navKey: 'heard',
     heading: 'Shaped by Toronto.',
     intro:
       'Over three rounds of public engagement, from July 2025 to December 2026, more than 600 people met in the park. Focus groups and working sessions brought in community groups, the Nations and neighbouring institutions. The plan changed because of what they said.',
@@ -155,36 +153,35 @@ export const modules: Module[] = [
       },
     ],
     source: 'Source: City of Toronto engagement summary',
-    link: {label: 'Read all', href: '#shaped-by-toronto'},
+    link: {label: 'Read all', href: '#what-we-heard'},
   },
   {
     _type: 'introSplit',
     _key: 'made-here',
     tone: 'night',
-    anchor: 'made-here',
-    navKey: 'updates',
-    heading: 'Made here.',
+    anchor: 'made-in-canada',
+    navKey: 'made',
+    heading: 'Canadian people, Canadian materials.',
     body: 'Queen’s Park North is being designed by a team led by Janet Rosenberg & Studio and Shim-Sutcliffe Architects, with an Indigenous design lead, arborists and ecologists alongside. The park is meant to grow the next generation of 100-year-old trees, so its materials are chosen to last and age well: limestone and granite in the landscape, and a timber café of Douglas fir and cross-laminated timber, with brick, terracotta and repurposed clay pipes.',
   },
   {
-    _type: 'cardCarousel',
+    _type: 'materialGrid',
     _key: 'materials',
     tone: 'night',
-    navKey: 'updates',
+    navKey: 'made',
     heading: 'Materials',
-    size: 'large',
     cards: [
-      {image: images.brick, title: 'Brick & Terracotta', meta: repurposed},
-      {image: images.clay, title: 'Clay Pipes', meta: repurposed},
-      {image: images.clt, title: 'Cross-laminated timber (CLT)', meta: repurposed},
-      {image: images.fir, title: 'Vertical Douglas Fir', meta: repurposed},
+      {model: 'brick', image: images.brick, title: 'Brick & Terracotta', meta: repurposed},
+      {model: 'clay', image: images.clay, title: 'Clay Pipes', meta: repurposed},
+      {model: 'clt', image: images.clt, title: 'Cross-laminated timber (CLT)', meta: repurposed},
+      {model: 'fir', image: images.fir, title: 'Vertical Douglas Fir', meta: repurposed},
     ],
   },
   {
     _type: 'teamList',
     _key: 'design-team',
     tone: 'night',
-    navKey: 'updates',
+    navKey: 'made',
     heading: 'Design team',
     members: [
       {name: 'Janet Rosenberg & Studio', role: 'Landscape architecture'},
@@ -200,5 +197,51 @@ export const modules: Module[] = [
       {name: 'faet lab', role: 'Structural engineering'},
       {name: 'CivilGO', role: 'Civil engineering'},
     ],
+  },
+  {
+    // Replaces the wireframe's What's next, Facts and FAQ preview and Latest updates.
+    _type: 'closing',
+    _key: 'closing',
+    anchor: 'stay-informed',
+    navKey: 'informed',
+    heading: 'What’s next',
+    // Step names from the low-fi wireframe. Dates stay out until the client confirms them.
+    steps: [{title: 'Approved by Council'}, {title: 'Construction begins'}, {title: 'Park opens'}, {title: 'Stewardship'}],
+    // Justin and Pat's video is still to come: the still and the role are stand-ins.
+    voices: {poster: images.heartLawn, name: 'Justin and Pat', role: 'Video coming soon'},
+    updatesAnchor: 'updates',
+    updates: {
+      heading: 'Latest updates',
+      // No posts exist yet: these rows hold the place, as in the wireframe.
+      posts: [
+        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', placeholder: true},
+        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', placeholder: true},
+        {date: 'Month 00, 2027', title: 'Update headline', href: '#updates', placeholder: true},
+      ],
+      link: {label: 'View all updates', href: '#updates'},
+    },
+    faqAnchor: 'faq',
+    faq: {
+      heading: 'Facts and FAQ',
+      // Questions from the wireframe; every answer is made only of facts already on this page.
+      questions: [
+        {
+          question: 'Are trees being cut down?',
+          answer:
+            'Arborists mapped every tree’s protection zone before anything new was placed. The café sits on a former plaza with no mature trees, and restoration planting was cut by about a third to keep the open lawns.',
+        },
+        {
+          question: 'Why is the tree walk raised, and how high is it?',
+          answer:
+            'The raised path lets people learn in the Learning Forest while protecting the habitat below. After public engagement it was shortened from 181 m to 116 m and lowered to 2.7 m at its highest point.',
+        },
+        {
+          question: 'Why is the café in the middle of the park?',
+          answer:
+            'A site study weighed tree impact first. The chosen site has no existing mature trees, and Council capped the café at 2,700 sq ft above ground. Separate washrooms keep the footprint off tree roots.',
+        },
+      ],
+      link: {label: 'Facts and FAQ', href: '#faq'},
+    },
   },
 ]

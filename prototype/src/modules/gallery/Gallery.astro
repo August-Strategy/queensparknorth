@@ -1,9 +1,10 @@
 ---
 // Key elements: a slider of tall renders that runs past the right edge. It stays put as the
-// page scrolls; previous / next, mouse drag and touch swipe move it (see <Carousel>).
+// page scrolls; previous / next, drag and swipe move it, and each render drifts a little (see <Carousel>).
 import Carousel from '../../components/Carousel.astro'
 import Img from '../../components/Img.astro'
 import Section from '../../components/Section.astro'
+import {slideAttrs, slideGap} from '../../lib/carousel'
 import type {GalleryModule} from '../../content/types'
 
 type Props = {block: GalleryModule}
@@ -14,10 +15,12 @@ const {block} = Astro.props
   <Carousel label={block.heading}>
     <h2 slot="heading" class="text-lead font-medium" data-split>{block.heading}</h2>
     {
-      block.images.map((image) => (
-        <li class="relative aspect-[438/594] w-[78vw] shrink-0 overflow-hidden md:w-[30.4vw]">
-          <Img image={image} sizes="(min-width: 48rem) 31vw, 78vw" class="absolute inset-0 h-full w-full object-cover" />
-        </li>
+      block.images.map((image, i) => (
+        <div {...slideAttrs(i, block.images.length)} class:list={[slideGap, 'w-[calc(78vw+var(--spacing-gutter))] md:w-[calc(30.4vw+var(--spacing-gutter))]']}>
+          <div class="relative aspect-[438/594] overflow-hidden">
+            <Img image={image} sizes="(min-width: 48rem) 31vw, 78vw" class="absolute inset-0 h-full w-full object-cover" attrs={{'data-carousel-parallax': ''}} />
+          </div>
+        </div>
       ))
     }
   </Carousel>
