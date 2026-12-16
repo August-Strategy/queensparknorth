@@ -88,7 +88,7 @@ export const modules: Module[] = [
     _key: 'trees-figures',
     tone: 'sage',
     navKey: 'the-trees',
-    image: images.understoryYear1,
+    image: images.treeWalkCanopy,
     // Stand-in still and speaker from the layout; swap for the real interview.
     clip: {poster: images.arborist, name: 'Dana Whitfield', role: 'Consulting Arborist, Urban Forest Innovations'},
     figures: [

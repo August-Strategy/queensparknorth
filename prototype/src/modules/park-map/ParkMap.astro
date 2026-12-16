@@ -4,8 +4,8 @@
 // section comes within 600 px of the screen; until then, and without WebGL or JavaScript,
 // a plain list of the places stands in for it. A full section space of paper below lets the
 // map's faded edge breathe before the next section. Same as the site's Park map module.
-// From lg up, with motion, the map holds still for a short stretch: the section runs a fifth of a
-// screen taller and the map sticks just under the name bar meanwhile (position: sticky, so the
+// From lg up, with motion, the map holds still for a while: the section runs a full screen
+// taller and the map sticks just under the name bar meanwhile (position: sticky, so the
 // map's canvas never moves or resizes), so a quick scroll doesn't carry straight past it. Phones and
 // reduced motion scroll through as before.
 import {standInLandmarks} from '@qpn/interactive-map/stand-in'
@@ -43,10 +43,10 @@ const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
   .park-map-root {
     height: var(--map-height);
   }
-  /* The hold: a fifth of a screen of extra scroll with the map stuck under the name bar */
+  /* The hold: a full screen of extra scroll with the map stuck under the name bar */
   @media (min-width: 64rem) {
     :global(html.motion) .park-map-hold {
-      height: calc(var(--map-height) + 20svh);
+      height: calc(var(--map-height) + 100svh);
     }
     :global(html.motion) .park-map-root {
       position: sticky;

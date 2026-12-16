@@ -10,6 +10,7 @@ import kingEdward from '../assets/images/render-king-edward.jpg'
 import understory1 from '../assets/images/render-understory-year1.jpg'
 import activeLoop from '../assets/images/render-active-loop.jpg'
 import cafeExterior from '../assets/images/render-cafe-exterior.jpg'
+import treeWalkCanopy from '../assets/images/render-tree-walk-canopy.jpg'
 import understory15 from '../assets/images/render-understory-year15.jpg'
 import janet from '../assets/images/janet-rosenberg-still.jpg'
 import arborist from '../assets/images/arborist-interview-still.jpg'
@@ -52,6 +53,7 @@ export const images = {
   commemorative: img(commemorative, 'A visitor reads on a bench among flowering shrubs in the Commemorative Garden'),
   kingEdward: img(kingEdward, 'Aerial view of the King Edward VII sculpture where the paths meet'),
   understoryYear1: img(understory1, 'A child flies a kite on the open lawn under mature trees, with new understory planting fenced at the edges'),
+  treeWalkCanopy: img(treeWalkCanopy, 'Looking down through the leaves onto the raised tree walk, where people stroll among the trunks'),
   understoryYear15: img(understory15, 'The same lawn fifteen years on, with the understory grown in under the canopy'),
   activeLoop: img(activeLoop, 'A runner on the path through the planting, with the Tree Walk behind'),
   cafeExterior: img(cafeExterior, 'The timber café pavilion seen across the paved plaza'),

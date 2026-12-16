@@ -1,7 +1,7 @@
 // Mounts the park map when its section comes within reach of the screen, and plays its
 // build-up intro (ground, paths, buildings, trees, labels) once the section is about 40% in view.
 // Reduced motion: no intro, the map shows complete.
-// From lg up, with motion, the section holds the map still for a fifth of a screen (sticky, in
+// From lg up, with motion, the section holds the map still for a full screen of scroll (sticky, in
 // ParkMap.astro), and a gentle snap settles into that hold: when scrolling down comes to rest within
 // a fifth of a screen short of it, the page eases the last bit so the map sits square under the name bar.
 // It only acts once scrolling has stopped, so it never fights the reader.
