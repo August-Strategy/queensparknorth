@@ -2,7 +2,8 @@
 // The 3D park map (@qpn/interactive-map), Render style. Map and panel fill the screen below
 // the name bar; on short screens the section keeps a minimum height and runs taller. It loads when the
 // section comes within 600 px of the screen; until then, and without WebGL or JavaScript,
-// a plain list of the places stands in for it. Same as the site's Park map module.
+// a plain list of the places stands in for it. A full section space of paper below lets the
+// map's faded edge breathe before the next section. Same as the site's Park map module.
 import {standInLandmarks} from '@qpn/interactive-map/stand-in'
 import Section from '../../components/Section.astro'
 import type {ParkMapModule} from '../../content/types'
@@ -13,7 +14,7 @@ const landmarks = standInLandmarks.map(({source: _source, ...landmark}) => landm
 const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
 ---
 
-<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip pt-8" attrs={{'data-park-map': ''}}>
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip pt-8 pb-(--spacing-section)" attrs={{'data-park-map': ''}}>
   <h2 class="sr-only">{block.heading}</h2>
   <div class="park-map-root relative w-full" data-park-map-root>
     <div class="grid-12 h-full content-end py-(--spacing-section)" data-park-map-fallback>
@@ -35,6 +36,10 @@ const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
   }
   .park-map-root :global(.stage) {
     height: 100%;
+  }
+  /* No tree-status legend on the homepage */
+  .park-map-root :global(.skey) {
+    display: none;
   }
 </style>
 

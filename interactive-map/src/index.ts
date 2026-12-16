@@ -62,11 +62,17 @@ export type MountOptions = {
   dev?: boolean
   /** Called with a landmark key when its panel opens, and null when it closes. */
   onSelect?: (key: string | null) => void
+  /** Build-up intro: the map waits empty until playIntro(), then the ground fades up, paths spread out
+   *  from The Heart, buildings rise, trees grow outward and labels come last (about 3 s).
+   *  Ignored for reduced motion. Off by default. */
+  intro?: boolean
 }
 
 export type ParkMap = {
   /** Fly to a landmark and open its panel. focus(null) returns to the whole park. */
   focus: (key: LandmarkKey | null) => boolean
+  /** Plays the build-up intro once (needs intro: true). */
+  playIntro: () => void
   /** Stops the render loop, removes listeners and frees GPU memory. Call when the page is left. */
   destroy: () => void
 }
