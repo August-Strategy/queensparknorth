@@ -32,8 +32,10 @@ const {label, class: className} = Astro.props
     scroll-padding-inline: var(--spacing-margin);
   }
   @media (min-width: 64rem) {
+    /* Cards slide away at the rail, so nothing passes under the nav */
     .carousel-track {
       scroll-padding-left: var(--content-start);
+      clip-path: inset(-0.5rem -0.5rem -0.5rem var(--content-start));
     }
   }
   .carousel-track > :global(*) {

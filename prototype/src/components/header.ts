@@ -7,6 +7,7 @@ export function initHeader() {
   const hero = document.querySelector<HTMLElement>('[data-hero]')
   if (!header || !hero) return
 
+  const band = header.querySelector('[data-header-band]')
   const words = header.querySelectorAll('[data-header-word]')
   const dots = header.querySelectorAll('[data-header-dot]')
   const labels = header.querySelectorAll('[data-header-label]')
@@ -17,10 +18,13 @@ export function initHeader() {
     header.inert = !visible
   }
 
-  // Name rises word by word, the dots appear, the dotted connectors draw down between them.
+  // The band fades in, the name's words slide in from the left as they fade up, one after
+  // another; the dots appear and the dotted connectors draw down between them. Every tween
+  // sets its start state when the timeline is built, so nothing shows before it plays.
   const intro = gsap
     .timeline({paused: true, onReverseComplete: () => setVisible(false)})
-    .fromTo(words, {yPercent: 110}, {yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07})
+    .fromTo(band, {opacity: 0}, {opacity: 1, duration: 0.5, ease: 'power1.out'}, 0)
+    .fromTo(words, {opacity: 0, x: -24}, {opacity: 1, x: 0, duration: 1, ease: 'power3.out', stagger: 0.1}, 0.05)
     .fromTo(dots, {scale: 0}, {scale: 1, duration: 0.6, ease: 'expo.out', stagger: 0.12}, 0.15)
     .fromTo(labels, {opacity: 0, x: -8}, {opacity: 1, x: 0, duration: 0.6, ease: 'power2.out', stagger: 0.12}, 0.2)
     .fromTo(connectors, {clipPath: 'inset(0 0 100% 0)'}, {clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'power2.inOut', stagger: 0.12}, 0.3)
@@ -35,7 +39,8 @@ export function initHeader() {
     else setVisible(false)
   }
 
-  ScrollTrigger.create({trigger: hero, start: 'bottom 64px', onEnter: show, onLeaveBack: hide})
+  // Comes in a little before the hero has fully left, as the next section arrives
+  ScrollTrigger.create({trigger: hero, start: 'bottom 25%', onEnter: show, onLeaveBack: hide})
 
   // Colour over dark sections, and the current nav item
   const links = header.querySelectorAll<HTMLElement>('[data-nav-link]')

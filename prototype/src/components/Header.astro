@@ -11,13 +11,12 @@ const words = settings.name.split(' ')
 ---
 
 <header class="site-header pointer-events-none fixed inset-x-0 top-0 z-40" data-header data-state="hidden" data-theme="light" inert>
-  <a href="#top" class="site-header-bar pointer-events-auto flex justify-between px-(--spacing-margin) pt-3 pb-2 text-nav leading-none" aria-label={settings.name}>
+  <a href="#top" class="relative pointer-events-auto flex justify-between px-(--spacing-margin) pt-3 pb-2 text-nav leading-none" aria-label={settings.name}>
+    <span class="site-header-bar absolute inset-0" aria-hidden="true" data-header-band></span>
     {
       words.map((word) => (
-        <span class="block overflow-hidden pb-0.5" aria-hidden="true">
-          <span class="block" data-header-word>
-            {word}
-          </span>
+        <span class="relative block pb-0.5" aria-hidden="true" data-header-word>
+          {word}
         </span>
       ))
     }
