@@ -10,10 +10,15 @@
 // and goes back to the slow turn while the tip eases back. A sideways drag never scrolls the page,
 // and on touch a vertical swipe still does (touch-action: pan-y).
 //
-// Builds the scenes as the section comes near, one at a time so the page stays responsive, and
-// draws only while the section is on screen. Shows the photos instead with no WebGL or Save-Data.
+// Builds the scenes well before the section arrives (two and a half screens ahead). Brick and clay
+// carry heavy procedural textures, so they're built in a worker (./scene-worker.ts) and handed back
+// ready to use; the wood scenes are quick and built here. Each scene's shaders are compiled and its
+// textures uploaded a frame at a time, and each card gets its first picture straight away, so by
+// the time the cards slide in the models are already there. Draws only while the section is on
+// screen. Shows the photos instead with no WebGL or Save-Data.
 // Reduced motion: no turning on their own and no glide after a drag.
 import {motionOk} from '../../lib/motion'
+import {unpack, type Packed} from './scene-transfer'
 
 // three ships no types in this repo (no @types/three), so its objects are typed loosely here
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -35,6 +40,9 @@ const SCENES: Record<string, () => Promise<{build: () => Spec}>> = {
   clt: () => import('./scenes/clt'),
   fir: () => import('./scenes/fir'),
 }
+
+/** Built in the worker, where the browser has one */
+const IN_WORKER = new Set(['brick', 'clay'])
 
 /** Slow turn, radians a second (about 5°) */
 const AUTO = 0.09
@@ -150,24 +158,31 @@ function mount(section: HTMLElement) {
       if (!card.scene || !card.camera) continue
       const box = card.canvas.getBoundingClientRect()
       if (box.bottom < 0 || box.top > innerHeight || box.width < 2) continue
-      const ratio = Math.min(devicePixelRatio, 2)
-      const w = Math.round(box.width * ratio)
-      const h = Math.round(box.height * ratio)
-      if (card.canvas.width !== w || card.canvas.height !== h) {
-        card.canvas.width = w
-        card.canvas.height = h
-      }
-      const size = renderer.getSize(new THREE.Vector2())
-      if (size.x !== w || size.y !== h) renderer.setSize(w, h, false)
-      card.camera.aspect = w / h
-      card.camera.updateProjectionMatrix()
-      renderer.render(card.scene, card.camera)
-      card.ctx.clearRect(0, 0, w, h)
-      card.ctx.drawImage(renderer.domElement, 0, 0, w, h, 0, 0, w, h)
-      if (!card.drawn) {
-        card.drawn = true
-        card.media.setAttribute('data-material-ready', '')
-      }
+      draw(card, box)
+    }
+  }
+
+  // Renders a card's scene at the card's size and copies it into the card's canvas
+  const draw = (card: Card, box: DOMRect) => {
+    const ratio = Math.min(devicePixelRatio, 2)
+    const w = Math.round(box.width * ratio)
+    const h = Math.round(box.height * ratio)
+    if (card.canvas.width !== w || card.canvas.height !== h) {
+      card.canvas.width = w
+      card.canvas.height = h
+    }
+    const size = renderer.getSize(new THREE.Vector2())
+    if (size.x !== w || size.y !== h) renderer.setSize(w, h, false)
+    card.camera.aspect = w / h
+    card.camera.updateProjectionMatrix()
+    renderer.render(card.scene, card.camera)
+    card.ctx.clearRect(0, 0, w, h)
+    card.ctx.drawImage(renderer.domElement, 0, 0, w, h, 0, 0, w, h)
+    if (!card.drawn) {
+      card.drawn = true
+      // Off screen the photo can simply go; on screen it fades out over the model
+      const seen = box.bottom > 0 && box.top < innerHeight
+      card.media.setAttribute('data-material-ready', seen ? '' : 'instant')
     }
   }
 
@@ -178,7 +193,40 @@ function mount(section: HTMLElement) {
     }
   }
 
+  // Brick and clay go to the worker as soon as building starts, so they cook while three loads
+  const fromWorker = new Map<string, Promise<Packed>>()
+  const startWorker = () => {
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return
+    try {
+      const worker = new Worker(new URL('./scene-worker.ts', import.meta.url), {type: 'module'})
+      const waiting = new Map<string, {resolve: (p: Packed) => void; reject: (e: Error) => void}>()
+      worker.onmessage = (event: MessageEvent<{name: string; packed?: Packed; error?: string}>) => {
+        const {name, packed, error} = event.data
+        if (packed) waiting.get(name)?.resolve(packed)
+        else waiting.get(name)?.reject(new Error(error))
+        waiting.delete(name)
+        if (!waiting.size) worker.terminate()
+      }
+      worker.onerror = () => {
+        for (const pending of waiting.values()) pending.reject(new Error('Worker failed'))
+        waiting.clear()
+        worker.terminate()
+      }
+      for (const card of cards) {
+        if (!IN_WORKER.has(card.name)) continue
+        const packed = new Promise<Packed>((resolve, reject) => waiting.set(card.name, {resolve, reject}))
+        packed.catch(() => {}) // handled where it's awaited
+        fromWorker.set(card.name, packed)
+        worker.postMessage({name: card.name})
+      }
+    } catch {
+      fromWorker.clear()
+    }
+  }
+  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
   async function build() {
+    startWorker()
     THREE = await import('three')
     const {RoomEnvironment} = await import('three/addons/environments/RoomEnvironment.js')
     const T = THREE
@@ -190,6 +238,7 @@ function mount(section: HTMLElement) {
     renderer.toneMapping = T.NeutralToneMapping
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = T.PCFShadowMap
+    await nextFrame()
     const pmrem = new T.PMREMGenerator(renderer)
     const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     pmrem.dispose()
@@ -197,9 +246,17 @@ function mount(section: HTMLElement) {
     for (const card of cards) {
       const load = SCENES[card.name]
       if (!load) continue
-      // One scene per task, so building the textures doesn't hold up the page
-      await new Promise((resolve) => setTimeout(resolve, 0))
-      const spec = (await load()).build()
+      await nextFrame()
+      let spec: Spec
+      let textures: unknown[] = []
+      const packed = fromWorker.get(card.name)
+      try {
+        if (!packed) throw new Error('No worker')
+        ;({spec, textures} = unpack(T, await packed))
+      } catch {
+        // No worker, or it couldn't build this one: build it here, as before
+        spec = (await load()).build()
+      }
       const scene = new T.Scene()
       scene.environment = environment
       scene.environmentIntensity = spec.envIntensity
@@ -235,6 +292,16 @@ function mount(section: HTMLElement) {
       scene.add(tilt)
 
       Object.assign(card, {scene, camera, tilt, turn, model, right: new T.Vector3(Math.cos(spec.az), 0, -Math.sin(spec.az))})
+
+      // Get the slow parts of a first picture out of the way before it's needed: the shaders (in
+      // parallel where the browser can) and the textures, one upload a frame
+      await renderer.compileAsync(scene, camera)
+      for (const texture of textures) {
+        await nextFrame()
+        renderer.initTexture(texture)
+      }
+      await nextFrame()
+      draw(card, card.canvas.getBoundingClientRect())
       dirty = true
       start()
     }
@@ -250,7 +317,7 @@ function mount(section: HTMLElement) {
         renderer = null
       })
     },
-    {rootMargin: '800px 0px'},
+    {rootMargin: '250% 0px'},
   )
   near.observe(section)
   new IntersectionObserver(([entry]) => {
