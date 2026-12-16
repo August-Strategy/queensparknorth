@@ -110,7 +110,7 @@ const id = block._key
     top: 0;
     height: 100svh;
     align-content: start;
-    padding-top: 7rem; /* the name bar, then breathing room */
+    padding-top: var(--sticky-top); /* the first rule lines up with the nav rail (tokens.css) */
   }
   :global([data-live]) .changes-row {
     color: var(--color-faint);

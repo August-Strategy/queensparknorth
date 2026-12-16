@@ -21,7 +21,7 @@ const words = settings.name.split(' ')
       ))
     }
   </a>
-  <nav aria-label="Main" class="pointer-events-auto mt-2 ml-(--spacing-margin) hidden w-max lg:block">
+  <nav aria-label="Main" class="pointer-events-auto absolute top-(--sticky-top) left-(--spacing-margin) hidden w-max lg:block" data-header-nav>
     <ol class="flex flex-col gap-0.5">
       {
         settings.nav.map((item, i) => (

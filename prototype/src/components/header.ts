@@ -45,9 +45,12 @@ export function initHeader() {
   // keeps a gap of clear space above it (64px, 48px on phones; on the 8px grid)
   const footerGap = () => (window.innerWidth >= 1024 ? 64 : 48)
   const footer = document.querySelector<HTMLElement>('[data-footer]')
+  // The nav hangs below the name bar at --sticky-top (absolute), so measure down to its foot
+  const nav = header.querySelector<HTMLElement>('[data-header-nav]')
+  const depth = () => Math.max(header.offsetHeight, nav?.offsetParent ? nav.offsetTop + nav.offsetHeight : 0)
   const follow = () => {
     let y = Math.max(0, hero.getBoundingClientRect().bottom)
-    if (footer) y = Math.min(y, footer.getBoundingClientRect().top - header.offsetHeight - footerGap())
+    if (footer) y = Math.min(y, footer.getBoundingClientRect().top - depth() - footerGap())
     gsap.set(header, {y})
   }
   follow()
