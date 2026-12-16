@@ -1,8 +1,8 @@
 ---
 // Shaped by Toronto: what people raised, and what changed because of it.
 // Desktop with motion: the stage pins, each scroll step makes one topic active (full ink,
-// "The concern" and "What changed" open) while the others fade, and the render beside it
-// cross-fades. Clicking a topic jumps to it. Phones and reduced motion: every topic open,
+// "The concern" and "What changed" open) while the others fade, and the next render rises
+// over the last like a curtain (and lifts away again when scrolling back). Clicking a topic jumps to it. Phones and reduced motion: every topic open,
 // each with its own render, no pinning. See changes.ts.
 import Button from '../../components/Button.astro'
 import Img from '../../components/Img.astro'
@@ -17,7 +17,7 @@ const id = block._key
 
 <Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)" attrs={{'data-changes': ''}}>
   <div class="grid-12">
-    <div class="content-cols mx-auto flex max-w-206 flex-col items-center gap-3 text-center">
+    <div class="content-cols flex max-w-104 flex-col gap-3">
       <h2 class="text-title font-light" data-split>{block.heading}</h2>
       <p class="text-lead font-light" data-reveal>{block.intro}</p>
     </div>
@@ -43,9 +43,11 @@ const id = block._key
                     {change.topic}
                   </button>
                 </h3>
-                <p class="changes-preview text-body-s" aria-hidden="true">
-                  {change.concern}
-                </p>
+                <div class="changes-preview" aria-hidden="true">
+                  <div class="overflow-hidden">
+                    <p class="pt-1 pb-4 text-body-s">{change.concern}</p>
+                  </div>
+                </div>
                 <div class="changes-panel" id={`${id}-panel-${i}`} role="region" aria-labelledby={`${id}-topic-${i}`}>
                   <div class="overflow-hidden">
                     <div class="grid gap-3 pt-3.5 pb-4 sm:grid-cols-2">
@@ -83,7 +85,7 @@ const id = block._key
           <div class="changes-frame relative overflow-hidden">
             {
               block.changes.map((change, i) => (
-                <div class="absolute inset-0" data-changes-image={i} style={i ? 'opacity:0' : undefined}>
+                <div class="changes-image absolute inset-0 overflow-hidden" data-changes-image={i} style={i ? 'visibility:hidden' : undefined}>
                   <Img image={change.image} sizes="45vw" decorative class="h-full w-full object-cover" />
                 </div>
               ))
@@ -105,13 +107,18 @@ const id = block._key
     grid-template-rows: 1fr;
   }
 
-  /* Live: one topic open at a time, others faint, shared render on the right */
+  /* Live: one topic open at a time, others faint, shared render on the right.
+     The stage is anchored to the top (not centred), so opening a topic never moves the
+     rows above it or the render. */
+  :global([data-live]) .changes-track {
+    margin-top: 0; /* the stage's own top padding gives the space */
+  }
   :global([data-live]) .changes-stage {
     position: sticky;
     top: 0;
     height: 100svh;
-    align-content: center;
-    padding-top: 4rem; /* clear the name bar */
+    align-content: start;
+    padding-top: 7rem; /* the name bar, then breathing room */
   }
   :global([data-live]) .changes-row {
     color: var(--color-faint);
@@ -123,16 +130,19 @@ const id = block._key
   :global([data-live]) .changes-row:not([data-active]) .changes-topic:hover {
     color: var(--color-muted);
   }
+  :global([data-live]) .changes-preview,
+  :global([data-live]) .changes-panel {
+    display: grid;
+    transition: grid-template-rows 0.6s var(--ease-in-out-soft);
+  }
   :global([data-live]) .changes-preview {
-    display: block;
-    padding: 0.5rem 0 2rem;
+    grid-template-rows: 1fr;
   }
   :global([data-live]) .changes-row[data-active] .changes-preview {
-    display: none;
+    grid-template-rows: 0fr;
   }
   :global([data-live]) .changes-panel {
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.6s var(--ease-in-out-soft);
   }
   :global([data-live]) .changes-row[data-active] .changes-panel {
     grid-template-rows: 1fr;
@@ -144,7 +154,10 @@ const id = block._key
     display: flex;
   }
   .changes-frame {
-    height: calc(100svh - 16rem);
+    height: calc(100svh - 11rem);
+  }
+  .changes-image {
+    will-change: clip-path;
   }
 </style>
 

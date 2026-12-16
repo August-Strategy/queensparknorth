@@ -78,7 +78,7 @@ export const modules: Module[] = [
     navKey: 'the-trees',
     image: images.understoryYear1,
     // Stand-in still and speaker from the layout; swap for the real interview.
-    clip: {poster: images.understoryYear15, name: 'Dana Whitfield', role: 'Consulting Arborist, Urban Forest Innovations'},
+    clip: {poster: images.arborist, name: 'Dana Whitfield', role: 'Consulting Arborist, Urban Forest Innovations'},
     figures: [
       {value: '350+', label: 'Trees in the park'},
       {value: '1860', label: 'The year the park opened'},

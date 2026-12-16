@@ -1,6 +1,6 @@
 ---
 // A row of cards that scrolls sideways (native scroll with snap), with previous / next
-// buttons. The row starts at the content column and runs to the screen edge.
+// buttons, and click-and-drag with a mouse. The row starts at the content column and runs to the screen edge.
 // In the site this becomes the starter's <Carousel> (smooothy).
 import Icon from './Icon.astro'
 
@@ -38,6 +38,17 @@ const {label, class: className} = Astro.props
   }
   .carousel-track > :global(*) {
     scroll-snap-align: start;
+  }
+  @media (pointer: fine) {
+    .carousel-track {
+      cursor: grab;
+    }
+  }
+  /* While dragging, the row follows the pointer freely */
+  .carousel-track[data-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
   }
   .carousel-button {
     transition: opacity 0.3s;
