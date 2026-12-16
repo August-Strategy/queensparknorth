@@ -131,7 +131,8 @@ export type ChangesModule = ModuleBase & {
   heading: string
   intro: string
   changes: Change[]
-  source: string
+  /** A source line under the button; shown only when set */
+  source?: string
   link: {label: string; href: string}
 }
 

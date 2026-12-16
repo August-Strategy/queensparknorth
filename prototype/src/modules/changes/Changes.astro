@@ -70,7 +70,7 @@ const id = block._key
         <div class="relative flex flex-wrap items-center justify-between gap-3 pt-4">
           <Rule class="absolute inset-x-0 top-0" />
           <Button href={block.link.href} label={block.link.label} />
-          <p class="label text-muted">{block.source}</p>
+          {block.source && <p class="label text-muted">{block.source}</p>}
         </div>
       </div>
 

@@ -165,7 +165,6 @@ export const modules: Module[] = [
         caption: 'Concept render, Café',
       },
     ],
-    source: 'Source: City of Toronto engagement summary',
     link: {label: 'Read all', href: '#what-we-heard'},
   },
   {

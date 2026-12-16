@@ -77,8 +77,8 @@ export function initStamp() {
     const l = PHOTO_INSET.l * border
     Object.assign(win.style, {left: `${l}px`, top: `${t}px`, width: `${CARD.w - l - r}px`, height: `${CARD.h - t - b}px`})
 
-    // Trees soften and warm as the people arrive
-    photo.style.filter = `blur(${4 * soften}px) saturate(${1 - 0.12 * soften}) sepia(${0.14 * soften})`
+    // Trees soften and warm as the people arrive (blur up to 1.5px; it was 4px, then 3px)
+    photo.style.filter = `blur(${1.5 * soften}px) saturate(${1 - 0.12 * soften}) sepia(${0.14 * soften})`
     photo.style.transform = `translate(${-l}px, ${-t}px) scale(${1 + 0.04 * soften})`
 
     // People slide up free of the frame, then the frame gathers them in and hands over to the stamp
