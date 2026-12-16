@@ -4,12 +4,15 @@ import * as THREE from 'three'
 
 export const SPEC=[
  {n:'Red oak',lat:'Quercus rubra',st:'In the park today',orig:'Eastern North America, including southern Ontario.',park:'The largest trees in the park today, across the lawns and the Tree Walk.',ht:'20–30 m',c:['#9fb27a','#4f6a3a'],leaf:'#5f7a45'},
+ {n:'White oak',lat:'Quercus alba',st:'In the park today',orig:'Eastern North America, including southern Ontario.',park:'In the park today, and the anchor of the White Oak Savanna planting in the restoration zones. Considered more resistant to oak wilt than red oak.',ht:'20–30 m',c:['#9fb27a','#4f6a3a'],leaf:'#6f8a4e'},
+ {n:'Pin oak',lat:'Quercus palustris',st:'In the park today',orig:'Eastern North America, reaching the far southwest of Ontario.',park:'Scanned by the design team as one of the park’s trees.',ht:'18–25 m',c:['#9fb27a','#4f6a3a'],leaf:'#5f7a45'},
+ {n:'European ash',lat:'Fraxinus excelsior',st:'In the park today',orig:'Europe and western Asia.',park:'Scanned by the design team as one of the park’s trees.',ht:'20–35 m',c:['#c9c4b4','#6e6a63'],leaf:'#66804a'},
+ {n:'Butternut',lat:'Juglans cinerea',st:'In the park today',orig:'Eastern North America, including southern Ontario, where it is endangered by butternut canker.',park:'Scanned by the design team as one of the park’s trees.',ht:'12–25 m',c:['#9fb27a','#4f6a3a'],leaf:'#71894f'},
  {n:'Norway maple',lat:'Acer platanoides',st:'In the park today',orig:'Europe and western Asia.',park:'Common across the park. Some will be managed in the restoration zones; some near the café are transplant candidates.',ht:'12–20 m',c:['#d7b48a','#8e4b30'],leaf:'#4f6e3e'},
  {n:'London planetree',lat:'Platanus × acerifolia',st:'In the park today',orig:'A cross of American sycamore and Oriental plane, first grown in 17th-century Europe.',park:'Named on the café pages of the design deck.',ht:'20–35 m',c:['#d7b48a','#8e4b30'],leaf:'#748c4f'},
  {n:'Honey locust',lat:'Gleditsia triacanthos',st:'In the park today',orig:'Central and eastern North America, reaching the far southwest of Ontario.',park:'Named on the café pages of the design deck.',ht:'10–20 m',c:['#9fb27a','#4f6a3a'],leaf:'#9aae5a'},
  {n:'Elm',lat:'Ulmus sp.',st:'In the park today',orig:'Depends on the species, which the deck does not name. American elm is native to Ontario.',park:'Named on the café pages of the design deck.',ht:'15–30 m',c:['#c9c4b4','#6e6a63'],leaf:'#62804a'},
  {n:'Yellowwood',lat:'Cladrastis kentukea',st:'In the park today',orig:'Southeastern United States; planted in Ontario as an ornamental.',park:'Named on the café pages of the design deck.',ht:'9–15 m',c:['#d7b48a','#8e4b30'],leaf:'#8aa05a'},
- {n:'White oak',lat:'Quercus alba',st:'Proposed planting',orig:'Eastern North America, including southern Ontario.',park:'Anchor of the White Oak Savanna planting in the restoration zones. Considered more resistant to oak wilt than red oak.',ht:'20–30 m',c:['#9fb27a','#4f6a3a'],leaf:'#6f8a4e'},
  {n:'Sugar maple',lat:'Acer saccharum',st:'Proposed planting',orig:'Eastern North America, including southern Ontario.',park:'On the restoration-zone planting palette (Dougan Ecology).',ht:'20–35 m',c:['#9fb27a','#4f6a3a'],leaf:'#5e7f42'},
  {n:'Tulip tree',lat:'Liriodendron tulipifera',st:'Proposed planting',orig:'Eastern North America, reaching Ontario’s Carolinian zone.',park:'On the restoration-zone planting palette (Dougan Ecology).',ht:'25–35 m',c:['#9fb27a','#4f6a3a'],leaf:'#7a9a50'},
  {n:'Hackberry',lat:'Celtis occidentalis',st:'Proposed planting',orig:'Central and eastern North America, including southern Ontario.',park:'On the restoration-zone planting palette (Dougan Ecology).',ht:'12–20 m',c:['#9fb27a','#4f6a3a'],leaf:'#6d8650'}];
@@ -23,10 +26,10 @@ export const objSpec=RUN=>[
  {key:'boulders',sec:'Landscape elements',n:'Seating boulders',sub:'Natural stone seating',st:'New element',c:['#d6d0c4','#6e6a63'],rows:[['Material','Stone boulders set in and near the planting.'],['In the park','Around the Heart, inviting people into the restoration planting.'],['On this map','41 boulders'],['Source','Deck pp. 26 and 55']],note:'Shapes are generated; positions on the map are traced from the concept plan.'},
  {key:'platform',sec:'Landscape elements',n:'Performance platform',sub:'Flexible stage of cut stone',st:'New element',c:['#ddd6c8','#6e6a63'],rows:[['Form','A simple plane at seat-wall height that grows out of the planting.'],['In the park','In the Heart, on axis with the Al Purdy lawn.'],['Source','Deck p. 25']],note:'Paver shapes are generated; the outline is traced from the concept plan.'},
  {key:'water',sec:'Landscape elements',n:'Interactive water feature',sub:'Jets, fog and wet stone',st:'New element',c:['#b4ccd2','#364f66'],rows:[['Form','An undulating landscape of moving water, jets and fog.'],['Material','Limestone and granite.'],['In the park','In the Heart.'],['Source','Deck pp. 21 and 29']],note:'Jets and mist are shown still; slab shapes are generated.'}];
-const NATIVE=new Set(['Red oak','Honey locust','White oak','Sugar maple','Tulip tree','Hackberry']);
+const NATIVE=new Set(['Red oak','Pin oak','Butternut','Honey locust','White oak','Sugar maple','Tulip tree','Hackberry']);
 
 export function createLibrary(ctx) {
-  const {$, reduce, MODELS, T, VARS, EZNAME, EZ, woodMat, RUN, getStyle} = ctx
+  const {$, reduce, MODELS, T, VARS, EZNAME, EZALL, EZ, woodMat, RUN, getStyle} = ctx
  const OBJSPEC=objSpec(RUN)
 const lib=$('lib'),grid=$('libgrid'),btn=$('libbtn'),lc=$('libc'),pauseB=$('libpause');
  let lr=null,ls,lcam,open=false,paused=reduce,raf=0,LREND=null;const cards=[];
@@ -39,14 +42,16 @@ const lib=$('lib'),grid=$('libgrid'),btn=$('libbtn'),lc=$('libc'),pauseB=$('libp
    <div class="tv" tabindex="0" role="img" aria-label="${esc2(o.n)} 3D model. Use the left and right arrow keys to turn it." data-m="${o.key}"><span aria-hidden="true">Drag to turn</span></div>
    <dl class="tst"><dt>Status</dt><dd><span class="tag" style="background:${o.c[1]}">${esc2(o.st)}</span></dd>${o.rows.map(([k,v])=>`<dt>${esc2(k)}</dt><dd>${esc2(v)}</dd>`).join('')}</dl>
    <p class="tnote">${esc2(o.note)}</p></div></article>`});
- SPEC.forEach((sp,i)=>{if(sp.st!==sec){sec=sp.st;html+=`<h3 class="libsec">${sec}</h3>`}
+ let no=OBJSPEC.length;
+ SPEC.forEach((sp,i)=>{(EZALL[sp.n]||[]).forEach(vi=>{const v=VARS[vi];if(sp.st!==sec){sec=sp.st;html+=`<h3 class="libsec">${sec}</h3>`}
   const cnt=T.filter(t=>t.sp===sp.n).length,kind=sp.lat.includes('×')?'Hybrid':NATIVE.has(sp.n)?'Native':sp.n==='Elm'?'Native or introduced':'Introduced';
+  const note=v.tag?`Rebuilt from the design team’s scan of tree ${v.tag}: trunk and limbs traced from the scan, twigs grown into its outline, depth and summer leaves added by us.`:'Model is illustrative, generated with EZ-Tree.';
   html+=`<article class="tcard" style="--c1:${sp.c[0]};--c2:${sp.c[1]}"><div class="tin">
-   <div class="thd"><h3>${esc2(sp.n)}</h3><span class="no">No. ${String(i+1+OBJSPEC.length).padStart(2,'0')}</span></div>
+   <div class="thd"><h3>${esc2(sp.n)}</h3><span class="no">${v.tag?esc2(v.tag):'No. '+String(++no).padStart(2,'0')}</span></div>
    <div class="lat">${esc2(sp.lat)}</div>
-   <div class="tv" tabindex="0" role="img" aria-label="${esc2(sp.n)} 3D model. Use the left and right arrow keys to turn it." data-i="${i}"><span aria-hidden="true">Drag to turn</span></div>
+   <div class="tv" tabindex="0" role="img" aria-label="${esc2(sp.n)} 3D model. Use the left and right arrow keys to turn it." data-i="${i}" data-v="${vi}"><span aria-hidden="true">Drag to turn</span></div>
    <dl class="tst"><dt>Status</dt><dd><span class="tag" style="background:${sp.c[1]}">${esc2(sp.st)}</span></dd><dt>Type</dt><dd>${esc2(kind)}</dd><dt>Origin</dt><dd>${esc2(sp.orig)}</dd><dt>In the park</dt><dd>${esc2(sp.park)}</dd><dt>Mature height</dt><dd>${esc2(sp.ht)}</dd><dt>On this map</dt><dd>${cnt} trees</dd></dl>
-   <p class="tnote">Model is illustrative, generated with EZ-Tree. Which trees are which species is a placeholder until we have the arborist's inventory.</p></div></article>`});
+   <p class="tnote">${esc2(note)} Which trees are which species is a placeholder until we have the arborist’s inventory.</p></div></article>`})});
  grid.innerHTML=html;
  function setup(){lr=new THREE.WebGLRenderer({canvas:lc,antialias:true,alpha:true});lr.setPixelRatio(Math.min(2,devicePixelRatio));lr.outputColorSpace=THREE.SRGBColorSpace;lr.setScissorTest(true);
   ls=new THREE.Scene();const lh=new THREE.HemisphereLight('#fffaf0','#55705a',2.4);ls.add(lh);const d=new THREE.DirectionalLight('#fff6e4',2.2);d.position.set(3,6,4);ls.add(d);
@@ -68,8 +73,8 @@ const lib=$('lib'),grid=$('libgrid'),btn=$('libbtn'),lc=$('libc'),pauseB=$('libp
    const sh=new THREE.Mesh(new THREE.PlaneGeometry(3.2,3.2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
    const holder=new THREE.Group();holder.add(mod,sh);holder.visible=false;ls.add(holder);shadowOn(mod);
    const c={el,holder,sh,lm:null,sp:null,asp:Math.max(sz.y*sc,.5),obj:true,yaw:.6+i*.9,vy:0};cards.push(c);drag(el,c)});
-  grid.querySelectorAll('.tv[data-i]').forEach(el=>{const i=+el.dataset.i,sp=SPEC[i],v=VARS[EZNAME[sp.n]],e=EZ.find(x=>x.name===sp.n);
-   const grp=new THREE.Group();const lm=new THREE.MeshLambertMaterial({map:v.mat.map,alphaTest:.5,side:THREE.DoubleSide,color:sp.leaf});
+  grid.querySelectorAll('.tv[data-i]').forEach(el=>{const i=+el.dataset.i,sp=SPEC[i],v=VARS[+el.dataset.v],e={asp:v.asp};
+   const grp=new THREE.Group();const lm=new THREE.MeshLambertMaterial({map:v.mat.map,alphaTest:.5,side:THREE.DoubleSide,color:sp.leaf,vertexColors:v.mat.vertexColors});
    grp.add(new THREE.Mesh(v.crown,lm),new THREE.Mesh(v.wood,woodMat));grp.scale.set(1,e.asp,1);
    const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
    const holder=new THREE.Group();holder.add(grp,sh);holder.visible=false;ls.add(holder);shadowOn(grp);

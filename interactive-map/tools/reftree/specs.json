@@ -1,0 +1,77 @@
+{
+ "defaults": {
+  "seed": 1,
+  "crop": 1525,
+  "spur": 22,
+  "rcut": 3.0,
+  "resample": 9,
+  "swing1": [
+   35,
+   85
+  ],
+  "swing2": [
+   25,
+   80
+  ],
+  "attractors": 9000,
+  "cloud_swing": 55,
+  "depth_jitter": 0.5,
+  "di": 60,
+  "dk": 16,
+  "step": 9,
+  "iters": 90,
+  "grow_r": 9,
+  "inertia": 1.2,
+  "tropism": 0.08,
+  "pipe": 2.4,
+  "r_tip": 0.7,
+  "r_mesh": 1.6,
+  "leaf_depth": 5,
+  "leaf_rmax": 3.5,
+  "cards": 4600,
+  "card": 0.07,
+  "leaf_up": 1.0,
+  "keep_plane": 0,
+  "pipe_k": 0.5,
+  "smooth": 4,
+  "wood_verts": 8000,
+  "round": 0.93
+ },
+ "trees": {
+  "T139": {
+   "seed": 139,
+   "species": "Red oak",
+   "leaf": "red-oak"
+  },
+  "T314": {
+   "seed": 314,
+   "species": "Red oak",
+   "leaf": "red-oak"
+  },
+  "T175": {
+   "seed": 175,
+   "species": "European ash",
+   "leaf": "european-ash"
+  },
+  "T276": {
+   "seed": 276,
+   "species": "Butternut",
+   "leaf": "butternut"
+  },
+  "T51": {
+   "seed": 51,
+   "species": "White oak",
+   "leaf": "white-oak"
+  },
+  "T286": {
+   "seed": 286,
+   "species": "White oak",
+   "leaf": "white-oak"
+  },
+  "T269": {
+   "seed": 269,
+   "species": "Pin oak",
+   "leaf": "pin-oak"
+  }
+ }
+}
