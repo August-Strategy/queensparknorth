@@ -143,8 +143,13 @@ export type TeamListModule = ModuleBase & {_type: 'teamList'; heading: string; m
 export type ClosingModule = ModuleBase & {
   _type: 'closing'
   heading: string
-  /** The steps ahead, in order (dates as typed in Figma 177:345, placeholders until the client confirms) */
-  steps: {title: string; date?: string}[]
+  /** The steps ahead, in order (dates as typed in Figma 177:345, placeholders until the client confirms).
+      year, label, image and caption are only shown by the museum timeline (Figma 190:369). */
+  steps: {title: string; date?: string; year?: string; label?: string; image?: Image; caption?: string}[]
+  /** How What's next is drawn: 'rail' (a track with a node per step, the default) or 'museum'
+      (tall columns on hairlines, big years, a render and a caption each). A two-option field in
+      Sanity later; in the prototype ?timeline=museum or ?timeline=rail overrides it for the visit. */
+  timeline?: 'rail' | 'museum'
   voices?: Clip
   updates: {
     heading: string

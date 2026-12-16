@@ -220,11 +220,42 @@ export const modules: Module[] = [
     heading: 'What’s next',
     // Steps and dates as typed in Figma (177:345): placeholders until the client confirms them
     steps: [
-      {title: 'Approved by Council', date: 'June 2026'},
-      {title: 'Construction begins', date: 'Spring 2027'},
-      {title: 'Park opens', date: 'Fall 2028'},
-      {title: 'Stewardship', date: 'Fall 2028 onward'},
+      // Years, labels, renders and captions as in the museum timeline (Figma 190:369); its captions
+      // other than the first are marked there as placeholders
+      {
+        title: 'Approved by Council',
+        date: 'June 2026',
+        year: '2026',
+        label: 'Milestone',
+        image: images.heartTables,
+        caption: 'City Council approved the plan for Queen’s Park North.',
+      },
+      {
+        title: 'Construction begins',
+        date: 'Spring 2027',
+        year: '2027',
+        label: 'Construction',
+        image: images.understoryYear1,
+        caption: 'Work begins on site. Placeholder: phasing and access details to come.',
+      },
+      {
+        title: 'Park opens',
+        date: 'Fall 2028',
+        year: '2028',
+        label: 'Opening',
+        image: images.heartLawn,
+        caption: 'The park opens to the public. Placeholder: opening details to come.',
+      },
+      {
+        title: 'Stewardship',
+        date: 'Fall 2028 onward',
+        year: 'Beyond',
+        label: 'Care',
+        image: images.commemorative,
+        caption: 'Placeholder: how the park will be cared for over time.',
+      },
     ],
+    timeline: 'rail',
     updatesAnchor: 'updates',
     updates: {
       heading: 'Latest updates',

@@ -2,21 +2,31 @@
 // Stay informed (Figma 177:345): what's next as a timeline, then a few common questions beside
 // the newest updates as small article cards. In place of the wireframe's What's next, Facts and
 // FAQ preview and Latest updates (low-fi Home, sections 10 to 12).
+// What's next comes in two looks (block.timeline): 'rail', and 'museum' (Figma 190:369), tall
+// columns on hairlines that run off the screen edge as a carousel. Both are rendered; the one
+// not in use is hidden by CSS, so ?timeline= (set on <html> in Base.astro) can swap them.
 import Button from '../../components/Button.astro'
+import Carousel from '../../components/Carousel.astro'
 import Icon from '../../components/Icon.astro'
 import Img from '../../components/Img.astro'
 import Rule from '../../components/Rule.astro'
 import Section from '../../components/Section.astro'
+import {slideAttrs} from '../../lib/carousel'
 import type {ClosingModule} from '../../content/types'
 
 type Props = {block: ClosingModule}
 const {block} = Astro.props
 const id = block._key
+const timeline = block.timeline ?? 'rail'
+const variant = (name: 'rail' | 'museum') => ({'data-timeline-variant': name, 'data-timeline-default': name === timeline ? '' : undefined})
+/** Figma sets each title on two lines, broken after the first word */
+const firstWord = (title: string) => title.split(' ')[0]
+const restWords = (title: string) => title.split(' ').slice(1).join(' ')
 ---
 
-<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)">
-  <div class="grid-12 gap-y-12 lg:gap-y-[11.5rem]">
-    <!-- What's next: a track with a node per step, across on wider screens, down on phones -->
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="flex flex-col gap-12 overflow-x-clip py-(--spacing-section) lg:gap-[11.5rem]">
+  <!-- What's next, rail: a track with a node per step, across on wider screens, down on phones -->
+  <div class="grid-12" {...variant('rail')}>
     <div class="content-cols flex flex-col gap-6">
       <h2 class="text-h2 font-medium" data-split>{block.heading}</h2>
       <ol class="steps" data-reveal="stagger">
@@ -36,7 +46,47 @@ const id = block._key
         }
       </ol>
     </div>
+  </div>
 
+  <!-- What's next, museum: a column per step on a hairline, a big year, the step, then a render
+       and its caption; the row runs off the screen edge and drags like the other carousels -->
+  <div {...variant('museum')}>
+    <Carousel label={block.heading}>
+      <h2 slot="heading" class="text-h2 font-medium" data-split>{block.heading}</h2>
+      {
+        block.steps.map((step, i) => (
+          <div {...slideAttrs(i, block.steps.length)} class="museum-col shrink-0 snap-start">
+            <article class="flex h-full flex-col" data-reveal>
+              <div class="flex flex-col gap-[5rem]">
+                {step.year && <p class:list={['museum-year', step.year.length > 4 && 'museum-year-long']} aria-hidden="true">{step.year}</p>}
+                <div class="flex flex-col gap-1">
+                  <p class="text-small text-ink/[0.7]">{step.date ?? 'Date to come'}</p>
+                  <h3 class="museum-title">
+                    {firstWord(step.title)}
+                    {restWords(step.title) && <br />}
+                    {restWords(step.title)}
+                  </h3>
+                </div>
+              </div>
+              {(step.label || step.image || step.caption) && (
+                <div class="flex flex-col gap-2 pt-7">
+                  {step.label && <p class="text-small leading-[1.25rem]">{step.label}</p>}
+                  {step.image && (
+                    <div class="h-[13.5rem] overflow-hidden bg-card-media">
+                      <Img image={step.image} sizes="(min-width: 64rem) 344px, 82vw" class="museum-img h-full w-full object-cover" />
+                    </div>
+                  )}
+                  {step.caption && <p class="text-small leading-[1.375rem] text-ink/[0.55]">{step.caption}</p>}
+                </div>
+              )}
+            </article>
+          </div>
+        ))
+      }
+    </Carousel>
+  </div>
+
+  <div class="grid-12">
     <div class="content-cols flex flex-col gap-12 lg:flex-row lg:gap-10">
       <!-- A few common questions -->
       <div id={block.faqAnchor} class="flex min-w-0 flex-1 scroll-mt-12 flex-col items-start gap-4">
@@ -104,6 +154,53 @@ const id = block._key
 </Section>
 
 <style>
+  /* Only one What's next shows: the block's own pick, or the one ?timeline= chose for the visit */
+  :global(html:not([data-timeline])) [data-timeline-variant]:not([data-timeline-default]),
+  :global(html[data-timeline='rail']) [data-timeline-variant='museum'],
+  :global(html[data-timeline='museum']) [data-timeline-variant='rail'] {
+    display: none;
+  }
+
+  /* Museum columns (Figma 190:369: 392 wide, flush, a 0.5px granite rule on the left of each) */
+  .museum-col {
+    width: min(82vw, 24.5rem);
+    padding: 5rem 1.5rem 6rem;
+    border-left: var(--rule-width) solid var(--color-rule);
+    overflow: hidden;
+  }
+  .museum-year {
+    font-size: min(8rem, 21vw);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: rgb(0 0 0 / 0.12);
+  }
+  /* A word in place of a year (Beyond) drops a size so it stays inside its column */
+  .museum-year-long {
+    font-size: min(6rem, 15.5vw);
+    line-height: 8rem;
+  }
+  @media (max-width: 63.99rem) {
+    .museum-year-long {
+      line-height: min(8rem, 21vw);
+    }
+  }
+  /* The last column closes on a rule too, so the end of the row reads as an end */
+  .museum-col:last-child {
+    border-right: var(--rule-width) solid var(--color-rule);
+  }
+  .museum-title {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    min-height: 4.5rem;
+  }
+  .museum-img {
+    transition: transform 0.8s var(--ease-out-soft, ease);
+  }
+  .museum-col:hover .museum-img {
+    transform: scale(1.03);
+  }
+
   /* What's next: on phones the steps run down a track on the left */
   .steps {
     display: flex;
@@ -215,6 +312,7 @@ const id = block._key
   }
   @media (prefers-reduced-motion: reduce) {
     .update-thumb,
+    .museum-img,
     .faq-panel,
     .faq-sign::after {
       transition: none;

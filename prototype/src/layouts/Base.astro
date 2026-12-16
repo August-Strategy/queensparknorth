@@ -21,6 +21,13 @@ const {title, description} = Astro.props
         document.documentElement.classList.add('motion')
         setTimeout(() => window.__motionReady || document.documentElement.classList.remove('motion'), 3000)
       }
+      // Prototype flag: ?timeline=museum (or =rail) picks What's next's look for the rest of the visit
+      try {
+        const pick = new URLSearchParams(location.search).get('timeline')
+        if (pick === 'museum' || pick === 'rail') sessionStorage.setItem('qpn-timeline', pick)
+        const timeline = sessionStorage.getItem('qpn-timeline')
+        if (timeline) document.documentElement.dataset.timeline = timeline
+      } catch {}
     </script>
   </head>
   <body>
