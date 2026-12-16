@@ -369,16 +369,21 @@ const crownMat=new THREE.MeshLambertMaterial({map:leafy,alphaTest:.45,side:THREE
 const woodMat=new THREE.MeshLambertMaterial({color:'#6a5644'});
 
 // ---------- EZ-Tree test (MIT, Dan Greenheck): species-inspired procedural models baked offline to ez.json
-const EZ=await loadEz(assets.ez);if(!alive)return api;
-const ezLeafMats={};const ezLeafMat=type=>{if(!ezLeafMats[type]){const t=new THREE.TextureLoader().load(assets.leaves[type],()=>{dirty=true});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
-  ezLeafMats[type]=new THREE.MeshLambertMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide})}return ezLeafMats[type]};
-const EZV0=VARS.length,EZNAME={};
+const [EZ0,REF]=await Promise.all([loadEz(assets.ez),loadEz(assets.trees)]);if(!alive)return api;
+// Trees rebuilt from the client's scans (tools/reftree) replace the EZ-Tree model of the same species
+const REFNAMES=new Set(REF.map(e=>e.name)),EZ=[...REF,...EZ0.filter(e=>!REFNAMES.has(e.name))];
+const ezLeafMats={};const ezLeafMat=(type,vc)=>{const key=type+(vc?'+vc':'');if(!ezLeafMats[key]){const t=new THREE.TextureLoader().load(assets.leaves[type],()=>{dirty=true});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  ezLeafMats[key]=new THREE.MeshLambertMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,vertexColors:!!vc})}return ezLeafMats[key]};
+const EZV0=VARS.length,EZNAME={},EZALL={};
 EZ.forEach((e,k)=>{const geo=(src,withUV)=>{const g=new THREE.BufferGeometry();const P=src.p,F=new Float32Array(P.length);for(let i=0;i<P.length;i++)F[i]=P[i]/16000;
     g.setAttribute('position',new THREE.BufferAttribute(F,3));
     if(withUV){const U=src.uv,G=new Float32Array(U.length);for(let i=0;i<U.length;i++)G[i]=U[i]/65535;g.setAttribute('uv',new THREE.BufferAttribute(G,2))}
     else{const N=src.n,G=new Float32Array(N.length);for(let i=0;i<N.length;i++)G[i]=N[i]/127;g.setAttribute('normal',new THREE.BufferAttribute(G,3))}
+    // baked crown shading (darker inside the crown), rebuilt trees only
+    if(src.c){const C=src.c,G=new Float32Array(C.length*3);for(let i=0;i<C.length;i++)G[3*i]=G[3*i+1]=G[3*i+2]=C[i]/255;g.setAttribute('color',new THREE.BufferAttribute(G,3))}
     g.setIndex(new THREE.BufferAttribute(src.i,1));if(withUV)g.computeVertexNormals();return g};
-  VARS.push({crown:geo(e.l,true),wood:geo(e.b,false),mat:ezLeafMat(e.leaf),ez:e.name});EZNAME[e.name]=EZV0+k});
+  VARS.push({crown:geo(e.l,true),wood:geo(e.b,false),mat:ezLeafMat(e.leaf,!!e.l.c),ez:e.name,tag:e.tag,asp:e.asp});
+  if(!(e.name in EZNAME))EZNAME[e.name]=EZV0+k;(EZALL[e.name]||(EZALL[e.name]=[])).push(EZV0+k)});
 const pipZ=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c}return c};
 const LARGE=[0,1,2,4,7,8,0,2],MED=[0,4,7,8,9,6,1],SMALL=[6,9,3,4,5],NEWV=[3,6,9,4,6,5];
 seed=29;
@@ -388,9 +393,10 @@ const T=data.trees.map(([x,z,r,h,st],i)=>{
   const o={i,x,z,r:r*(.9+rnd()*.2),h:h*(.9+rnd()*.2),st,v,rot:rnd()*6.28,tone:rnd(),num:String(i+1).padStart(3,'0')};
   {const w=rnd(),pickW=L=>{let a=0;for(const [n,p] of L){a+=p;if(w<a)return n}return L[L.length-1][0]};
     o.sp=st===3?pickW([['White oak',.35],['Sugar maple',.2],['Hackberry',.2],['Tulip tree',.15],['Honey locust',.1]])
-      :r>7?pickW([['Red oak',.45],['London planetree',.2],['Norway maple',.2],['Elm',.15]])
-      :r>4.2?pickW([['Norway maple',.45],['Red oak',.2],['Honey locust',.2],['Elm',.15]])
-      :pickW([['Norway maple',.4],['Honey locust',.3],['Yellowwood',.3]]);o.ev=EZNAME[o.sp]}
+      :r>7?pickW([['Red oak',.36],['White oak',.12],['London planetree',.12],['Norway maple',.14],['Pin oak',.1],['European ash',.1],['Elm',.06]])
+      :r>4.2?pickW([['Norway maple',.3],['Red oak',.15],['Honey locust',.13],['Pin oak',.1],['White oak',.1],['Butternut',.12],['Elm',.1]])
+      :pickW([['Norway maple',.35],['Honey locust',.25],['Yellowwood',.2],['Butternut',.2]]);
+    const vs=EZALL[o.sp];o.ev=vs[i%vs.length]}
   return o});
 const byVar=VARS.map(()=>[]);T.forEach(t=>{if(t.st!==1&&t.st!==2)byVar[t.v].push(t)});
 const crowns=[],woods=[];
@@ -741,7 +747,7 @@ frame();
 if(dev)window.__qpn={R:renderer,cam,goto:(x,z,d)=>{lookT.set(x,0,z);dzT=d;dirty=true},T,focusZone,zMats,scene,draw:()=>{look.copy(lookT);dz=dzT;fitShadow(true);paint();placeCam();renderer.render(scene,cam);placePins();placeZones()},hoverAt:(x,y)=>{const r=stage.getBoundingClientRect();mx=x;my=y;mouse.set(x/r.width*2-1,-y/r.height*2+1);mouseOn=true;placeCam();hover();renderer.render(scene,cam)},setFilter:f=>{filter=f;paint();paintOutside()},proj:t=>{placeCam();return project(t.x,t.h*.8,t.z)}};
 // Model library: internal tool, dev mode only (library.js)
 let library=null;
-if(dev){const {createLibrary}=await import('./library.js');if(!alive)return api;library=createLibrary({$,reduce,MODELS,T,VARS,EZNAME,EZ,woodMat,RUN,getStyle:()=>style});window.__qpn.lib=library;disposers.push(()=>library.dispose())}
+if(dev){const {createLibrary}=await import('./library.js');if(!alive)return api;library=createLibrary({$,reduce,MODELS,T,VARS,EZNAME,EZALL,EZ,woodMat,RUN,getStyle:()=>style});window.__qpn.lib=library;disposers.push(()=>library.dispose())}
 focusKey=key=>{const zi=data.zones.findIndex(z=>z.key===key);if(zi>=0){focusZone(zi);return true}const fi=data.features.findIndex(f=>f.key===key);if(fi>=0){focusFeature(fi);return true}if(key==null)focusZone(-1);return false};
 function applyStyle(n){if(!STY[n])n='render';style=n;const S=STY[n];
  WASH.value=S.wash;REND.value=S.render?1:0;bg.set(S.clear||S.bg);scene.fog.color.set(S.clear||S.bg);FOGK[0]=S.fog[0];FOGK[1]=S.fog[1];
@@ -787,15 +793,15 @@ return api
 
 const loadJSON = async (url) => {const r = await fetch(url); if (!r.ok) throw new Error(`Map data ${url}: ${r.status}`); return r.json()}
 
-/** Baked EZ-Tree models, packed by tools/ez_to_bin.py. */
+/** Baked tree models: EZ-Tree (tools/ez_to_bin.py) and the trees rebuilt from scans (tools/reftree/pack.py). */
 async function loadEz(url) {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`Map data ${url}: ${r.status}`)
   const buf = await r.arrayBuffer(), hlen = new DataView(buf).getUint32(0, true)
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hlen))), base = 4 + hlen
-  const T = {i16: Int16Array, u16: Uint16Array, i8: Int8Array}
+  const T = {i16: Int16Array, u16: Uint16Array, i8: Int8Array, u8: Uint8Array}
   const arr = ([off, len, type]) => new T[type](buf, base + off, len)
-  return header.map((e) => ({...e, l: {p: arr(e.l.p), uv: arr(e.l.uv), i: arr(e.l.i)}, b: {p: arr(e.b.p), n: arr(e.b.n), i: arr(e.b.i)}}))
+  return header.map((e) => ({...e, l: {p: arr(e.l.p), uv: arr(e.l.uv), i: arr(e.l.i), c: e.l.c ? arr(e.l.c) : null}, b: {p: arr(e.b.p), n: arr(e.b.n), i: arr(e.b.i)}}))
 }
 
 /** Joins landmark content to map geometry by key. Zones and features without a landmark are left off. */

@@ -5,12 +5,16 @@ starting on a 4-byte boundary. Header: [{name, leaf, asp, l: {p, uv, i}, b: {p, 
 where each array entry is [byteOffset, length, type] (type: i16, u16 or i8).
 About 25% smaller than base64 JSON, and decoded without atob.
 
-    python3 tools/ez_to_bin.py path/to/ez.json
+    python3 tools/ez_to_bin.py path/to/ez.json [--drop 'Red oak' 'White oak']
+
+Species rebuilt from scans (tools/reftree, data/trees.bin) are dropped here.
 """
 import base64, json, struct, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 EZ = json.load(open(sys.argv[1]))
+DROP = set(sys.argv[sys.argv.index('--drop') + 1:]) if '--drop' in sys.argv else set()
+EZ = [e for e in EZ if e['name'] not in DROP]
 TYPES = {'p': ('i16', 2), 'uv': ('u16', 2), 'i': ('u16', 2), 'n': ('i8', 1)}
 blob, header = bytearray(), []
 for e in EZ:

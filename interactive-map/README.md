@@ -65,9 +65,25 @@ Trees stay in `data/map.json` until the arborist's inventory table arrives.
 | `src/strings.js` | English interface text, used when the site passes none |
 | `src/keys.ts` | Every landmark key the map knows |
 | `src/map.css` | The map's interface, scoped to `.qpn-map` |
-| `data/` | Geometry: `map.json` (trees, zones, features), `ground.json` (lawns, paths, water traced from the concept plan), `roads.json`, `walk.json` (Tree Walk centreline), `run.json` (running path, benches, tables, seat walls), `bld2.json` (surrounding buildings, Overture Maps), `ez.bin` (10 tree models baked with EZ-Tree), `pave.png` (paving directions), `plan-small.jpg` (fallback plan), `leaves/` |
+| `data/` | Geometry: `map.json` (trees, zones, features), `ground.json` (lawns, paths, water traced from the concept plan), `roads.json`, `walk.json` (Tree Walk centreline), `run.json` (running path, benches, tables, seat walls), `bld2.json` (surrounding buildings, Overture Maps), `trees.bin` (7 trees rebuilt from the client's scans, see below), `ez.bin` (8 more species baked with EZ-Tree), `pave.png` (paving directions), `plan-small.jpg` (fallback plan), `leaves/` |
 | `stand-in/` | Landmark text and deck images until Sanity |
-| `tools/` | The Python that traced the data from the deck and plans, and the EZ-Tree bake. `split_data.py` and `ez_to_bin.py` turn the prototype's `data.json` and `ez.json` into this package's files |
+| `tools/` | The Python that traced the data from the deck and plans, the scan-based tree rebuild (`reftree/`), and the EZ-Tree bake. `split_data.py` and `ez_to_bin.py` turn the prototype's `data.json` and `ez.json` into this package's files |
+
+## Trees rebuilt from scans
+
+The design team shared elevations of seven of the park's trees, each a point-cloud scan of a tagged tree in winter: red oak T139 and T314, white oak T51 and T286, pin oak T269, European ash T175 and butternut T276. `tools/reftree/` rebuilds each one:
+
+1. `build.py` traces the trunk and limbs from the scan (the skeleton of the whole tree, with limb radii from the pipe model, matched to the trunk's measured width), then grows the fine branches toward the scan's own twig cloud (space colonisation), so the crown keeps that tree's shape and clumping. The scan is a single front view, so depth is ours: the two biggest limbs stay in the scan's plane and the others turn around the trunk by the golden angle, carrying their twigs with them. Summer leaves are cards of the species' sprigs at the twig ends, with a baked shading value (darker inside the crown).
+2. `leaves.py` draws the sprig textures (`data/leaves/red-oak.png` and the rest): lobed oak leaves, compound ash and butternut leaves, grey so the map's palette tints them.
+3. `pack.py` writes `data/trees.bin` (same layout as `ez.bin`, plus the shading). About 410 KB a tree; the wood is capped at 8,000 vertices.
+
+```bash
+python3 -I tools/reftree/leaves.py data/leaves
+python3 -I tools/reftree/build.py "<scan>.jpg" T139 out/T139.npz   # per tree; settings in tools/reftree/specs.json
+python3 -I tools/reftree/pack.py data/trees.bin out/T139.npz out/T314.npz ...
+```
+
+A rebuilt species replaces the EZ-Tree model of the same name (red oak and white oak were dropped from `ez.bin` with `tools/ez_to_bin.py --drop`). Where a species has two scans, the map alternates them. Which tree is which species is still illustrative until the arborist's inventory arrives.
 
 ## Accuracy
 

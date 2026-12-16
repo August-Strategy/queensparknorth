@@ -8,6 +8,7 @@ import walkUrl from '../data/walk.json?url'
 import runUrl from '../data/run.json?url'
 import buildingsUrl from '../data/bld2.json?url'
 import ezUrl from '../data/ez.bin?url'
+import treesUrl from '../data/trees.bin?url'
 import paveUrl from '../data/pave.png?url'
 import planUrl from '../data/plan-small.jpg?url'
 import './map.css'
@@ -74,6 +75,6 @@ export async function mountParkMap(element: HTMLElement, options: MountOptions):
   const {createMap} = await import('./engine.js')
   return createMap(element, {
     ...options,
-    assets: {map: mapUrl, ground: groundUrl, roads: roadsUrl, walk: walkUrl, run: runUrl, buildings: buildingsUrl, ez: ezUrl, pave: paveUrl, plan: planUrl, leaves},
+    assets: {map: mapUrl, ground: groundUrl, roads: roadsUrl, walk: walkUrl, run: runUrl, buildings: buildingsUrl, ez: ezUrl, trees: treesUrl, pave: paveUrl, plan: planUrl, leaves},
   })
 }
