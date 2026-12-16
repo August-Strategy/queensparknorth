@@ -41,11 +41,13 @@ export function initHeader() {
   }
 
   // Attached to the top of the second section until it reaches the top of the screen; at the
-  // end of the page it rides up with the footer's top edge, so it never sits over the footer
+  // end of the page it rides up with the footer's top edge, so it never sits over the footer, and
+  // keeps a gap of clear space above it (64px, 48px on phones; on the 8px grid)
+  const footerGap = () => (window.innerWidth >= 1024 ? 64 : 48)
   const footer = document.querySelector<HTMLElement>('[data-footer]')
   const follow = () => {
     let y = Math.max(0, hero.getBoundingClientRect().bottom)
-    if (footer) y = Math.min(y, footer.getBoundingClientRect().top - header.offsetHeight)
+    if (footer) y = Math.min(y, footer.getBoundingClientRect().top - header.offsetHeight - footerGap())
     gsap.set(header, {y})
   }
   follow()

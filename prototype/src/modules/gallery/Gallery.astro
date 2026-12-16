@@ -17,7 +17,7 @@ const {block} = Astro.props
     {
       block.images.map((image, i) => (
         <div {...slideAttrs(i, block.images.length)} class:list={[slideGap, 'w-[calc(78vw+var(--spacing-gutter))] md:w-[calc(30.4vw+var(--spacing-gutter))]']}>
-          <div class="relative aspect-[438/594] overflow-hidden">
+          <div class="relative aspect-[438/594] overflow-hidden" data-reveal="slide">
             <Img image={image} sizes="(min-width: 48rem) 31vw, 78vw" class="absolute inset-0 h-full w-full object-cover" attrs={{'data-carousel-parallax': ''}} />
           </div>
         </div>

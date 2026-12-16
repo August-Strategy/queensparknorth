@@ -22,14 +22,14 @@ const words = settings.name.split(' ')
     }
   </a>
   <nav aria-label="Main" class="pointer-events-auto mt-2 ml-(--spacing-margin) hidden w-max lg:block">
-    <ol class="flex flex-col gap-1">
+    <ol class="flex flex-col gap-0.5">
       {
         settings.nav.map((item, i) => (
           <>
             {i > 0 && (
               <li aria-hidden="true" class="flex w-1 justify-center" data-header-connector>
-                <svg width="1" height="32" viewBox="0 0 1 32" class="overflow-visible">
-                  <line x1="0.5" y1="0" x2="0.5" y2="32" stroke-dasharray="1 2" style="stroke: var(--color-rule); stroke-width: var(--rule-width)" />
+                <svg width="1" height="24" viewBox="0 0 1 24" class="overflow-visible">
+                  <line x1="0.5" y1="0" x2="0.5" y2="24" stroke-dasharray="1 2" style="stroke: var(--color-rule); stroke-width: var(--rule-width)" />
                 </svg>
               </li>
             )}

@@ -20,7 +20,7 @@ const {block} = Astro.props
     {
       block.cards.map((card, i) => (
         <div {...slideAttrs(i, block.cards.length)} class="species-slide shrink-0 snap-start">
-          <article class="species-card flex flex-col bg-sheet text-ink" data-reveal>
+          <article class="species-card flex flex-col bg-sheet text-ink" data-reveal="slide">
             <div class="relative flex-1">
               <div
                 class="species-tree absolute bottom-0 left-1/2"

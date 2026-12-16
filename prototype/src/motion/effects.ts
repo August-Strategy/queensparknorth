@@ -1,6 +1,8 @@
 // Opt-in effects, driven by data attributes so modules stay plain markup:
 //   data-reveal              fade up when it enters the screen
 //   data-reveal="stagger"    the same for each child, one after another
+//   data-reveal="slide"      a carousel slide's inner wrapper: when the row comes into view its
+//                            slides glide in from the right, one after another (slideIn below)
 //   data-split               headings rise line by line from a mask
 //   data-split="scrub"       words go from faint to full ink as you scroll through them
 //   data-parallax="0.12"     an image drifts inside its frame (the value is the share of its height)
@@ -12,12 +14,35 @@ const all = <T extends Element = HTMLElement>(selector: string, root: ParentNode
   Array.from(root.querySelectorAll<T & Element>(selector)) as T[]
 
 function reveal() {
-  for (const el of all('[data-reveal]')) {
+  for (const el of all('[data-reveal]:not([data-reveal="slide"])')) {
     const targets = el.dataset.reveal === 'stagger' ? Array.from(el.children) : el
     gsap.fromTo(
       targets,
       {opacity: 0, y: 24},
       {opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, scrollTrigger: {trigger: el, start: 'top 88%', once: true}},
+    )
+  }
+}
+
+/** Carousels: once a row scrolls into view, its slides slide in from the right with a fade, each a
+    beat after the last. The inner wrapper moves, so the engine's transforms and the slide parallax
+    are untouched; the transform is cleared at the end so drag, snap and hovers are as before. */
+function slideIn() {
+  for (const track of all('[data-carousel-track]')) {
+    const slides = all('[data-reveal="slide"]', track)
+    if (!slides.length) continue
+    gsap.fromTo(
+      slides,
+      {opacity: 0, x: () => Math.max(56, Math.min(window.innerWidth * 0.12, 160))},
+      {
+        opacity: 1,
+        x: 0,
+        duration: 1.1,
+        ease: 'expo.out',
+        stagger: 0.1,
+        clearProps: 'transform',
+        scrollTrigger: {trigger: track, start: 'top 80%', once: true},
+      },
     )
   }
 }
@@ -110,6 +135,7 @@ function draw() {
 export function initEffects() {
   if (!motionOk) return
   reveal()
+  slideIn()
   split()
   draw()
   // Parallax only where there's room for it: phones get still images.
