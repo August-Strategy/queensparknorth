@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@font-face {
+  font-family: "Haskoy";
+  src: url("/fonts/haskoy.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Haskoy";
+  src: url("/fonts/haskoy-italic.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    /* Width of one of the 12 columns, and where content starts after the rail */
+    --column: calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter)) / 12);
+    --content-start: calc(var(--spacing-margin) + var(--column) + var(--spacing-gutter));
+  }
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  ::selection {
+    background: var(--color-canopy);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  /* 12 columns between the page margins */
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--spacing-gutter);
+    padding-inline: var(--spacing-margin);
+  }
+  /* Content starts after the rail (column 1) once the sticky nav shows beside it */
+  .content-cols {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 64rem) {
+    .content-cols {
+      grid-column: 2 / -1;
+    }
+  }
+  /* Tones a section can take; nested text picks up the colour */
+  .tone-paper { background: var(--color-paper); color: var(--color-ink); }
+  .tone-stone { background: var(--color-stone); color: var(--color-ink); }
+  .tone-sage { background: var(--color-sage-wash); color: var(--color-ink); }
+  .tone-night { background: var(--color-night); color: var(--color-night-ink); }
+
+  .label {
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+  }
+  /* Hairline rules; data-draw grows them from the left */
+  .rule {
+    display: block;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.2;
+    transform-origin: 0 50%;
+  }
+}
+
+/* Motion hooks: hidden states only apply once motion is confirmed (html.motion is set
+   in Base.astro before paint), so content reads fine without JavaScript or with reduced motion. */
+html.motion [data-reveal]:not([data-reveal="stagger"]),
+html.motion [data-reveal="stagger"] > * {
+  opacity: 0;
+}
+html.motion [data-split] {
+  visibility: hidden;
+}

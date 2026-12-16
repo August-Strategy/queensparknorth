@@ -1,0 +1,18 @@
+---
+import Header from '../components/Header.astro'
+import {modules, settings} from '../content/home'
+import Base from '../layouts/Base.astro'
+import Modules from '../modules/Modules.astro'
+---
+
+<Base title={settings.name} description="Homepage prototype for Queen’s Park North.">
+  <Header settings={settings} />
+  <main id="main">
+    <Modules modules={modules} settings={settings} />
+  </main>
+</Base>
+
+<script>
+  import {initEffects} from '../motion/effects'
+  initEffects()
+</script>

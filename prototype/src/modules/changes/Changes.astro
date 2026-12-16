@@ -1,0 +1,154 @@
+---
+// Shaped by Toronto: what people raised, and what changed because of it.
+// Desktop with motion: the stage pins, each scroll step makes one topic active (full ink,
+// "The concern" and "What changed" open) while the others fade, and the render beside it
+// cross-fades. Clicking a topic jumps to it. Phones and reduced motion: every topic open,
+// each with its own render, no pinning. See changes.ts.
+import Button from '../../components/Button.astro'
+import Img from '../../components/Img.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {ChangesModule} from '../../content/types'
+
+type Props = {block: ChangesModule}
+const {block} = Astro.props
+const id = block._key
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)" attrs={{'data-changes': ''}}>
+  <div class="grid-12">
+    <div class="content-cols mx-auto flex max-w-206 flex-col items-center gap-3 text-center">
+      <h2 class="text-title font-light" data-split>{block.heading}</h2>
+      <p class="text-lead font-light" data-reveal>{block.intro}</p>
+    </div>
+  </div>
+
+  <div class="changes-track relative mt-11" data-changes-track>
+    <div class="changes-stage grid-12 items-start gap-y-6">
+      <div class="col-span-full flex flex-col md:col-span-6 lg:col-start-2 lg:col-end-7">
+        <ol>
+          {
+            block.changes.map((change, i) => (
+              <li class="changes-row relative" data-changes-row data-active={i === 0 ? '' : undefined}>
+                <Rule class="absolute inset-x-0 top-0 opacity-100! bg-granite/50!" />
+                <h3>
+                  <button
+                    type="button"
+                    class="changes-topic w-full pt-3.5 text-left text-h3"
+                    id={`${id}-topic-${i}`}
+                    aria-controls={`${id}-panel-${i}`}
+                    aria-expanded="true"
+                    data-changes-topic={i}
+                  >
+                    {change.topic}
+                  </button>
+                </h3>
+                <p class="changes-preview text-body-s" aria-hidden="true">
+                  {change.concern}
+                </p>
+                <div class="changes-panel" id={`${id}-panel-${i}`} role="region" aria-labelledby={`${id}-topic-${i}`}>
+                  <div class="overflow-hidden">
+                    <div class="grid gap-3 pt-3.5 pb-4 sm:grid-cols-2">
+                      <div class="flex flex-col gap-1">
+                        <p class="label text-muted">The concern</p>
+                        <p class="text-body-s">{change.concern}</p>
+                      </div>
+                      <div class="flex flex-col gap-1">
+                        <p class="label text-muted">What changed</p>
+                        <p class="text-body-s">{change.change}</p>
+                      </div>
+                    </div>
+                    <figure class="changes-inline-figure pb-4">
+                      <div class="relative aspect-[4/5] overflow-hidden">
+                        <Img image={change.image} sizes="(min-width: 48rem) 50vw, 100vw" class="absolute inset-0 h-full w-full object-cover" />
+                      </div>
+                      <figcaption class="label mt-1.5 text-muted">{change.caption}</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="relative flex flex-wrap items-center justify-between gap-3 pt-4">
+          <Rule class="absolute inset-x-0 top-0 opacity-100! bg-granite/50!" />
+          <Button href={block.link.href} label={block.link.label} />
+          <p class="label text-muted">{block.source}</p>
+        </div>
+      </div>
+
+      <div class="changes-render relative hidden h-full gap-3 lg:col-start-7 lg:col-end-13" aria-hidden="true">
+        <Rule vertical />
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div class="changes-frame relative overflow-hidden">
+            {
+              block.changes.map((change, i) => (
+                <div class="absolute inset-0" data-changes-image={i} style={i ? 'opacity:0' : undefined}>
+                  <Img image={change.image} sizes="45vw" decorative class="h-full w-full object-cover" />
+                </div>
+              ))
+            }
+          </div>
+          <p class="label text-muted" data-changes-caption>{block.changes[0].caption}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .changes-preview {
+    display: none;
+  }
+  .changes-panel {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  /* Live: one topic open at a time, others faint, shared render on the right */
+  :global([data-live]) .changes-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    align-content: center;
+    padding-top: 4rem; /* clear the name bar */
+  }
+  :global([data-live]) .changes-row {
+    color: var(--color-faint);
+    transition: color 0.5s var(--ease-out-soft);
+  }
+  :global([data-live]) .changes-row[data-active] {
+    color: var(--color-ink);
+  }
+  :global([data-live]) .changes-row:not([data-active]) .changes-topic:hover {
+    color: var(--color-muted);
+  }
+  :global([data-live]) .changes-preview {
+    display: block;
+    padding: 0.5rem 0 2rem;
+  }
+  :global([data-live]) .changes-row[data-active] .changes-preview {
+    display: none;
+  }
+  :global([data-live]) .changes-panel {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s var(--ease-in-out-soft);
+  }
+  :global([data-live]) .changes-row[data-active] .changes-panel {
+    grid-template-rows: 1fr;
+  }
+  :global([data-live]) .changes-inline-figure {
+    display: none;
+  }
+  :global([data-live]) .changes-render {
+    display: flex;
+  }
+  .changes-frame {
+    height: calc(100svh - 16rem);
+  }
+</style>
+
+<script>
+  import {initChanges} from './changes'
+  initChanges()
+</script>

@@ -1,0 +1,36 @@
+---
+// Cards in a sideways row: tree species, materials. Each card: image, name, an optional
+// Latin name and a short note.
+import Carousel from '../../components/Carousel.astro'
+import Img from '../../components/Img.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {CardCarouselModule} from '../../content/types'
+
+type Props = {block: CardCarouselModule}
+const {block} = Astro.props
+const large = block.size === 'large'
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip pt-(--spacing-section)">
+  <Carousel label={block.heading}>
+    <h2 slot="heading" class="text-h2 font-medium" data-split>{block.heading}</h2>
+    {
+      block.cards.map((card) => (
+        <li class:list={['flex shrink-0 flex-col gap-2 bg-card p-2 text-ink', large ? 'w-[min(26.3rem,80vw)]' : 'w-[min(21.375rem,72vw)]']} data-reveal>
+          <div class="relative aspect-[294/318] overflow-hidden bg-card-media">
+            <Img image={card.image} sizes={large ? '421px' : '342px'} class="absolute inset-0 h-full w-full object-cover" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <Rule class={large ? 'opacity-100! bg-granite!' : ''} />
+            <div class="flex flex-col gap-0.5">
+              <h3 class="text-lead leading-7 font-medium">{card.title}</h3>
+              {card.latinName && <p class="text-small font-light text-muted italic">{card.latinName}</p>}
+            </div>
+            {card.meta && (large ? <p class="text-body-s text-granite">{card.meta}</p> : <p class="label font-medium text-muted">{card.meta}</p>)}
+          </div>
+        </li>
+      ))
+    }
+  </Carousel>
+</Section>

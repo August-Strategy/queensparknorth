@@ -1,0 +1,33 @@
+---
+// A tall render beside an interview clip and a few key figures.
+import Clip from '../../components/Clip.astro'
+import Img from '../../components/Img.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {MediaFiguresModule} from '../../content/types'
+
+type Props = {block: MediaFiguresModule}
+const {block} = Astro.props
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="pt-10">
+  <div class="grid-12 items-start gap-y-8">
+    <div class="relative col-span-full aspect-[661/826] overflow-hidden md:col-span-6 lg:col-start-2 lg:col-end-8">
+      <Img image={block.image} sizes="(min-width: 64rem) 46vw, (min-width: 48rem) 50vw, 100vw" class="absolute inset-0 h-full w-full object-cover" attrs={{'data-parallax': '0.1'}} />
+    </div>
+    <div class="col-span-full flex flex-col gap-7 md:col-span-6 lg:col-start-9 lg:col-end-13">
+      {block.clip && <Clip clip={block.clip} sizes="(min-width: 64rem) 33vw, 100vw" class="aspect-[470/315]" />}
+      <dl class="flex flex-col gap-5">
+        {
+          block.figures.map((figure) => (
+            <div class="relative flex items-start justify-between gap-3 pt-1">
+              <Rule class="absolute inset-x-0 top-0 opacity-100! bg-granite!" />
+              <dt class="order-2 w-28 max-w-1/2 text-body" data-reveal>{figure.label}</dt>
+              <dd class="order-1 text-figure font-light" data-reveal>{figure.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</Section>

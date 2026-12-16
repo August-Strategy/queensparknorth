@@ -1,0 +1,50 @@
+---
+// Renders a page's modules in order. In the site this is site/src/modules/Modules.astro.
+import type {Module, SiteSettings} from '../content/types'
+import Changes from './changes/Changes.astro'
+import Gallery from './gallery/Gallery.astro'
+import Hero from './hero/Hero.astro'
+import IntroSplit from './made-here/IntroSplit.astro'
+import TeamList from './made-here/TeamList.astro'
+import ParkMap from './park-map/ParkMap.astro'
+import Stamp from './stamp/Stamp.astro'
+import CardCarousel from './trees/CardCarousel.astro'
+import IntroMedia from './trees/IntroMedia.astro'
+import KeyList from './trees/KeyList.astro'
+import MediaFigures from './trees/MediaFigures.astro'
+import Vision from './vision/Vision.astro'
+
+type Props = {modules: Module[]; settings: SiteSettings}
+const {modules, settings} = Astro.props
+---
+
+{
+  modules.map((block, index) => {
+    switch (block._type) {
+      case 'hero':
+        return <Hero block={block} settings={settings} index={index} />
+      case 'stamp':
+        return <Stamp block={block} />
+      case 'vision':
+        return <Vision block={block} />
+      case 'gallery':
+        return <Gallery block={block} />
+      case 'parkMap':
+        return <ParkMap block={block} />
+      case 'introMedia':
+        return <IntroMedia block={block} />
+      case 'mediaFigures':
+        return <MediaFigures block={block} />
+      case 'cardCarousel':
+        return <CardCarousel block={block} />
+      case 'keyList':
+        return <KeyList block={block} />
+      case 'changes':
+        return <Changes block={block} />
+      case 'introSplit':
+        return <IntroSplit block={block} />
+      case 'teamList':
+        return <TeamList block={block} />
+    }
+  })
+}

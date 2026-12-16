@@ -1,0 +1,91 @@
+/*
+  Queen's Park North design tokens. One typeface (Haskoy), an 8px grid and 12 columns.
+
+  8px grid: Tailwind's spacing unit is 8px here (--spacing), so p-1 = 8px, gap-3 = 24px,
+  py-12 = 96px. Half steps (p-0.5 = 4px) exist for hairline details only.
+  Line heights are multiples of 8 too (or 4 for the smallest sizes).
+
+  12 columns: .grid-12 (global.css) lays out 12 columns between the page margins.
+  Column 1 is the rail the sticky name + nav sit in, so from lg up every section's
+  content starts at column 2 (.content-cols).
+*/
+@theme {
+  --spacing: 0.5rem;
+
+  /* Colour: ink on paper, green-led accents (style guide, Dec 15) */
+  --color-paper: #fdfcf8;
+  --color-ink: #0d0f0e;
+  --color-muted: rgb(13 15 14 / 0.55);
+  --color-faint: rgb(13 15 14 / 0.3);
+  --color-line: rgb(13 15 14 / 0.2);
+  --color-granite: #6e6a63;
+  --color-card: #ffffff;
+  --color-card-media: #f0f0f0;
+  /* Section tones */
+  --color-stone: #d6d4cb;
+  --color-sage-wash: #e7eadd;
+  --color-night: #141414;
+  --color-night-ink: #f4f4f1;
+  --color-night-muted: rgb(244 244 241 / 0.5);
+  /* Nav markers (brand palette, Figma 73:746) */
+  --color-canopy: #364123;
+  --color-sage: #8a9d76;
+  --color-rust: #814110;
+  --color-pebble: #a6a498;
+  --color-shade: rgb(62 68 55 / 0.2);
+
+  /* Type: Haskoy only, never heavier than Medium */
+  --font-sans: "Haskoy", system-ui, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+
+  --text-label: 0.6875rem; /* 11, uppercase labels */
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.08em;
+  --text-caption: 0.75rem; /* 12 */
+  --text-caption--line-height: 1rem;
+  --text-small: 0.875rem; /* 14 */
+  --text-small--line-height: 1.5rem;
+  --text-body: 1rem; /* 16 */
+  --text-body--line-height: 1.5rem;
+  --text-body-s: 0.9375rem; /* 15, explorer copy */
+  --text-body-s--line-height: 1.5rem;
+  --text-nav: 1.125rem; /* 18, name bar, team list */
+  --text-nav--line-height: 1.5rem;
+  --text-lead: 1.25rem; /* 20 */
+  --text-lead--line-height: 2rem;
+  --text-h3: 1.5rem; /* 24 */
+  --text-h3--line-height: 2rem;
+  --text-h2: 2rem; /* 32 */
+  --text-h2--line-height: 2.5rem;
+  --text-title: clamp(2rem, 3.1vw, 2.75rem); /* 44 */
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.02em;
+  --text-statement: clamp(1.75rem, 3.35vw, 3rem); /* 48 */
+  --text-statement--line-height: 1.17;
+  --text-figure: clamp(3rem, 4.45vw, 4rem); /* 64 */
+  --text-figure--line-height: 1;
+  --text-figure--letter-spacing: -0.02em;
+  --text-word: clamp(1.75rem, 2.8vw, 2.5rem); /* 40, Trees / People */
+  --text-word--line-height: 1;
+  --text-hero: clamp(4rem, 11.1vw, 10rem); /* 160 */
+  --text-hero--line-height: 1;
+
+  /* Layout */
+  --spacing-margin: 2rem; /* 32, page margin */
+  --spacing-gutter: 1.5rem; /* 24, between columns and repeated items */
+  --spacing-section: 6rem; /* 96 */
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (max-width: 47.99rem) {
+  :root {
+    --spacing-margin: 1rem;
+    --spacing-gutter: 1rem;
+    --spacing-section: 4rem;
+  }
+}

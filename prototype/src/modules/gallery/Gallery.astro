@@ -1,0 +1,44 @@
+---
+// Key elements: a row of tall renders that runs past the right edge. On desktop it drifts
+// left as the page scrolls; on touch screens it scrolls sideways.
+import Img from '../../components/Img.astro'
+import Section from '../../components/Section.astro'
+import type {GalleryModule} from '../../content/types'
+
+type Props = {block: GalleryModule}
+const {block} = Astro.props
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip py-(--spacing-section)" attrs={{'data-gallery': ''}}>
+  <div class="grid-12">
+    <h2 class="content-cols text-lead font-medium" data-split>{block.heading}</h2>
+  </div>
+  <div class="gallery-viewport mt-12 overflow-x-auto [scrollbar-width:none] lg:overflow-visible">
+    <ul class="flex w-max gap-(--spacing-gutter) px-(--spacing-margin)" data-gallery-track>
+      {
+        block.images.map((image) => (
+          <li class="relative aspect-[438/594] w-[78vw] shrink-0 overflow-hidden md:w-[30.4vw]">
+            <Img image={image} sizes="(min-width: 48rem) 31vw, 78vw" class="absolute inset-0 h-full w-full object-cover" attrs={{'data-parallax': '0.05'}} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Section>
+
+<style>
+  @media (min-width: 64rem) {
+    /* Images slide away at the rail, so nothing passes under the nav */
+    .gallery-viewport {
+      clip-path: inset(0 0 0 var(--content-start));
+    }
+    [data-gallery-track] {
+      padding-left: var(--content-start);
+    }
+  }
+</style>
+
+<script>
+  import {initGallery} from './gallery'
+  initGallery()
+</script>

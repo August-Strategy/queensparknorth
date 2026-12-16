@@ -1,0 +1,53 @@
+---
+// A row of cards that scrolls sideways (native scroll with snap), with previous / next
+// buttons. The row starts at the content column and runs to the screen edge.
+// In the site this becomes the starter's <Carousel> (smooothy).
+import Icon from './Icon.astro'
+
+type Props = {label: string; class?: string}
+const {label, class: className} = Astro.props
+---
+
+<div class:list={['carousel', className]} data-carousel>
+  <div class="grid-12 items-end">
+    <div class="content-cols flex items-end justify-between gap-3">
+      <slot name="heading" />
+      <div class="flex gap-1">
+        <button type="button" class="carousel-button" data-carousel-prev aria-label={`Previous: ${label}`}>
+          <Icon name="arrow-right" class="rotate-180" />
+        </button>
+        <button type="button" class="carousel-button" data-carousel-next aria-label={`Next: ${label}`}>
+          <Icon name="arrow-right" />
+        </button>
+      </div>
+    </div>
+  </div>
+  <ul class="carousel-track mt-5 flex snap-x snap-mandatory gap-(--spacing-gutter) overflow-x-auto px-(--spacing-margin) pb-1 [scrollbar-width:none] lg:pl-(--content-start)" aria-label={label} data-carousel-track tabindex="0">
+    <slot />
+  </ul>
+</div>
+
+<style>
+  .carousel-track {
+    scroll-padding-inline: var(--spacing-margin);
+  }
+  @media (min-width: 64rem) {
+    .carousel-track {
+      scroll-padding-left: var(--content-start);
+    }
+  }
+  .carousel-track > :global(*) {
+    scroll-snap-align: start;
+  }
+  .carousel-button {
+    transition: opacity 0.3s;
+  }
+  .carousel-button:disabled {
+    opacity: 0.3;
+  }
+</style>
+
+<script>
+  import {initCarousels} from './carousel'
+  initCarousels()
+</script>

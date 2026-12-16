@@ -1,0 +1,31 @@
+---
+// Responsive image (srcset, lazy, alt). Stand-in for the site's <SanityImage>.
+import {Picture} from 'astro:assets'
+import type {Image} from '../content/types'
+
+type Props = {
+  image: Image
+  /** The `sizes` attribute: how wide the image shows at each breakpoint */
+  sizes: string
+  class?: string
+  loading?: 'lazy' | 'eager'
+  /** Images inside a link that already has text, or purely decorative ones */
+  decorative?: boolean
+  attrs?: Record<string, string>
+}
+const {image, sizes, class: className, loading = 'lazy', decorative = false, attrs = {}} = Astro.props
+const widths = [480, 800, 1200, 1600, 2400].filter((w) => w <= image.src.width)
+---
+
+<Picture
+  src={image.src}
+  alt={decorative ? '' : image.alt}
+  widths={widths.length ? widths : [image.src.width]}
+  sizes={sizes}
+  formats={['webp']}
+  loading={loading}
+  decoding="async"
+  class={className}
+  pictureAttributes={{class: 'contents'}}
+  {...attrs}
+/>

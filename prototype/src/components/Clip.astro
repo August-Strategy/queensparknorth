@@ -1,0 +1,25 @@
+---
+// An interview clip: still image with the speaker's name on a paper tab. The video player
+// comes later through the site's <Video>; until then the play button is shown but inert.
+import type {Clip} from '../content/types'
+import Icon from './Icon.astro'
+import Img from './Img.astro'
+
+type Props = {clip: Clip; sizes: string; class?: string}
+const {clip, sizes, class: className} = Astro.props
+---
+
+<figure class:list={['relative flex flex-col justify-end overflow-hidden p-2', className]}>
+  <div class="absolute inset-0 overflow-hidden">
+    <Img image={clip.poster} sizes={sizes} class="h-full w-full object-cover" attrs={{'data-parallax': '0.06'}} />
+  </div>
+  <figcaption class="relative flex items-stretch">
+    <span class="flex aspect-square items-center justify-center bg-card p-1 text-ink" aria-hidden="true">
+      <Icon name="play" />
+    </span>
+    <span class="flex flex-col justify-center bg-card px-1 py-1 text-ink">
+      <span class="text-body">{clip.name}</span>
+      <span class="text-small font-medium text-muted">{clip.role}</span>
+    </span>
+  </figcaption>
+</figure>

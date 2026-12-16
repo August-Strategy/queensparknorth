@@ -1,0 +1,18 @@
+---
+// Secondary button: sharp corners, uppercase Haskoy Regular, arrow on the right (Figma 157:108).
+import Icon from './Icon.astro'
+
+type Props = {href: string; label: string; class?: string}
+const {href, label, class: className} = Astro.props
+---
+
+<a
+  href={href}
+  class:list={[
+    'group label inline-flex h-5 items-center gap-3 border border-current px-2 transition-colors duration-300 hover:bg-ink hover:text-paper',
+    className,
+  ]}
+>
+  {label}
+  <Icon name="arrow-right" size={16} class="transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-x-0.5" />
+</a>
