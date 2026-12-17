@@ -23,6 +23,8 @@ export type Packed = {
 
 const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap', 'emissiveMap', 'alphaMap']
 const NUMBERS = ['roughness', 'metalness', 'opacity', 'side', 'aoMapIntensity', 'bumpScale', 'envMapIntensity', 'emissiveIntensity', 'alphaTest']
+/** Largest texture side handed to the page */
+const TEXTURE_MAX = 512
 const FLAGS = ['vertexColors', 'transparent', 'flatShading', 'depthWrite']
 
 /** In the worker: the scene's build() result as transferable data, and what to transfer */
@@ -35,8 +37,11 @@ export async function pack(T: Three, spec: Three): Promise<{packed: Packed; tran
 
   const texture = async (t: Three) => {
     if (seen.has(t)) return seen.get(t)!
-    // Flipped here because a bitmap ignores the upload flip a canvas texture gets on the page
-    const image = await createImageBitmap(t.image, {imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none'})
+    // Flipped here because a bitmap ignores the upload flip a canvas texture gets on the page.
+    // The studies paint their textures at 1024 px; at card size 512 looks the same and takes a quarter of the GPU memory,
+    // so they're scaled down here (painted at full size first, so pits and grain keep their scale).
+    const side = Math.min(TEXTURE_MAX, t.image.width)
+    const image = await createImageBitmap(t.image, {imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: side, resizeHeight: Math.round((t.image.height * side) / t.image.width), resizeQuality: 'high'})
     transfer.push(image)
     textures.push({image, wrapS: t.wrapS, wrapT: t.wrapT, colorSpace: t.colorSpace, anisotropy: t.anisotropy, repeat: t.repeat.toArray(), offset: t.offset.toArray()})
     seen.set(t, textures.length - 1)

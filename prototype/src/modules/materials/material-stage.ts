@@ -95,6 +95,10 @@ function mount(section: HTMLElement) {
   let dirty = true
   let raf = 0
   let last = 0
+  // The slow turn on its own is drawn at about 30 fps; a drag, its glide and tip settling, or anything that changed
+  // the cards, draws on every frame
+  let lastDraw = 0
+  const IDLE_STEP = 1000 / 30 - 2
 
   // Drag to turn
   for (const card of cards) {
@@ -152,7 +156,11 @@ function mount(section: HTMLElement) {
       if (motionOk) card.model.position.y = Math.sin(time * 0.0007 + card.index * 1.3) * 0.035
     }
     if (!dirty && !moving && !motionOk) return
+    const rest = motionOk ? AUTO : 0
+    const handled = cards.some((card) => card.drag || Math.abs(card.speed - rest) > 0.02 || Math.abs(card.pitch) > 1e-3)
+    if (!dirty && !handled && time - lastDraw < IDLE_STEP) return
     dirty = false
+    lastDraw = time
 
     for (const card of cards) {
       if (!card.scene || !card.camera) continue
@@ -266,7 +274,7 @@ function mount(section: HTMLElement) {
       const key = new T.DirectionalLight(0xfff3e6, spec.key.intensity)
       key.position.copy(spec.key.position)
       key.castShadow = true
-      key.shadow.mapSize.set(2048, 2048)
+      key.shadow.mapSize.set(1024, 1024)
       const s = spec.shadow
       Object.assign(key.shadow.camera, {left: -s, right: s, top: s, bottom: -s, near: 1, far: 30})
       key.shadow.bias = -0.0004

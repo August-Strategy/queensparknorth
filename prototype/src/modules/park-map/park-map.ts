@@ -35,7 +35,9 @@ export function initParkMap() {
           })
           .catch((error) => console.error('Park map:', error))
       },
-      {rootMargin: '600px 0px'},
+      // Two screens ahead, so the loading and the shader warm-up are done before the sections just above it
+      // (Key elements, the tree cards) are being scrolled
+      {rootMargin: '200% 0px'},
     )
     near.observe(section)
 
