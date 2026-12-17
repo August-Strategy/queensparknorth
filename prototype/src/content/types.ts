@@ -108,6 +108,9 @@ export type SpeciesCard = {
    * From the client's sheets, which carry no scale bar: see README.
    */
   relativeHeight: number
+  /** Where the trunk meets the ground, as a share of the scan's width (0 to 1). The Growing
+      trees variant stands every trunk on one line; leave it out to centre the scan. */
+  trunk?: number
 }
 
 export type SpeciesCardsModule = ModuleBase & {_type: 'speciesCards'; heading: string; cards: SpeciesCard[]}

@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css'
+import {VARIANTS} from '../lib/variants'
 
 type Props = {title: string; description: string}
 const {title, description} = Astro.props
+const variants = VARIANTS.map((v) => ({key: v.key, values: v.options.map((o) => o.value)}))
 ---
 
 <!doctype html>
@@ -21,12 +23,18 @@ const {title, description} = Astro.props
         document.documentElement.classList.add('motion')
         setTimeout(() => window.__motionReady || document.documentElement.classList.remove('motion'), 3000)
       }
-      // Prototype flag: ?timeline=museum (or =rail) picks What's next's look for the rest of the visit
+    </script>
+    <script is:inline define:vars={{variants}}>
+      // Prototype flags (lib/variants.ts): ?timeline=museum, ?species=growing and so on pick a
+      // section's look for the rest of the visit; the developer menu sets the same keys
       try {
-        const pick = new URLSearchParams(location.search).get('timeline')
-        if (pick === 'museum' || pick === 'rail') sessionStorage.setItem('qpn-timeline', pick)
-        const timeline = sessionStorage.getItem('qpn-timeline')
-        if (timeline) document.documentElement.dataset.timeline = timeline
+        const params = new URLSearchParams(location.search)
+        for (const {key, values} of variants) {
+          const pick = params.get(key)
+          if (values.includes(pick)) sessionStorage.setItem('qpn-' + key, pick)
+          const value = sessionStorage.getItem('qpn-' + key)
+          if (values.includes(value)) document.documentElement.dataset[key] = value
+        }
       } catch {}
     </script>
   </head>

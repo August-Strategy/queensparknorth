@@ -106,13 +106,13 @@ export const modules: Module[] = [
     // One card per scan from the client. relativeHeight: each tree's drawn height on the
     // client's sheets against the tallest (pin oak), as the sheets carry no scale bar.
     cards: [
-      {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T139', image: images.treeT139, relativeHeight: 0.989},
-      {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T314', image: images.treeT314, relativeHeight: 0.98},
-      {species: 'White oak', botanicalName: 'Quercus alba', tag: 'T51', image: images.treeT51, relativeHeight: 0.996},
-      {species: 'White oak', botanicalName: 'Quercus alba', tag: 'T286', image: images.treeT286, relativeHeight: 0.994},
-      {species: 'Pin oak', botanicalName: 'Quercus palustris', tag: 'T269', image: images.treeT269, relativeHeight: 1.0},
-      {species: 'European ash', botanicalName: 'Fraxinus excelsior', tag: 'T175', image: images.treeT175, relativeHeight: 0.956},
-      {species: 'Butternut', botanicalName: 'Juglans cinerea', tag: 'T276', image: images.treeT276, relativeHeight: 0.981},
+      {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T139', image: images.treeT139, relativeHeight: 0.989, trunk: 0.5072},
+      {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T314', image: images.treeT314, relativeHeight: 0.98, trunk: 0.5623},
+      {species: 'White oak', botanicalName: 'Quercus alba', tag: 'T51', image: images.treeT51, relativeHeight: 0.996, trunk: 0.4766},
+      {species: 'White oak', botanicalName: 'Quercus alba', tag: 'T286', image: images.treeT286, relativeHeight: 0.994, trunk: 0.5047},
+      {species: 'Pin oak', botanicalName: 'Quercus palustris', tag: 'T269', image: images.treeT269, relativeHeight: 1.0, trunk: 0.4613},
+      {species: 'European ash', botanicalName: 'Fraxinus excelsior', tag: 'T175', image: images.treeT175, relativeHeight: 0.956, trunk: 0.514},
+      {species: 'Butternut', botanicalName: 'Juglans cinerea', tag: 'T276', image: images.treeT276, relativeHeight: 0.981, trunk: 0.4119},
     ],
   },
   {

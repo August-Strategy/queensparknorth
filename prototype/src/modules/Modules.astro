@@ -9,6 +9,7 @@ import MaterialGrid from './materials/MaterialGrid.astro'
 import IntroSplit from './made-here/IntroSplit.astro'
 import TeamList from './made-here/TeamList.astro'
 import ParkMap from './park-map/ParkMap.astro'
+import SpeciesGrowth from './species-growth/SpeciesGrowth.astro'
 import Stamp from './stamp/Stamp.astro'
 import CardCarousel from './trees/CardCarousel.astro'
 import SpeciesCards from './trees/SpeciesCards.astro'
@@ -41,7 +42,17 @@ const {modules, settings} = Astro.props
       case 'cardCarousel':
         return <CardCarousel block={block} />
       case 'speciesCards':
-        return <SpeciesCards block={block} />
+        // Two looks (lib/variants.ts): the cards by default, or Growing trees
+        return (
+          <>
+            <div data-species-variant="cards">
+              <SpeciesCards block={block} />
+            </div>
+            <div data-species-variant="growing">
+              <SpeciesGrowth block={block} />
+            </div>
+          </>
+        )
       case 'materialGrid':
         return <MaterialGrid block={block} />
       case 'keyList':
@@ -57,3 +68,11 @@ const {modules, settings} = Astro.props
     }
   })
 }
+
+<style>
+  /* Only one Species look shows: the cards unless the visit picked Growing trees */
+  :global(html:not([data-species='growing'])) [data-species-variant='growing'],
+  :global(html[data-species='growing']) [data-species-variant='cards'] {
+    display: none;
+  }
+</style>

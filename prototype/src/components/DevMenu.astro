@@ -1,0 +1,168 @@
+---
+// Developer menu for the demo, fixed bottom left: a small button that opens a panel listing
+// every section with more than one look (lib/variants.ts), each with a toggle. Picking a look
+// swaps the section in place and keeps it for the visit, the same as the ?<key>= URL flags.
+// Escape or a click outside closes it. Not printed.
+import {VARIANTS} from '../lib/variants'
+---
+
+<div class="dev-menu" data-dev-menu>
+  <div class="dev-panel" id="dev-menu-panel" role="group" aria-label="Section variants" hidden data-dev-panel>
+    {
+      VARIANTS.map((variant) => (
+        <fieldset class="dev-group">
+          <legend class="dev-legend">{variant.label}</legend>
+          <div class="dev-options">
+            {variant.options.map((option, i) => (
+              <label class="dev-option">
+                <input type="radio" name={`dev-${variant.key}`} value={option.value} data-key={variant.key} checked={i === 0} />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+  </div>
+  <button type="button" class="dev-button" aria-expanded="false" aria-controls="dev-menu-panel" data-dev-toggle>Variants</button>
+</div>
+
+<script>
+  import {ScrollTrigger} from '../lib/motion'
+
+  const root = document.querySelector<HTMLElement>('[data-dev-menu]')
+  if (root) {
+    const button = root.querySelector<HTMLButtonElement>('[data-dev-toggle]')!
+    const panel = root.querySelector<HTMLElement>('[data-dev-panel]')!
+    const html = document.documentElement
+
+    // Show what the page is using now (Base.astro set html[data-<key>] from the visit's pick)
+    for (const input of root.querySelectorAll<HTMLInputElement>('input[data-key]')) {
+      const value = html.dataset[input.dataset.key!]
+      if (value) input.checked = input.value === value
+    }
+
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open
+      button.setAttribute('aria-expanded', String(open))
+    }
+    button.addEventListener('click', () => setOpen(panel.hidden))
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        setOpen(false)
+        button.focus()
+      }
+    })
+    document.addEventListener('click', (event) => {
+      if (!panel.hidden && !root.contains(event.target as Node)) setOpen(false)
+    })
+
+    root.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement
+      const key = input.dataset.key
+      if (!key) return
+      html.dataset[key] = input.value
+      try {
+        sessionStorage.setItem(`qpn-${key}`, input.value)
+      } catch {}
+      // The page's length changed: let carousels, pinned sections and the nav measure again
+      requestAnimationFrame(() => {
+        dispatchEvent(new Event('resize'))
+        dispatchEvent(new CustomEvent('qpn:variant', {detail: {key, value: input.value}}))
+        ScrollTrigger.refresh()
+      })
+    })
+  }
+</script>
+
+<style>
+  .dev-menu {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-ink);
+  }
+  .dev-button,
+  .dev-panel {
+    background: var(--color-paper);
+    border: var(--rule-width) solid var(--color-granite);
+  }
+  .dev-button {
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .dev-button[aria-expanded='true'] {
+    background: var(--color-panel);
+  }
+  .dev-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    min-width: 13rem;
+  }
+  .dev-panel[hidden] {
+    display: none;
+  }
+  .dev-group {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .dev-legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-granite);
+  }
+  .dev-options {
+    display: flex;
+    border: var(--rule-width) solid var(--color-granite);
+  }
+  .dev-option {
+    flex: 1;
+    position: relative;
+    cursor: pointer;
+  }
+  .dev-option + .dev-option {
+    border-left: var(--rule-width) solid var(--color-granite);
+  }
+  .dev-option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .dev-option span {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+    color: var(--color-granite);
+  }
+  .dev-option input:checked + span {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .dev-option input:focus-visible + span,
+  .dev-button:focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  @media print {
+    .dev-menu {
+      display: none;
+    }
+  }
+</style>
