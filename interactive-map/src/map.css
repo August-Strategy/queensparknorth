@@ -161,3 +161,6 @@
 
 /* phones: tags on the 12px step (fewer type sizes, Gabriel Dec 17) */
 @media (max-width:700px){.qpn-map .glass .zone b{font-size:12px}}
+/* Study preset (option study: true): the work-in-progress tag, and the note under a panel's images */
+.qpn-map .study-tag{position:absolute;left:16px;top:16px;z-index:5;margin:0;background:rgba(253,252,248,.94);color:#141414;padding:6px 10px;font-size:11px;line-height:1.3;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 1px 3px rgba(20,20,20,.1);pointer-events:none}
+.qpn-map .drawer .snote{font-size:12px;color:#6e6a63}

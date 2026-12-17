@@ -18,4 +18,6 @@ export const DEFAULT_STRINGS = {
   treeStatus: ['Preserved', 'Removed', 'Relocated', 'New'],
   status: {existing: 'Existing', new: 'New', relocated: 'Relocated'},
   treesInZone: '{n} trees in this zone: {list}.',
+  studyTag: 'Work in progress · Study model',
+  studyNote: 'Concept images from the design team, subject to change.',
 }
