@@ -13,7 +13,12 @@ gsap.registerPlugin(ScrollTrigger, SplitText)
 
 export {gsap, ScrollTrigger, SplitText}
 
-export const motionOk = document.documentElement.classList.contains('motion')
+// Decided from the visitor's setting, not from html.motion alone: Base.astro's 3 s safety net
+// drops html.motion when scripts are slow to arrive (a cold dev server, a slow phone), and
+// reading that here would switch motion off for the whole visit, trees drawn already grown.
+// Arriving late, motion simply starts now and puts the class back.
+export const motionOk = !matchMedia('(prefers-reduced-motion: reduce)').matches
+if (motionOk) document.documentElement.classList.add('motion')
 
 /** Breakpoint where the rail, the sticky name + nav and the pinned stages switch on. */
 export const DESKTOP = '(min-width: 64rem)'
