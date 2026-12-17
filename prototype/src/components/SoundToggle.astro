@@ -1,0 +1,96 @@
+---
+// Park sounds toggle, fixed bottom right (the Variants menu is bottom left). Five thin bars: flat
+// ticks when off, a gentle staggered wave when on (still, at mixed heights, with reduced motion).
+// Turns light over dark sections like the nav. The sound itself: sound.ts. Not printed.
+---
+
+<button type="button" class="sound-toggle" aria-pressed="false" aria-label="Park sounds" data-sound-toggle>
+  <span class="sound-bars" aria-hidden="true">
+    {[0, 1, 2, 3, 4].map((i) => <span class="sound-bar" style={`--i: ${i}`} />)}
+  </span>
+  <span class="sr-only" data-sound-status>Sound off</span>
+</button>
+
+<script>
+  import {initSound} from './sound'
+  initSound()
+</script>
+
+<style>
+  .sound-toggle {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.125rem; /* level with the Variants button */
+    background: var(--color-paper);
+    border: var(--rule-width) solid var(--color-granite);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease-out-soft),
+      color 0.25s var(--ease-out-soft),
+      border-color 0.25s var(--ease-out-soft);
+  }
+  .sound-toggle[data-tone='dark'] {
+    background: var(--color-night);
+    border-color: var(--color-night-muted);
+    color: var(--color-night-ink);
+  }
+  .sound-toggle:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+  }
+  .sound-bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 0.875rem;
+  }
+  .sound-bar {
+    width: 1px;
+    height: 100%;
+    background: currentColor;
+    transform: scaleY(0.2);
+    transition: transform 0.6s var(--ease-out-soft);
+  }
+  /* On: each bar breathes on its own beat */
+  .sound-toggle[aria-pressed='true'] .sound-bar {
+    animation: sound-wave 1.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.37s);
+  }
+  @keyframes sound-wave {
+    0% {
+      transform: scaleY(0.25);
+    }
+    50% {
+      transform: scaleY(0.9);
+    }
+    100% {
+      transform: scaleY(0.45);
+    }
+  }
+  /* Reduced motion: a still wave */
+  :global(html:not(.motion)) .sound-toggle {
+    transition: none;
+  }
+  :global(html:not(.motion)) .sound-toggle[aria-pressed='true'] .sound-bar {
+    animation: none;
+    transform: scaleY(calc(0.4 + 0.15 * var(--i)));
+  }
+  :global(html:not(.motion)) .sound-toggle[aria-pressed='true'] .sound-bar:nth-child(4) {
+    transform: scaleY(0.7);
+  }
+  :global(html:not(.motion)) .sound-toggle[aria-pressed='true'] .sound-bar:nth-child(5) {
+    transform: scaleY(0.45);
+  }
+  @media print {
+    .sound-toggle {
+      display: none;
+    }
+  }
+</style>
