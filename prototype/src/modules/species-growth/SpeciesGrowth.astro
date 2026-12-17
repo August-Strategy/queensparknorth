@@ -81,6 +81,10 @@ const first = trees[0]
     position: relative;
     height: calc(var(--lead) + var(--n) * var(--per-tree) + 100svh);
   }
+  /* Seen once: one still screen (species-growth.ts) */
+  :global(.is-folded) .growth-track {
+    height: 100svh;
+  }
   .growth-stage {
     position: sticky;
     top: 0;

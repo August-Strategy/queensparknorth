@@ -12,7 +12,11 @@
 //   - only the tree on show and the next one are loaded; a worker fetches and decodes them
 //     (createImageBitmap) and hands back grey + alpha ink and an 8-bit growth map
 // Reduced motion: each tree shows finished, no growth and no breeze; the text swaps in place.
-import {motionOk} from '../../lib/motion'
+// One way only: once the visitor has scrolled all the way past, the section folds to a single
+// still screen (the last tree, grown, with its name), so scrolling back up doesn't replay all
+// seven. The page is shifted by exactly the height taken out, so nothing jumps. It stays folded
+// for the visit (sessionStorage), and opens again only when the Species variant is switched.
+import {lenis, motionOk, ScrollTrigger} from '../../lib/motion'
 import {LEAD} from './pacing'
 
 type Tree = {species: string; botanical: string; tag: string; rel: number; trunk: number; aspect: number; src: string; grow: string}
@@ -278,7 +282,35 @@ export function initSpeciesGrowth() {
   let current = 0
   let enter = 0
   let enterTarget = 0
+  /* ---------- Folding away once seen ---------- */
+  const FOLDED = 'qpn-growth-folded'
+  let folded = false
+  const growing = () => document.documentElement.dataset.species === 'growing'
+  // Change the track's height while keeping whatever is on screen where it is
+  function setFolded(on: boolean) {
+    if (on === folded) return
+    const before = track.offsetHeight
+    const y0 = scrollY
+    const above = track.getBoundingClientRect().top + scrollY + before <= scrollY
+    folded = on
+    section!.classList.toggle('is-folded', on)
+    if (on) {
+      target = current = N - 1
+      enter = enterTarget = 1
+      setText(N - 1, 1)
+    }
+    const shift = track.offsetHeight - before
+    if (above && shift) {
+      const y = y0 + shift
+      scrollTo(0, y)
+      lenis?.resize()
+      lenis?.scrollTo(y, {immediate: true, force: true})
+    }
+    dirty = true
+    ScrollTrigger.refresh()
+  }
   function readScroll() {
+    if (folded) return
     const r = track.getBoundingClientRect()
     const vh = innerHeight
     // the first tree starts growing as the section arrives and is grown three quarters of the
@@ -287,6 +319,12 @@ export function initSpeciesGrowth() {
     const span = r.height - vh - lead
     target = clamp01((-r.top - lead) / span) * (N - 1)
     enterTarget = step(-vh * 0.25, lead * 0.75, -r.top)
+    // all the way past, going down: fold it (not with reduced motion, which is already still)
+    // (only once the page is at rest, so the smooth scroll isn't mid-glide when the height changes)
+    if (!reduced && r.bottom <= 0 && growing() && !lenis?.isScrolling) {
+      sessionStorage.setItem(FOLDED, '1')
+      setFolded(true)
+    }
   }
 
   // A dry leaf as each tree's reveal begins (components/sound.ts, only while sound is on): once as
@@ -309,7 +347,7 @@ export function initSpeciesGrowth() {
   let lastLeaf = 0
   const spent = new Set<string>()
   function rustle() {
-    if (document.documentElement.dataset.species !== 'growing' || !track.offsetHeight) return
+    if (folded || !growing() || !track.offsetHeight) return
     const from = leafFrom
     const enterWas = enterFrom
     leafFrom = current
@@ -433,6 +471,7 @@ export function initSpeciesGrowth() {
   }
 
   resize()
+  if (!reduced && growing() && sessionStorage.getItem(FOLDED)) setFolded(true)
   readScroll()
   current = target
   enter = enterTarget
@@ -450,7 +489,14 @@ export function initSpeciesGrowth() {
   ).observe(section)
 
   // Swapped out for the cards (developer menu): stop and let the textures go
-  addEventListener('qpn:variant', () => {
+  addEventListener('qpn:variant', (event) => {
+    // switching the Species variant opens it again
+    if ((event as CustomEvent<{key: string}>).detail?.key === 'species') {
+      sessionStorage.removeItem(FOLDED)
+      if (folded && growing()) setFolded(false)
+      else folded = false
+      section.classList.remove('is-folded')
+    }
     if (section.offsetParent !== null) return
     sleep()
     visible = false
