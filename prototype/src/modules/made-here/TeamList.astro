@@ -1,5 +1,6 @@
 ---
-// The design team: firm and role, one per row, compact (body size, 48px rows). Rows link out when a website is set.
+// The design team: firm and role, one per row, compact (body size, 48px rows; on phones the names
+// get the wider column and the roles drop to 14px). Rows link out when a website is set.
 import Icon from '../../components/Icon.astro'
 import NewTab from '../../components/NewTab.astro'
 import Rule from '../../components/Rule.astro'
@@ -21,11 +22,11 @@ const {block} = Astro.props
           return (
             <li class="relative" data-reveal>
               <Row
-                class="group grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.5rem] items-center gap-2 py-1.5 text-body"
+                class="group grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_1rem] items-center gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.5rem] py-1.5 text-body"
                 {...(member.href ? {href: member.href, target: '_blank', rel: 'noopener'} : {})}
               >
                 <span>{member.name}</span>
-                <span class="text-night-muted">{member.role}</span>
+                <span class="text-night-muted max-md:text-[0.875rem] max-md:leading-snug">{member.role}</span>
                 {member.href && (
                   <>
                     <Icon name="arrow-up-right" size={16} class="text-night-muted transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
