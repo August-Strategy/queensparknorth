@@ -16,10 +16,10 @@ const {label, class: className} = Astro.props
     <div class="content-cols flex items-end justify-between gap-3">
       <slot name="heading" />
       <div class="flex gap-1 group-data-[carousel-static]/carousel:invisible">
-        <button type="button" class="carousel-button" data-carousel-prev aria-label={`Previous: ${label}`}>
+        <button type="button" class="carousel-button" data-carousel-prev data-click="secondary" aria-label={`Previous: ${label}`}>
           <Icon name="arrow-right" class="rotate-180" />
         </button>
-        <button type="button" class="carousel-button" data-carousel-next aria-label={`Next: ${label}`}>
+        <button type="button" class="carousel-button" data-carousel-next data-click="secondary" aria-label={`Next: ${label}`}>
           <Icon name="arrow-right" />
         </button>
       </div>

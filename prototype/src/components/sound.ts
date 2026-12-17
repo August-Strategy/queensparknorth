@@ -18,6 +18,10 @@ const LEVEL = 0.25
 const FADE_IN = 1.5
 const FADE_OUT = 0.8
 const STORE = 'qpn-sound'
+// UI clicks (same licence question, so also kept out of git; missing files are simply silent)
+const CLICKS = {main: '/sounds/click-stone.mp3', secondary: '/sounds/click-twig.mp3'}
+type ClickKind = keyof typeof CLICKS
+const CLICK_LEVEL = 0.25
 
 let started = false
 
@@ -145,11 +149,66 @@ export function initSound() {
     try {
       sessionStorage.setItem(STORE, on ? 'on' : 'off')
     } catch {}
-    if (on) start().catch((error) => console.error('park sounds:', error))
+    if (on)
+      start()
+        .then(loadClicks)
+        .then(() => click('secondary'))
+        .catch((error) => console.error('park sounds:', error))
     else stop()
   }
 
   button.addEventListener('click', () => set(!on))
+
+  // Clicks: a stone tap for main actions, a twig for secondary ones, only while sound is on.
+  // Mark an element with data-click="main" or "secondary" (a click, Enter or Space plays it), or
+  // dispatch new CustomEvent('qpn:click', {detail: 'main' | 'secondary'}) from code (carousel snaps).
+  let clicks: Partial<Record<ClickKind, {buffer: AudioBuffer; offset: number}>> | null = null
+  const lastPlayed: Record<ClickKind, number> = {main: 0, secondary: 0}
+
+  async function loadClicks() {
+    if (clicks || !ctx) return
+    clicks = {}
+    await Promise.all(
+      (Object.keys(CLICKS) as ClickKind[]).map(async (kind) => {
+        try {
+          const response = await fetch(CLICKS[kind])
+          if (!response.ok) return // missing file: that click stays silent
+          const buffer = await ctx!.decodeAudioData(await response.arrayBuffer())
+          // Skip any silence at the start, so the tap lands on the click
+          const data = buffer.getChannelData(0)
+          let first = 0
+          while (first < data.length && Math.abs(data[first]) < 0.003) first++
+          clicks![kind] = {buffer, offset: Math.max(0, first - 32) / buffer.sampleRate}
+        } catch {}
+      }),
+    )
+  }
+
+  function click(kind: ClickKind) {
+    const sound = clicks?.[kind]
+    if (!on || !ctx || !sound || ctx.state !== 'running') return
+    const now = performance.now()
+    if (now - lastPlayed[kind] < 80) return
+    lastPlayed[kind] = now
+    const source = ctx.createBufferSource()
+    const level = ctx.createGain()
+    source.buffer = sound.buffer
+    source.playbackRate.value = 1 + (Math.random() * 2 - 1) * 0.03
+    level.gain.value = CLICK_LEVEL * (1 + (Math.random() * 2 - 1) * 0.1)
+    source.connect(level).connect(ctx.destination)
+    source.onended = () => level.disconnect()
+    source.start(0, sound.offset)
+  }
+
+  const kindOf = (value: unknown): ClickKind | null => (value === 'main' || value === 'secondary' ? value : null)
+  document.addEventListener('click', (event) => {
+    const kind = kindOf((event.target as Element | null)?.closest?.<HTMLElement>('[data-click]')?.dataset.click)
+    if (kind) click(kind)
+  })
+  addEventListener('qpn:click', (event) => {
+    const kind = kindOf((event as CustomEvent).detail)
+    if (kind) click(kind)
+  })
 
   // Quiet while the tab is hidden; back when it shows, if it was on
   document.addEventListener('visibilitychange', () => {

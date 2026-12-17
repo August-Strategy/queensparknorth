@@ -47,7 +47,7 @@ const Heading = index === 0 ? 'h1' : 'h2'
           settings.nav.map((item) => (
             <li class="relative pt-1">
               <span class="rule absolute inset-x-0 top-0" data-hero-rule />
-              <a href={item.href} class="group flex items-center justify-between text-body leading-none">
+              <a href={item.href} class="group flex items-center justify-between text-body leading-none" data-click="main">
                 <span class:list={['flex size-1.5 items-center justify-center rounded-full text-paper', markerBg[item.marker]]}>
                   <Icon name={item.icon} size={8} />
                 </span>

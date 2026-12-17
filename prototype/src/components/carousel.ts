@@ -90,6 +90,7 @@ function mount(root: HTMLElement) {
   root.addEventListener('pointerdown', () => (slider.paused = false), {capture: true})
 
   let lastSwipe = 0
+  let settling = false
   function countStops(core: Core) {
     const wasAtEnd = position > 0 && position === stops - 1
     // A sideways swipe moves the row about as far as the fingers travel
@@ -133,7 +134,13 @@ function mount(root: HTMLElement) {
     if (!slider.isDragging && performance.now() - lastSwipe > 120) {
       const gap = points[stop] - slider.target
       slider.target = Math.abs(gap) < 0.0005 ? points[stop] : slider.target + gap * (reduced ? 1 : 0.1)
+      // A drag or swipe that has settled on its stop: a soft click (sound.ts; silent unless on)
+      if (settling && slider.target === points[stop]) {
+        settling = false
+        dispatchEvent(new CustomEvent('qpn:click', {detail: 'secondary'}))
+      }
     }
+    if (slider.isDragging || performance.now() - lastSwipe < 120) settling = true
     slider.update()
     root.toggleAttribute('data-carousel-static', fits())
     render(stop)

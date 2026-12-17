@@ -14,7 +14,7 @@ const {clip, sizes, class: className, ratio} = Astro.props
 <figure class:list={['flex flex-col gap-1', className]}>
   <div class="relative overflow-hidden" style={`aspect-ratio: ${ratio}`} data-clip>
     <Img image={clip.poster} sizes={sizes} class="absolute inset-0 h-full w-full object-cover" attrs={{'data-parallax': '0.06'}} />
-    <button type="button" class="clip-play" aria-label={`Play the interview with ${clip.name}`} data-clip-play>
+    <button type="button" class="clip-play" aria-label={`Play the interview with ${clip.name}`} data-clip-play data-click="main">
       <span class="clip-icon" data-clip-icon><Icon name="play" /></span>
     </button>
   </div>

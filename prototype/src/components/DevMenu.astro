@@ -15,7 +15,7 @@ import {VARIANTS} from '../lib/variants'
           <div class="dev-options">
             {variant.options.map((option, i) => (
               <label class="dev-option">
-                <input type="radio" name={`dev-${variant.key}`} value={option.value} data-key={variant.key} checked={i === 0} />
+                <input type="radio" name={`dev-${variant.key}`} value={option.value} data-key={variant.key} data-click="secondary" checked={i === 0} />
                 <span>{option.label}</span>
               </label>
             ))}
@@ -24,7 +24,7 @@ import {VARIANTS} from '../lib/variants'
       ))
     }
   </div>
-  <button type="button" class="dev-button" aria-expanded="false" aria-controls="dev-menu-panel" data-dev-toggle>Variants</button>
+  <button type="button" class="dev-button" aria-expanded="false" aria-controls="dev-menu-panel" data-dev-toggle data-click="secondary">Variants</button>
 </div>
 
 <script>

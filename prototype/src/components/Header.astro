@@ -34,7 +34,7 @@ const words = settings.name.split(' ')
               </li>
             )}
             <li>
-              <a href={item.href} class="group flex items-center gap-1 text-small leading-none" data-nav-link={item.key}>
+              <a href={item.href} class="group flex items-center gap-1 text-small leading-none" data-nav-link={item.key} data-click="main">
                 <span class={`marker size-1 rounded-full ${markerBg[item.marker]}`} data-header-dot />
                 <span class="transition-opacity duration-300 group-hover:opacity-60" data-header-label>
                   {item.label}

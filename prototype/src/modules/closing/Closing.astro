@@ -100,6 +100,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
                   <button
                     type="button"
                     id={`${id}-q${i}`}
+                    data-click="secondary"
                     class="faq-toggle flex w-full items-center justify-between gap-4 py-2 text-left text-lead"
                     aria-expanded={i === 0 ? 'true' : 'false'}
                     aria-controls={`${id}-a${i}`}

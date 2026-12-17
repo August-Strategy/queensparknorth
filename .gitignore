@@ -20,3 +20,5 @@ backups/
 
 # Park ambience recording: web licence not confirmed, kept local only (sound.ts falls back to a stand-in)
 prototype/public/sounds/park-ambience.mp3
+prototype/public/sounds/click-stone.mp3
+prototype/public/sounds/click-twig.mp3
