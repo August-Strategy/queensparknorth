@@ -124,13 +124,33 @@ function mount(root: HTMLElement) {
     for (const el of parallaxEls) if (el && !drifts(el)) el.style.transform = `scale(${scale})`
   }
 
+  // On touch screens a small nudge is enough: a swipe that ends NUDGE of a card or more away from
+  // the card it started on goes on to the next one in that direction, even if the row would
+  // otherwise settle back. A mouse drag keeps snapping to the nearest card.
+  const NUDGE = 0.12
+  const touchy = matchMedia('(pointer: coarse)')
+  let dragFrom = -1
+  let forced = -1
+  let wasDragging = false
+
   let last = slider.current
   let speed = 0
   let resting = 0
   gsap.ticker.add((_time, deltaMs) => {
+    if (slider.isDragging && !wasDragging) (dragFrom = nearest(slider.target)), (forced = -1)
+    if (!slider.isDragging && wasDragging && touchy.matches && dragFrom >= 0) {
+      const moved = slider.target - points[dragFrom] // negative = towards the end
+      const step = moved < -NUDGE ? 1 : moved > NUDGE ? -1 : 0
+      if (step && nearest(slider.target) === dragFrom) forced = Math.min(stops - 1, Math.max(0, dragFrom + step))
+    }
+    wasDragging = slider.isDragging
     // Snap to the nearest point once nothing is moving the row: not mid-drag, nor while a swipe
     // (or its momentum) is still coming in
-    const stop = nearest(slider.target)
+    let stop = nearest(slider.target)
+    if (forced >= 0) {
+      if (slider.isDragging || stop === forced) forced = -1
+      else stop = forced
+    }
     if (!slider.isDragging && performance.now() - lastSwipe > 120) {
       const gap = points[stop] - slider.target
       slider.target = Math.abs(gap) < 0.0005 ? points[stop] : slider.target + gap * (reduced ? 1 : 0.1)
