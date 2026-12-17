@@ -826,6 +826,8 @@ function showTip(tr,x,y){
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;mouse.set(mx/r.width*2-1,-my/r.height*2+1);
   if(!reduce&&!touch&&e.pointerType!=='touch'){tpx=mouse.x;tpy=mouse.y}mouseOn=true;dirty=true});
 cv.addEventListener('click',()=>{if(zoneHover>=0&&zoneHover!==zoneOn){lastZoneBtn=zbtn[zoneHover];focusZone(zoneHover)}else if(zoneOn>=0||featOn>=0)focusZone(-1)});// clicking the map elsewhere goes back to the overview
+// touch screens: the phone's tilt moves the view the way the mouse does on desktop (prototype lib/tilt.ts sends qpn:tilt)
+addEventListener('qpn:tilt',e=>{if(reduce||!touch)return;tpx=e.detail.x;tpy=-e.detail.y;dirty=true},{signal});
 stage.addEventListener('pointerleave',()=>{zoneHover=-1;paintZones();mouseOn=false;tpx=tpy=0;if(hovered){hovered=null;paint()}if(!found)showTip(null);dirty=true});
 function hover(){
   if(!mouseOn||flatMode)return;

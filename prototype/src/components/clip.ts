@@ -1,7 +1,8 @@
 // Magnetic play buttons on the interview clips (Clip.astro). While a fine pointer is over the
 // still, the button eases toward it, up to 12px from centre, and its icon a little further for
 // depth; on leave both spring back. Off for touch and coarse pointers and for reduced motion
-// (the button just sits in the middle).
+// (the button just sits in the middle). On touch screens the phone's tilt leans them instead
+// (lib/tilt.ts), all the same way, by the same 12px at most.
 import {gsap, motionOk} from '../lib/motion'
 
 const TRAVEL = 12 // px, the furthest the button leans from centre
@@ -53,5 +54,21 @@ export function initClips() {
       })
     }
     return () => cleanups.forEach((fn) => fn())
+  })
+  gsap.matchMedia().add('(hover: none)', () => {
+    const lean = Array.from(document.querySelectorAll<HTMLElement>('[data-clip]')).flatMap((frame) => {
+      const button = frame.querySelector<HTMLElement>('[data-clip-play]')
+      const icon = frame.querySelector<HTMLElement>('[data-clip-icon]')
+      if (!button || !icon) return []
+      const to = (el: HTMLElement, prop: 'x' | 'y') => gsap.quickTo(el, prop, FOLLOW)
+      const [bx, by, ix, iy] = [to(button, 'x'), to(button, 'y'), to(icon, 'x'), to(icon, 'y')]
+      return [(x: number, y: number) => (bx(x), by(y), ix(x * ICON_EXTRA), iy(y * ICON_EXTRA))]
+    })
+    const onTilt = (event: Event) => {
+      const {x, y} = (event as CustomEvent<{x: number; y: number}>).detail
+      for (const follow of lean) follow(x * TRAVEL, y * TRAVEL)
+    }
+    addEventListener('qpn:tilt', onTilt)
+    return () => removeEventListener('qpn:tilt', onTilt)
   })
 }
