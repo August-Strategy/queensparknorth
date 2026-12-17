@@ -88,7 +88,8 @@ export function initStamp() {
     people.style.clipPath = `inset(${lerp(o, t + 160, capture)}px ${lerp(o, 310 + r, capture)}px ${lerp(o, b - 24, capture)}px ${lerp(o, l + 392, capture)}px)`
 
     texture.style.opacity = String(dissolve)
-    texture.style.filter = `drop-shadow(0 1px 2px rgb(29 29 27 / ${0.1 * dissolve}))`
+    // The stamp shows 15% brighter than the file
+    texture.style.filter = `brightness(1.15) drop-shadow(0 1px 2px rgb(29 29 27 / ${0.1 * dissolve}))`
 
     // Words travel along the same axis, margins to either side of the stamp, Light to Regular
     const y = cy - wordL.offsetHeight / 2
