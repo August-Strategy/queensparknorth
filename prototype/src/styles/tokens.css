@@ -103,5 +103,9 @@
     --spacing-margin: 1rem;
     --spacing-gutter: 1rem;
     --spacing-section: 4rem;
+    /* Fewer type sizes on phones (Gabriel, Dec 17): explorer copy joins small (15 to 14), and the
+       fluid display sizes land on steps (Footer.astro, Closing.astro) */
+    --text-body-s: 0.875rem;
+    --text-body-s--line-height: 1.375rem;
   }
 }

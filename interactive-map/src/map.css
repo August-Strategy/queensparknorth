@@ -159,3 +159,6 @@
 @media(prefers-reduced-motion:reduce){
 .qpn-map *{transition:none!important}
 }
+
+/* phones: tags on the 12px step (fewer type sizes, Gabriel Dec 17) */
+@media (max-width:700px){.qpn-map .glass .zone b{font-size:12px}}

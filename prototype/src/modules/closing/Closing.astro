@@ -186,6 +186,16 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
       line-height: min(8rem, 21vw);
     }
   }
+  /* Phones: on the type steps, 80 for years and 56 for a word */
+  @media (max-width: 47.99rem) {
+    .museum-year {
+      font-size: 5rem;
+    }
+    .museum-year-long {
+      font-size: 3.5rem;
+      line-height: 5rem;
+    }
+  }
   /* The last column closes on a rule too, so the end of the row reads as an end */
   .museum-col:last-child {
     border-right: var(--rule-width) solid var(--color-rule);
