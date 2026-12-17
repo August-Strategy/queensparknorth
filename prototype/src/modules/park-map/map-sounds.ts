@@ -5,6 +5,8 @@
 //   twig:  the panel closes; the panel's image arrows; the Model library's buttons
 // A drag, orbit, hover or scroll opens nothing, so it stays silent: the sound follows the panel,
 // not the pointer.
+// It also marks the page while the panel is open (html[data-map-panel]), so the Sound pill can step
+// aside from the panel's area buttons (SoundToggle.astro).
 const click = (kind: 'main' | 'secondary') => dispatchEvent(new CustomEvent('qpn:click', {detail: kind}))
 
 export function initMapSounds() {
@@ -18,6 +20,7 @@ export function initMapSounds() {
       const nowName = root.querySelector('#qpn-dname')?.textContent ?? ''
       if (nowOpen && (!open || nowName !== name)) click('main')
       else if (!nowOpen && open) click('secondary')
+      if (nowOpen !== open) document.documentElement.toggleAttribute('data-map-panel', nowOpen)
       open = nowOpen
       name = nowName
     }

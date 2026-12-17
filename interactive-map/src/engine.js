@@ -757,12 +757,20 @@ fl.addEventListener('click',e=>{const b=e.target.closest('.feat');if(b){lastZone
 zl.addEventListener('pointerover',e=>{const b=e.target.closest('.zone');zoneHover=b?+b.dataset.z:-1;paintZones()});
 zl.addEventListener('pointerout',()=>{zoneHover=-1;paintZones()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(zoneOn>=0||featOn>=0))focusZone(-1)},{signal});
+// Labels stay on screen (phones especially): a zone's tag flips to the other side of its dot, or failing that slides, and a
+// feature's tag slides, so each keeps EDGE px inside the stage. Tag widths are measured once and again on resize.
+const EDGE=8;let tagW=null;addEventListener('resize',()=>{tagW=null},{signal});
+const tagWidths=()=>tagW||(tagW={z:zbtn.map(b=>b.querySelector('.t').offsetWidth),f:fbtn.map(b=>b.querySelector('.t')?.offsetWidth||b.offsetWidth)});
 function placeFeats(){const W=stage.clientWidth,Hh=stage.clientHeight;(data.features||[]).forEach((f,j)=>{const b=fbtn[j];
     const show=f.z!=null?zoneOn===f.z||featOn===j:(zoneOn<0||true);
     if(!show){b.hidden=true;return}
     const L=f.l||f.p,[x,y]=project(L[0],2,L[1]);if(x<-50||y<-30||x>W+50||y>Hh+30){b.hidden=true;return}
-    b.hidden=false;b.style.transform=`translate(${x}px,${y}px) translateX(-50%)`;b.classList.toggle('on',j===featOn);b.setAttribute('aria-expanded',j===featOn)})}
-function placeZones(){placeFeats();data.zones.forEach((Z,i)=>{const D=Z.dot,L=Z.l||Z.top,[x,y]=D?project(D[0],D[1],D[2]):project(L[0],1,L[1]);zbtn[i].style.transform=`translate(${x}px,${y}px) translateX(-50%)`})}
+    b.hidden=false;const w=tagWidths().f[j]||0,cx=w&&W>2*w?Math.min(Math.max(x,EDGE+w/2),W-EDGE-w/2):x;b.style.transform=`translate(${cx}px,${y}px) translateX(-50%)`;b.classList.toggle('on',j===featOn);b.setAttribute('aria-expanded',j===featOn)})}
+function placeZones(){placeFeats();data.zones.forEach((Z,i)=>{const D=Z.dot,L=Z.l||Z.top,[x,y]=D?project(D[0],D[1],D[2]):project(L[0],1,L[1]);zbtn[i].style.transform=`translate(${x}px,${y}px) translateX(-50%)`;
+  const W=stage.clientWidth,w=tagWidths().z[i],want=Z.side||'r',fits=sd=>sd==='l'?x-13-w>=EDGE:x+13+w<=W-EDGE;
+  const side=fits(want)||!fits(want==='l'?'r':'l')?want:want==='l'?'r':'l';
+  const shift=fits(side)?0:side==='l'?EDGE-(x-13-w):W-EDGE-(x+13+w);
+  if(zbtn[i].dataset.side!==side)zbtn[i].dataset.side=side;zbtn[i].querySelector('.t').style.translate=shift?`${shift}px -50%`:''})}
 const gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),gp=new THREE.Vector3();
 
 const SUND=new THREE.Vector3(-.33,.85,.42);let shExt=0;const shAt=new THREE.Vector3(1e9,0,0);

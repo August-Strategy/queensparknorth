@@ -44,7 +44,13 @@ import Icon from './Icon.astro'
     transition:
       background-color 0.3s var(--ease-out-soft),
       color 0.3s var(--ease-out-soft),
-      border-color 0.3s var(--ease-out-soft);
+      border-color 0.3s var(--ease-out-soft),
+      opacity 0.3s;
+  }
+  /* While the park map's panel is open the pill steps aside, clear of its area buttons */
+  :global(html[data-map-panel]) .sound-toggle {
+    opacity: 0;
+    pointer-events: none;
   }
   .sound-toggle:hover {
     background: color-mix(in srgb, var(--color-paper) 88%, var(--color-canopy));
