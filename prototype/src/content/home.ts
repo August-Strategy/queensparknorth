@@ -117,11 +117,14 @@ export const modules: Module[] = [
   },
   // Replaces 'How the trees are protected' (KeyList stays in the repo, unused, for The Trees page)
   {
-    _type: 'chapterLink',
+    _type: 'ctaBand',
     _key: 'trees-more',
     tone: 'sage',
     navKey: 'the-trees',
-    link: {label: 'Learn more about tree preservation and the construction plan', href: '/the-trees'},
+    heading: 'Every tree mapped.',
+    // The client's own line (it was the first point of How the trees are protected)
+    summary: 'Arborists mapped every tree’s protection zone before anything new was placed.',
+    link: {label: 'Tree preservation and planning', href: '/the-trees'},
   },
   {
     _type: 'changes',

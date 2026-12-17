@@ -129,8 +129,8 @@ export type MaterialGridModule = ModuleBase & {
 
 export type KeyListModule = ModuleBase & {_type: 'keyList'; heading: string; items: {title: string; body: string}[]}
 
-/** A single button that closes a chapter and leads to the page with more (Sanity: label + href). */
-export type ChapterLinkModule = ModuleBase & {_type: 'chapterLink'; link: {label: string; href: string}}
+/** A chapter's closing band: heading, one line, and a button to the page with more. */
+export type CtaBandModule = ModuleBase & {_type: 'ctaBand'; heading: string; summary: string; link: {label: string; href: string}}
 
 export type Change = {topic: string; concern: string; change: string; image: Image; caption: string}
 
@@ -188,7 +188,7 @@ export type Module =
   | SpeciesCardsModule
   | MaterialGridModule
   | KeyListModule
-  | ChapterLinkModule
+  | CtaBandModule
   | ChangesModule
   | IntroSplitModule
   | TeamListModule
