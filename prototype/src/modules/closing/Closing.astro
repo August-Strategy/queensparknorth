@@ -28,7 +28,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
   <!-- What's next, rail: a track with a node per step, across on wider screens, down on phones -->
   <div class="grid-12" {...variant('rail')}>
     <div class="content-cols flex flex-col gap-6">
-      <h2 class="text-h2 font-medium" data-split>{block.heading}</h2>
+      <h2 class="text-h4" data-split>{block.heading}</h2>
       <ol class="steps" data-reveal="stagger">
         {
           block.steps.map((step) => (
@@ -39,7 +39,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
               </span>
               <span class="step-text">
                 <span class="label">{step.date ?? 'Date to come'}</span>
-                <span class="text-h3">{step.title}</span>
+                <span class="text-h6">{step.title}</span>
               </span>
             </li>
           ))
@@ -52,7 +52,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
        and its caption; the row runs off the screen edge and drags like the other carousels -->
   <div {...variant('museum')}>
     <Carousel label={block.heading}>
-      <h2 slot="heading" class="text-h2 font-medium" data-split>{block.heading}</h2>
+      <h2 slot="heading" class="text-h4" data-split>{block.heading}</h2>
       {
         block.steps.map((step, i) => (
           <div {...slideAttrs(i, block.steps.length)} class="museum-col shrink-0 snap-start">
@@ -90,7 +90,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
     <div class="content-cols flex flex-col gap-12 lg:flex-row lg:gap-10">
       <!-- A few common questions -->
       <div id={block.faqAnchor} class="flex min-w-0 flex-1 scroll-mt-12 flex-col items-start gap-4">
-        <h3 class="text-h3 font-medium" data-reveal>{block.faq.heading}</h3>
+        <h3 class="text-h6" data-reveal>{block.faq.heading}</h3>
         <ul class="w-full" data-accordion>
           {
             block.faq.questions.map((item, i) => (
@@ -101,7 +101,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
                     type="button"
                     id={`${id}-q${i}`}
                     data-click="secondary"
-                    class="faq-toggle flex w-full items-center justify-between gap-4 py-2 text-left text-lead"
+                    class="faq-toggle flex w-full items-center justify-between gap-4 py-2 text-left text-body-lg"
                     aria-expanded={i === 0 ? 'true' : 'false'}
                     aria-controls={`${id}-a${i}`}
                     data-accordion-toggle
@@ -112,7 +112,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
                 </h4>
                 <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} class="faq-panel" data-closed={i === 0 ? undefined : ''} inert={i !== 0}>
                   <div class="overflow-hidden">
-                    <p class="pb-3 text-body-s">{item.answer}</p>
+                    <p class="pb-3 text-small max-md:leading-[1.375rem]">{item.answer}</p>
                   </div>
                 </div>
               </li>
@@ -125,7 +125,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
 
       <!-- The newest updates, as small cards -->
       <div id={block.updatesAnchor} class="flex min-w-0 flex-1 scroll-mt-12 flex-col items-start gap-4">
-        <h3 class="text-h3 font-medium" data-reveal>{block.updates.heading}</h3>
+        <h3 class="text-h6" data-reveal>{block.updates.heading}</h3>
         <ul class="flex w-full flex-col gap-3" data-reveal="stagger">
           {
             block.updates.posts.map((post) => (
@@ -139,7 +139,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
                   <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span class="text-small">{post.date}</span>
                     <span class="flex items-center gap-2">
-                      <span class="flex-1 text-lead leading-[1.75rem] decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
+                      <span class="flex-1 text-body-lg leading-[1.75rem] decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
                       <Icon name="arrow-up-right" size={16} class="shrink-0 transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </span>
                   </span>
@@ -170,7 +170,8 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
     overflow: hidden;
   }
   .museum-year {
-    font-size: min(8rem, 21vw);
+    font-size: var(--text-display-l);
+    font-weight: var(--font-weight-light);
     line-height: 1;
     letter-spacing: -0.02em;
     white-space: nowrap;

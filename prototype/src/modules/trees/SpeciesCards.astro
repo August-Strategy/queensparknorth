@@ -18,7 +18,7 @@ const {block} = Astro.props
 <Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="relative overflow-x-clip py-(--spacing-section)">
   <Carousel label={block.heading}>
     <div slot="heading">
-      <h2 class="text-h2 font-medium" data-split>{block.heading}</h2>
+      <h2 class="text-h4" data-split>{block.heading}</h2>
       {block.summary && <p class="mt-2 max-w-[22rem] text-muted">{block.summary}</p>}
       {block.link && <Button href={block.link.href} label={block.link.label} class="mt-3" />}
     </div>
@@ -37,7 +37,7 @@ const {block} = Astro.props
             <dl class="species-block">
               <div class="species-cell">
                 <dt class="species-label">Species</dt>
-                <dd class="text-[1.25rem] leading-[1.5rem]">
+                <dd class="text-body-lg">
                   <h3>{card.species}</h3>
                 </dd>
               </div>

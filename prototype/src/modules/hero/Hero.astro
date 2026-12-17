@@ -14,8 +14,8 @@ const [first, second, ...rest] = settings.name.split(' ')
 const words = [
   {text: first, place: 'left-(--spacing-margin) top-6'},
   // On phones the words step down the page instead of meeting the card
-  {text: second, place: 'right-(--spacing-margin) top-[calc(3rem+var(--text-hero))] md:top-6'},
-  {text: rest.join(' '), place: 'right-(--spacing-margin) top-[calc(3rem+2*var(--text-hero))] md:top-auto md:bottom-7'},
+  {text: second, place: 'right-(--spacing-margin) top-[calc(3rem+var(--text-display-xl))] md:top-6'},
+  {text: rest.join(' '), place: 'right-(--spacing-margin) top-[calc(3rem+2*var(--text-display-xl))] md:top-auto md:bottom-7'},
 ]
 const Heading = index === 0 ? 'h1' : 'h2'
 ---
@@ -30,7 +30,7 @@ const Heading = index === 0 ? 'h1' : 'h2'
   <p aria-hidden="true">
     {
       words.map((word) => (
-        <span class:list={['absolute block overflow-hidden text-hero', word.place]} data-hero-word>
+        <span class:list={['absolute block overflow-hidden text-display-xl font-light', word.place]} data-hero-word>
           <span class="block" data-hero-word-inner>
             {word.text}
           </span>
