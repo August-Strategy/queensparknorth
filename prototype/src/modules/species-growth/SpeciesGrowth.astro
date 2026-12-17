@@ -6,6 +6,7 @@
 //
 // The growth maps (maps/*.png) come from the scans: node scripts/growth-maps.mjs.
 import {getImage} from 'astro:assets'
+import Button from '../../components/Button.astro'
 import Section from '../../components/Section.astro'
 import {LEAD, SCREENS_PER_TREE} from './pacing'
 import type {SpeciesCardsModule} from '../../content/types'
@@ -43,6 +44,8 @@ const first = trees[0]
       <img class="growth-fallback" alt="" data-growth-fallback />
       <div class="growth-intro">
         <h2 class="text-h2 font-medium">{block.heading}</h2>
+        {block.summary && <p class="mt-2 max-w-[22rem] text-muted">{block.summary}</p>}
+        {block.link && <Button href={block.link.href} label={block.link.label} class="mt-3" />}
       </div>
       <!-- What the screen shows, for sight; the list below says it all for screen readers -->
       <dl class="growth-facts growth-left" aria-hidden="true">

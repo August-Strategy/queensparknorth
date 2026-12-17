@@ -116,7 +116,14 @@ export type SpeciesCard = {
   trunk?: number
 }
 
-export type SpeciesCardsModule = ModuleBase & {_type: 'speciesCards'; heading: string; cards: SpeciesCard[]}
+export type SpeciesCardsModule = ModuleBase & {
+  _type: 'speciesCards'
+  heading: string
+  /** One line under the heading, and a button to the page with more (growing trees) */
+  summary?: string
+  link?: {label: string; href: string}
+  cards: SpeciesCard[]
+}
 
 /** The 3D material studies (modules/materials/scenes) */
 export type MaterialModel = 'brick' | 'clay' | 'clt' | 'fir'
