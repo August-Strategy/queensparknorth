@@ -1,14 +1,21 @@
 ---
-// Park sounds toggle, fixed bottom right (the Variants menu is bottom left). Five thin bars: flat
-// ticks when off, a gentle staggered wave when on (still, at mixed heights, with reduced motion).
-// Turns light over dark sections like the nav. The sound itself: sound.ts. Not printed.
+// Park sounds toggle, fixed bottom right (the Variants menu is bottom left): a pill with a speaker,
+// "Sound off" / "Sound on", and five thin bars, flat ticks when off and a gentle staggered wave
+// when on (still, at mixed heights, with reduced motion). On, it fills canopy green. Over dark
+// sections it turns light on dark, like the nav. The sound itself: sound.ts. Not printed.
+// Round ends: an exception to sharp corners, like the interview play buttons.
+import Icon from './Icon.astro'
 ---
 
-<button type="button" class="sound-toggle" aria-pressed="false" aria-label="Park sounds" data-sound-toggle>
+<button type="button" class="sound-toggle" aria-pressed="false" data-sound-toggle>
+  <span class="sound-icon" aria-hidden="true">
+    <Icon name="volume-mute" size={16} class="sound-icon-off" />
+    <Icon name="volume-up" size={16} class="sound-icon-on" />
+  </span>
+  <span class="sound-label" data-sound-status>Sound off</span>
   <span class="sound-bars" aria-hidden="true">
     {[0, 1, 2, 3, 4].map((i) => <span class="sound-bar" style={`--i: ${i}`} />)}
   </span>
-  <span class="sr-only" data-sound-status>Sound off</span>
 </button>
 
 <script>
@@ -24,26 +31,67 @@
     z-index: 60;
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 2.5rem;
+    gap: 0.5rem;
     height: 2.125rem; /* level with the Variants button */
+    padding: 0 1rem 0 0.75rem;
+    border-radius: 999px;
     background: var(--color-paper);
     border: var(--rule-width) solid var(--color-granite);
     color: var(--color-ink);
+    font-size: 0.75rem;
+    line-height: 1;
     cursor: pointer;
     transition:
-      background-color 0.25s var(--ease-out-soft),
-      color 0.25s var(--ease-out-soft),
-      border-color 0.25s var(--ease-out-soft);
+      background-color 0.3s var(--ease-out-soft),
+      color 0.3s var(--ease-out-soft),
+      border-color 0.3s var(--ease-out-soft);
   }
-  .sound-toggle[data-tone='dark'] {
+  .sound-toggle:hover {
+    background: color-mix(in srgb, var(--color-paper) 88%, var(--color-canopy));
+  }
+  .sound-toggle[aria-pressed='true'] {
+    background: var(--color-canopy);
+    border-color: var(--color-canopy);
+    color: var(--color-paper);
+  }
+  .sound-toggle[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--color-canopy) 88%, var(--color-paper));
+  }
+  .sound-toggle[data-tone='dark'][aria-pressed='false'] {
     background: var(--color-night);
     border-color: var(--color-night-muted);
     color: var(--color-night-ink);
   }
+  .sound-toggle[data-tone='dark'][aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--color-night) 85%, var(--color-night-ink));
+  }
+  .sound-toggle[data-tone='dark'][aria-pressed='true'] {
+    border-color: var(--color-night-muted);
+  }
   .sound-toggle:focus-visible {
     outline: 1px solid currentColor;
     outline-offset: 2px;
+  }
+  .sound-toggle[data-tone='dark']:focus-visible,
+  .sound-toggle[aria-pressed='true']:focus-visible {
+    outline-color: var(--color-canopy);
+  }
+  .sound-toggle[data-tone='dark']:focus-visible {
+    outline-color: var(--color-night-ink);
+  }
+  .sound-icon {
+    display: flex;
+  }
+  .sound-icon :global(.sound-icon-on),
+  .sound-toggle[aria-pressed='true'] .sound-icon :global(.sound-icon-off) {
+    display: none;
+  }
+  .sound-toggle[aria-pressed='true'] .sound-icon :global(.sound-icon-on) {
+    display: block;
+  }
+  .sound-label {
+    min-width: 3.75rem; /* "Sound off" and "Sound on" take the same room, so nothing jumps */
+    text-align: left;
   }
   .sound-bars {
     display: flex;

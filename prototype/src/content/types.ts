@@ -14,7 +14,7 @@ export type Tone = 'paper' | 'stone' | 'sage' | 'night'
 /** Where a nav item points, plus the colour of its marker. */
 export type NavItem = {key: string; label: string; href: string; marker: 'canopy' | 'sage' | 'rust' | 'granite' | 'pebble'; icon: IconName}
 
-export type IconName = 'arrow-up' | 'arrow-down' | 'arrow-down-right' | 'arrows-horizontal' | 'loop-left' | 'arrow-right' | 'arrow-up-right' | 'play'
+export type IconName = 'arrow-up' | 'arrow-down' | 'arrow-down-right' | 'arrows-horizontal' | 'loop-left' | 'arrow-right' | 'arrow-up-right' | 'play' | 'volume-up' | 'volume-mute'
 
 /** An interview clip. No video files yet: the card shows the still and who is speaking. */
 export type Clip = {poster: Image; name: string; role: string}
