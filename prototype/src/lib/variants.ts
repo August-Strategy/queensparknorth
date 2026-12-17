@@ -25,4 +25,13 @@ export const VARIANTS: Variant[] = [
       {value: 'museum', label: 'Museum'},
     ],
   },
+  {
+    // Not a section: which sound plays on hover while park sounds are on (components/sound.ts)
+    key: 'hover',
+    label: 'Hover sound',
+    options: [
+      {value: 'grass', label: 'Grass flick'},
+      {value: 'grit', label: 'Grit drop'},
+    ],
+  },
 ]

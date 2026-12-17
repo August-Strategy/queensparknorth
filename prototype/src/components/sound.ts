@@ -20,13 +20,28 @@ const FADE_OUT = 0.8
 const STORE = 'qpn-sound'
 // UI clicks (same licence question, so also kept out of git; missing files are simply silent)
 // leaf: the dry leaf as Growing trees hands over to the next tree, quieter than the clicks
-const CLICKS = {main: '/sounds/click-stone.mp3', secondary: '/sounds/click-twig.mp3', leaf: '/sounds/leaf-dry.mp3'}
+// grass and grit: the hover sounds (Hover sound in the Variants menu, ?hover=grass|grit), well
+// under the clicks; grass plays only its first 0.3 s, the flick itself
+const CLICKS = {
+  main: '/sounds/click-stone.mp3',
+  secondary: '/sounds/click-twig.mp3',
+  leaf: '/sounds/leaf-dry.mp3',
+  grass: '/sounds/hover.mp3',
+  grit: '/sounds/hover-alt-grit.mp3',
+}
 type ClickKind = keyof typeof CLICKS
-const CLICK_LEVEL: Record<ClickKind, number> = {main: 0.25, secondary: 0.25, leaf: 0.1}
-const CLICK_PITCH: Record<ClickKind, number> = {main: 0.03, secondary: 0.03, leaf: 0.04}
+const CLICK_LEVEL: Record<ClickKind, number> = {main: 0.25, secondary: 0.25, leaf: 0.1, grass: 0.08, grit: 0.08}
+const CLICK_PITCH: Record<ClickKind, number> = {main: 0.03, secondary: 0.03, leaf: 0.04, grass: 0.05, grit: 0.05}
+// How long a sound plays before a 60 ms fade, in seconds (the rest play to their end)
+const CLICK_LENGTH: Partial<Record<ClickKind, number>> = {grass: 0.3, grit: 0.4}
+// What counts as hoverable: links, buttons and anything marked data-click or data-hoverable, plus the
+// map's zone and feature labels
+const HOVERABLE = 'a[href], button:not(:disabled), summary, [role="button"], [data-click], [data-hoverable], .qpn-map .zone, .qpn-map .feat'
+const HOVER_GAP = 120
 // Where playback starts, in seconds: the leaf's loudest moment is about 0.3 s into the file, so
 // it starts at 0.2 s and peaks about 0.1 s after it fires
-const CLICK_START: Partial<Record<ClickKind, number>> = {leaf: 0.2}
+// The grass flick and grit drop start just before their attack (0.25 s and 0.15 s into the files)
+const CLICK_START: Partial<Record<ClickKind, number>> = {leaf: 0.2, grass: 0.22, grit: 0.1}
 
 let started = false
 
@@ -168,7 +183,7 @@ export function initSound() {
   // Mark an element with data-click="main" or "secondary" (a click, Enter or Space plays it), or
   // dispatch new CustomEvent('qpn:click', {detail: 'main' | 'secondary'}) from code (carousel snaps).
   let clicks: Partial<Record<ClickKind, {buffer: AudioBuffer; offset: number}>> | null = null
-  const lastPlayed: Record<ClickKind, number> = {main: 0, secondary: 0, leaf: 0}
+  const lastPlayed: Record<ClickKind, number> = {main: 0, secondary: 0, leaf: 0, grass: 0, grit: 0}
   let leafLevel: GainNode | null = null
 
   async function loadClicks() {
@@ -190,11 +205,11 @@ export function initSound() {
     )
   }
 
-  function click(kind: ClickKind) {
+  function click(kind: ClickKind, gap = 80): GainNode | null {
     const sound = clicks?.[kind]
-    if (!on || !ctx || !sound || ctx.state !== 'running') return
+    if (!on || !ctx || !sound || ctx.state !== 'running') return null
     const now = performance.now()
-    if (now - lastPlayed[kind] < 80) return
+    if (now - lastPlayed[kind] < gap) return null
     lastPlayed[kind] = now
     const source = ctx.createBufferSource()
     const level = ctx.createGain()
@@ -206,7 +221,12 @@ export function initSound() {
     level.gain.linearRampToValueAtTime(gain, ctx.currentTime + 0.012)
     source.connect(level).connect(ctx.destination)
     source.onended = () => level.disconnect()
-    source.start(0, sound.offset)
+    const length = CLICK_LENGTH[kind]
+    if (length) {
+      level.gain.setValueAtTime(gain, ctx.currentTime + length)
+      level.gain.linearRampToValueAtTime(0, ctx.currentTime + length + 0.06)
+      source.start(0, sound.offset, length + 0.08)
+    } else source.start(0, sound.offset)
     if (kind === 'leaf') {
       // A leaf still sounding fades out quickly under the new one
       const t = ctx.currentTime
@@ -214,13 +234,38 @@ export function initSound() {
       leafLevel?.gain.setTargetAtTime(0, t, 0.06)
       leafLevel = level
     }
+    return level
   }
 
   const kindOf = (value: unknown): ClickKind | null => (typeof value === 'string' && value in CLICKS ? (value as ClickKind) : null)
   document.addEventListener('click', (event) => {
-    const kind = kindOf((event.target as Element | null)?.closest?.<HTMLElement>('[data-click]')?.dataset.click)
+    const target = event.target as Element | null
+    // A click straight after the hover sound started: the hover steps aside for the click
+    if (hoverLevel && ctx && performance.now() - hoverAt < 150 && hovered?.contains(target)) {
+      hoverLevel.gain.cancelScheduledValues(ctx.currentTime)
+      hoverLevel.gain.setTargetAtTime(0, ctx.currentTime, 0.01)
+      hoverLevel = null
+    }
+    const kind = kindOf(target?.closest?.<HTMLElement>('[data-click]')?.dataset.click)
     if (kind) click(kind)
   })
+
+  // Hover: a quiet grass flick (or the grit drop) as a mouse or trackpad pointer reaches something
+  // clickable, only while sound is on. Moving between the parts of one element plays nothing more,
+  // and sweeping across a row of them plays at most one every HOVER_GAP ms. Touch and pen never.
+  let hovered: Element | null = null
+  let hoverLevel: GainNode | null = null
+  let hoverAt = 0
+  document.addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse') return
+    const target = (event.target as Element | null)?.closest?.(HOVERABLE) ?? null
+    if (target === hovered) return
+    hovered = target
+    if (!target) return
+    const level = click(document.documentElement.dataset.hover === 'grit' ? 'grit' : 'grass', HOVER_GAP)
+    if (level) (hoverLevel = level), (hoverAt = performance.now())
+  })
+  document.documentElement.addEventListener('pointerleave', () => (hovered = null))
   addEventListener('qpn:click', (event) => {
     const kind = kindOf((event as CustomEvent).detail)
     if (kind) click(kind)
