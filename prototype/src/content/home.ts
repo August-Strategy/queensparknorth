@@ -115,17 +115,13 @@ export const modules: Module[] = [
       {species: 'Butternut', botanicalName: 'Juglans cinerea', tag: 'T276', image: images.treeT276, relativeHeight: 0.981, trunk: 0.4119},
     ],
   },
+  // Replaces 'How the trees are protected' (KeyList stays in the repo, unused, for The Trees page)
   {
-    _type: 'keyList',
-    _key: 'protection',
+    _type: 'chapterLink',
+    _key: 'trees-more',
     tone: 'sage',
     navKey: 'the-trees',
-    heading: 'How the trees are protected',
-    items: [
-      {title: 'Mapped first', body: 'Arborists mapped every tree’s protection zone before anything new was placed.'},
-      {title: 'Built around the roots', body: 'The café sits on a former plaza with no mature trees.'},
-      {title: 'Lawns kept open', body: 'Restoration planting was cut by about a third to keep the lawns people use.'},
-    ],
+    link: {label: 'Learn more about tree preservation and the construction plan', href: '/the-trees'},
   },
   {
     _type: 'changes',

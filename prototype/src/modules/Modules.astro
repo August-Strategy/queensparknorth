@@ -12,6 +12,7 @@ import ParkMap from './park-map/ParkMap.astro'
 import SpeciesGrowth from './species-growth/SpeciesGrowth.astro'
 import Stamp from './stamp/Stamp.astro'
 import CardCarousel from './trees/CardCarousel.astro'
+import ChapterLink from './trees/ChapterLink.astro'
 import SpeciesCards from './trees/SpeciesCards.astro'
 import IntroMedia from './trees/IntroMedia.astro'
 import KeyList from './trees/KeyList.astro'
@@ -55,6 +56,8 @@ const {modules, settings} = Astro.props
         )
       case 'materialGrid':
         return <MaterialGrid block={block} />
+      case 'chapterLink':
+        return <ChapterLink block={block} />
       case 'keyList':
         return <KeyList block={block} />
       case 'changes':
