@@ -1,7 +1,7 @@
 // Single-tree entry: draws the baked tree model of a species on its own, in as many places as
 // needed (the homepage species cards). Three.js and the model files load only when called.
-import ezUrl from '../data/ez.bin?url'
-import treesUrl from '../data/trees.bin?url'
+import ezUrl from '../data/ez.bin.gz?url'
+import treesUrl from '../data/trees.bin.gz?url'
 
 const leafFiles = import.meta.glob<string>('../data/leaves/*.png', {query: '?url', import: 'default', eager: true})
 const leaves = Object.fromEntries(Object.entries(leafFiles).map(([path, url]) => [path.split('/').pop()!.replace('.png', ''), url]))

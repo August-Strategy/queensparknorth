@@ -20,6 +20,8 @@ const mapFor = (tag: string) => Object.entries(maps).find(([path]) => path.inclu
 const trees = await Promise.all(
   block.cards.map(async (card) => {
     const image = await getImage({src: card.image.src, width: Math.min(1280, card.image.src.width), format: 'webp', quality: 80})
+    // phones and 1x screens draw the tree under 800 px wide, so they get the smaller file (about 40% of the bytes)
+    const small = await getImage({src: card.image.src, width: Math.min(800, card.image.src.width), format: 'webp', quality: 80})
     const grow = mapFor(card.tag)
     if (!grow) throw new Error(`No growth map for ${card.tag}: run node scripts/growth-maps.mjs`)
     return {
@@ -30,6 +32,7 @@ const trees = await Promise.all(
       trunk: card.trunk ?? 0.5,
       aspect: +(card.image.src.width / card.image.src.height).toFixed(4),
       src: image.src,
+      small: small.src,
       grow,
     }
   }),

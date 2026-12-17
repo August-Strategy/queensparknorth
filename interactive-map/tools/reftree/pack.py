@@ -7,7 +7,7 @@ and y by the height, so the map can scale each tree to its own size. Leaves also
 
     python3 -I tools/reftree/pack.py out/trees.bin T139.npz T314.npz ...
 """
-import sys, json, struct, pathlib
+import sys, json, struct, pathlib, gzip
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -46,6 +46,7 @@ def main():
     hj += b' ' * ((4 - (4 + len(hj)) % 4) % 4)
     data = struct.pack('<I', len(hj)) + hj + bytes(blob)
     open(out, 'wb').write(data)
+    open(str(out) + '.gz', 'wb').write(gzip.compress(data, 9, mtime=0))  # what the map loads
     print(len(header), 'trees,', len(data), 'bytes')
 
 

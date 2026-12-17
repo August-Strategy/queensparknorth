@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./stand-in": "./src/stand-in.ts",
     "./keys": "./src/keys.ts",
-    "./trees": "./src/trees.ts"
+    "./trees": "./src/trees.ts",
+    "./fonts.css": "./src/fonts.css"
   },
   "dependencies": {
     "three": "0.187.0"

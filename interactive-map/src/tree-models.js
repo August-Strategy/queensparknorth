@@ -7,11 +7,19 @@
 // vertex colours) and wood (trunk and limbs, with normals). Heights are normalised: scale y by asp.
 import * as THREE from 'three'
 
-/** Reads a .bin file: a JSON header, then the packed arrays it points to. */
+/**
+ * Reads a .bin file: a JSON header, then the packed arrays it points to. The map ships them gzipped
+ * (.bin.gz, about a third smaller; regenerate with `gzip -9 -n -k -f data/*.bin` after a re-bake),
+ * because hosts don't compress binary files themselves. If a server already undid the gzip
+ * (Content-Encoding), the bytes arrive plain and are used as they are.
+ */
 export async function loadEz(url) {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`Map data ${url}: ${r.status}`)
-  const buf = await r.arrayBuffer(), hlen = new DataView(buf).getUint32(0, true)
+  let buf = await r.arrayBuffer()
+  const head = new Uint8Array(buf, 0, 2)
+  if (head[0] === 0x1f && head[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  const hlen = new DataView(buf).getUint32(0, true)
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hlen))), base = 4 + hlen
   const T = {i16: Int16Array, u16: Uint16Array, i8: Int8Array, u8: Uint8Array}
   const arr = ([off, len, type]) => new T[type](buf, base + off, len)

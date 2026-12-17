@@ -14,7 +14,7 @@ onEveryPage((page) => {
     let map: ParkMap | null = null
 
     const start = async () => {
-      const {mountParkMap} = await import('@qpn/interactive-map')
+      const [{mountParkMap}] = await Promise.all([import('@qpn/interactive-map'), import('@qpn/interactive-map/fonts.css')])
       if (page.signal.aborted) return
       const mounted = await mountParkMap(root, {landmarks, strings, dev})
       if (page.signal.aborted) mounted.destroy()

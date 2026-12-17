@@ -1,7 +1,6 @@
 /* The map's interface: labels, panel, tree tag, legend. Scoped to .qpn-map.
-   Map colours are the map's own palette. Type is Haskoy (SIL OFL 1.1, bundled in ../fonts with its licence). */
-@font-face{font-family:"Haskoy";src:url(../fonts/Haskoy.woff2) format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
-@font-face{font-family:"Haskoy";src:url(../fonts/Haskoy-Italic.woff2) format("woff2");font-weight:100 800;font-style:italic;font-display:swap}
+   Map colours are the map's own palette. Type is Haskoy (SIL OFL 1.1, bundled in ../fonts with its licence). A page that doesn't already
+   load Haskoy imports fonts.css too, so pages that do (the prototype) don't download it twice. */
 .qpn-map{font:16px/1.55 "Haskoy",system-ui,sans-serif;color:#141414}
 .qpn-map h2,.qpn-map h3{line-height:1.15;margin:0;font-weight:400}
 .qpn-map b,.qpn-map strong{font-weight:500}
