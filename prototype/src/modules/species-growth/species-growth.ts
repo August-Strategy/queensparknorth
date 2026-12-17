@@ -13,6 +13,7 @@
 //     (createImageBitmap) and hands back grey + alpha ink and an 8-bit growth map
 // Reduced motion: each tree shows finished, no growth and no breeze; the text swaps in place.
 import {motionOk} from '../../lib/motion'
+import {LEAD} from './pacing'
 
 type Tree = {species: string; botanical: string; tag: string; rel: number; trunk: number; aspect: number; src: string; grow: string}
 type Loaded = {tex: WebGLTexture; grow: WebGLTexture}
@@ -280,12 +281,12 @@ export function initSpeciesGrowth() {
   function readScroll() {
     const r = track.getBoundingClientRect()
     const vh = innerHeight
-    // the first tree waits until the section is nearly in place, grows over most of a screen of
-    // pinned scroll, then holds before the first change
-    const lead = vh * 1.2
+    // the first tree starts growing as the section arrives and is grown three quarters of the
+    // way through the lead (pacing.ts), then holds before the first change
+    const lead = vh * LEAD
     const span = r.height - vh - lead
     target = clamp01((-r.top - lead) / span) * (N - 1)
-    enterTarget = step(-vh * 0.25, vh * 0.9, -r.top)
+    enterTarget = step(-vh * 0.25, lead * 0.75, -r.top)
   }
 
   function arriving(p: number): Look {

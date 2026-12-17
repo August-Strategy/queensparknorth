@@ -7,6 +7,7 @@
 // The growth maps (maps/*.png) come from the scans: node scripts/growth-maps.mjs.
 import {getImage} from 'astro:assets'
 import Section from '../../components/Section.astro'
+import {LEAD, SCREENS_PER_TREE} from './pacing'
 import type {SpeciesCardsModule} from '../../content/types'
 
 type Props = {block: SpeciesCardsModule}
@@ -36,7 +37,7 @@ const first = trees[0]
 ---
 
 <Section tone={block.tone} navKey={block.navKey} attrs={{'data-species-growth': ''}} label={block.heading}>
-  <div class="growth-track" style={`--n: ${trees.length - 1}`} data-growth-track>
+  <div class="growth-track" style={`--n: ${trees.length - 1}; --per-tree: ${SCREENS_PER_TREE * 100}svh; --lead: ${LEAD * 100}svh`} data-growth-track>
     <div class="growth-stage" data-growth-stage>
       <canvas class="growth-canvas" aria-hidden="true" data-growth-canvas></canvas>
       <img class="growth-fallback" alt="" data-growth-fallback />
@@ -74,10 +75,11 @@ const first = trees[0]
 </script>
 
 <style>
-  /* About two screens of pinned scroll per tree, and two more for the first to grow in */
+  /* The pinned scroll (pacing.ts): the first tree's growth, then one stretch per change, plus
+     the screen the stage itself fills */
   .growth-track {
     position: relative;
-    height: calc(var(--n) * 220svh + 220svh);
+    height: calc(var(--lead) + var(--n) * var(--per-tree) + 100svh);
   }
   .growth-stage {
     position: sticky;
