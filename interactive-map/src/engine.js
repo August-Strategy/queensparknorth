@@ -373,13 +373,16 @@ function limb(a,b,r0){
   const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
   return [cyl,new THREE.Matrix4().compose(a,q,new THREE.Vector3(r0,len,r0))]}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-const BLOB=new THREE.IcosahedronGeometry(1,2);
+// study: crowns are faceted low-poly stones, each blob one of a few randomly pushed-about icosahedra (flat shaded)
+const BLOBS=[11,23,37,53,71].map(sd=>{let h=sd;const r=()=>(h=(h*16807)%2147483647)/2147483647;const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,v=new THREE.Vector3(),key=new Map();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=v.x.toFixed(3)+v.y.toFixed(3)+v.z.toFixed(3);let n=key.get(k);if(n==null){n=.8+r()*.34;key.set(k,n)}v.multiplyScalar(n);p.setXYZ(i,v.x,v.y,v.z)}
+  g.computeVertexNormals();return g});
 function variant(t,blobs,{stems=1,cone=false,trunkR=.035}={}){
   const crown=[],wood=[];
   const tops=[];for(let s=0;s<stems;s++){const a=stems>1?s/stems*6.28:0,off=stems>1?.06:0;const base=V(Math.cos(a)*off*.4,0,Math.sin(a)*off*.4),top=V(Math.cos(a)*off,t,Math.sin(a)*off);wood.push(limb(base,top,trunkR/(stems>1?1.5:1)));tops.push(top)}
   blobs.forEach(([x,y,z,s,sy],i)=>{
     if(cone){const g=new THREE.ConeGeometry(1,1,16,1);g.translate(0,.5,0);crown.push([g,M(x,y,z,s,sy||s*1.6,s)]);return}
-    crown.push([STUDY?BLOB:cards(Math.round(22+s*70)),M(x,y,z,s,(sy||s*.85),s,i)]);
+    crown.push([STUDY?BLOBS[(i*3+blobs.length)%BLOBS.length]:cards(Math.round(22+s*70)),M(x,y,z,s,(sy||s*.85),s,i)]);
     const from=tops[i%tops.length];if(Math.hypot(x,z)>.12)wood.push(limb(from,V(x*.75,y-.05*s,z*.75),trunkR*.45));
   });
   return {crown:merge(crown),wood:merge(wood)}}
@@ -408,7 +411,7 @@ const VARS=[
  variant(.22,[[0,.6,0,.38],...ring(5,.45,.55,.3,.6)],{stems:3,trunkR:.03}),
 ];
 const leafy=leafTex(),bare=leafy;
-const crownMat=new THREE.MeshLambertMaterial(STUDY?{}:{map:leafy,alphaTest:.45,side:THREE.DoubleSide});
+const crownMat=new THREE.MeshLambertMaterial(STUDY?{flatShading:true}:{map:leafy,alphaTest:.45,side:THREE.DoubleSide});
 const woodMat=new THREE.MeshLambertMaterial({color:STUDY?'#c9c1b4':'#6a5644'});
 
 // ---------- EZ-Tree test (MIT, Dan Greenheck): species-inspired procedural models baked offline to ez.json
