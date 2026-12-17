@@ -28,6 +28,8 @@ npm run build -w prototype
 | `src/lib/motion.ts` | GSAP, ScrollTrigger, SplitText and Lenis, set up once |
 | `src/motion/effects.ts` | Opt-in effects by data attribute (below) |
 
+`/map-study` shows the park map alone, full screen, in its Study preset (clay massing model with a "Work in progress" tag) for client reviews before the map's final look.
+
 ## Motion
 
 Motion runs only when `html.motion` is set (before paint, unless the visitor prefers reduced motion). Without it, and without JavaScript, every section shows its finished layout.

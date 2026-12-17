@@ -25,6 +25,7 @@ map.destroy()            // stop the loop, remove listeners, free GPU memory
 - `mountParkMap` loads the 3D code (about 180 KB compressed, mostly Three.js) and the map data only when it's called. The module calls it when the section comes within 600 px of the screen, and calls `destroy()` when the page is left (`onEveryPage`, so page transitions don't leak).
 - The map's type is Haskoy. The site loads it with `@qpn/interactive-map/fonts.css`; a page that already has Haskoy (the homepage prototype) skips that import so the font downloads once.
 - The site shows the **Render** style only. Model and Watercolour stay for design work.
+- **Study preset** (`study: true`): a plain massing version for showing the map as work in progress. Flat clay ground, every building and structure in one clay, simple round trees (new trees in sage), no street markings, benches, pebbles or water effects, and a "Work in progress · Study model" tag. It never loads the detailed tree models. The prototype serves it full screen at `/map-study`.
 - Interface text comes from `site/src/lib/i18n.ts` (`map*` keys), so the map can be translated.
 - Without WebGL, the map falls back to the concept plan with a pin per landmark. Before it loads, and without JavaScript, the section shows a plain list of the places.
 

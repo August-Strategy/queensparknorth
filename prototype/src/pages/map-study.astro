@@ -1,0 +1,41 @@
+---
+// The park map alone, full screen, in its Study preset: a plain massing version (clay ground and
+// buildings, simple round trees, no street markings or water effects) with a "Work in progress" tag,
+// for showing the client the map before its final look. Same landmarks and panels as the homepage.
+import {standInLandmarks} from '@qpn/interactive-map/stand-in'
+import Base from '../layouts/Base.astro'
+
+const landmarks = standInLandmarks.map(({source: _source, ...landmark}) => landmark)
+const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
+---
+
+<Base title="Park map study · Queen’s Park North" description="Work-in-progress study of the Queen’s Park North map.">
+  <main id="main" class="map-study">
+    <h1 class="sr-only">Queen’s Park North map, study model</h1>
+    <div class="map-study-root" data-map-study></div>
+    <script type="application/json" data-map-study-data set:html={json} />
+  </main>
+</Base>
+
+<style>
+  .map-study,
+  .map-study-root {
+    position: fixed;
+    inset: 0;
+  }
+  .map-study-root :global(.stage) {
+    height: 100%;
+  }
+</style>
+
+<script>
+  import type {Landmark} from '@qpn/interactive-map'
+  import {mountParkMap} from '@qpn/interactive-map'
+
+  const root = document.querySelector<HTMLElement>('[data-map-study]')
+  const json = document.querySelector('[data-map-study-data]')?.textContent
+  if (root && json) {
+    const {landmarks} = JSON.parse(json) as {landmarks: Landmark[]}
+    mountParkMap(root, {landmarks, study: true}).catch((error) => console.error('Park map:', error))
+  }
+</script>

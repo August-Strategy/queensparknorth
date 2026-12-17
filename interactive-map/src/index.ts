@@ -52,6 +52,9 @@ export type MapStrings = {
   status: {existing: string; new: string; relocated: string}
   /** "{n} trees in this zone: {list}." */
   treesInZone: string
+  /** Study preset only: the corner tag, and the note under a panel's images */
+  studyTag: string
+  studyNote: string
 }
 
 export type MountOptions = {
@@ -66,6 +69,10 @@ export type MountOptions = {
    *  from The Heart, buildings rise, trees grow outward and labels come last (about 3 s).
    *  Ignored for reduced motion. Off by default. */
   intro?: boolean
+  /** Study preset: a plain massing version of the map (flat clay ground, clay buildings, simple round trees, no street
+   *  markings, benches or water effects) with a "Work in progress" tag, for showing the map before it is final.
+   *  Skips the detailed tree models (about 2.9 MB less to load). Off by default. */
+  study?: boolean
 }
 
 export type ParkMap = {
