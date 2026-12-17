@@ -253,15 +253,22 @@ export function initSound() {
   // Hover: a quiet grass flick (or the grit drop) as a mouse or trackpad pointer reaches something
   // clickable, only while sound is on. Moving between the parts of one element plays nothing more,
   // and sweeping across a row of them plays at most one every HOVER_GAP ms. Touch and pen never.
+  // One element is one hover even if the pointer slips off it for a moment (a map tag's dot and
+  // its label sit apart): the same element doesn't play again within REHOVER ms.
+  const REHOVER = 300
   let hovered: Element | null = null
   let hoverLevel: GainNode | null = null
   let hoverAt = 0
+  const lastHover = new WeakMap<Element, number>()
   document.addEventListener('pointerover', (event) => {
     if (event.pointerType !== 'mouse') return
     const target = (event.target as Element | null)?.closest?.(HOVERABLE) ?? null
     if (target === hovered) return
     hovered = target
     if (!target) return
+    const now = performance.now()
+    if (now - (lastHover.get(target) ?? -Infinity) < REHOVER) return
+    lastHover.set(target, now)
     const level = click(document.documentElement.dataset.hover === 'grit' ? 'grit' : 'grass', HOVER_GAP)
     if (level) (hoverLevel = level), (hoverAt = performance.now())
   })

@@ -143,6 +143,7 @@
 .qpn-map .glass .zone b{font:500 12.5px/1.1 "Haskoy",system-ui,sans-serif}
 .qpn-map .glass .zone{width:0;height:0;overflow:visible;translate:none}
 .qpn-map .glass .zone .pt{display:block;position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(20,20,20,.12),0 1px 4px rgba(20,20,20,.35);transition:transform .25s}
+.qpn-map .glass .zone::before{content:"";position:absolute;left:-15px;top:-10px;width:30px;height:20px}
 .qpn-map .glass .zone[data-side=r] .t{left:13px}
 .qpn-map .glass .zone[data-side=l] .t{right:13px}
 .qpn-map .glass .feat .t{align-items:center;padding:5px 8px;border-radius:4px}
