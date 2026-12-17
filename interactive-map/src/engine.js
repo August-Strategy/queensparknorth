@@ -754,7 +754,8 @@ function focusZone(i){zoneOn=i;featOn=-1;hideGone=i>=0;paint();setWalkFade(data.
   else{const Z=data.zones[i];const wide=stage.clientWidth>800;
     const C=Z.fc||Z.c,dzz=Z.zoom||Math.max(.3,Math.max(Z.rx,Z.rz)/120),rr=dzz*80;lookT.set(C[0]+(wide?rr*1.03*(Z.zoom?1:1.35):0),0,C[1]+(wide?0:rr*.9));dzT=dzz;
     const inZ=T.filter(tr=>zoneAt(tr.x,tr.z)===i),c=STATUS.map((s,k)=>inZ.filter(tr=>tr.st===k).length);
-    openDrawer(Z,`<p class="tc">${esc(TXT.treesInZone.replace('{n}',inZ.length).replace('{list}',c.map((n,k)=>n?`${n} ${TXT.treeStatus[k].toLowerCase()}`:'').filter(Boolean).join(', ')))}</p>`,TOUR.findIndex(e=>e.t==='z'&&e.i===i))}
+    // a zone with no surveyed trees inside its outline (The Heart, the paved hub) shows no count line
+    openDrawer(Z,inZ.length?`<p class="tc">${esc(TXT.treesInZone.replace('{n}',inZ.length).replace('{list}',c.map((n,k)=>n?`${n} ${TXT.treeStatus[k].toLowerCase()}`:'').filter(Boolean).join(', ')))}</p>`:'',TOUR.findIndex(e=>e.t==='z'&&e.i===i))}
   paintZones()}
 $('dclose').addEventListener('click',()=>focusZone(-1));
 zl.addEventListener('click',e=>{const b=e.target.closest('.zone');if(b){lastZoneBtn=b;focusZone(+b.dataset.z)}});
