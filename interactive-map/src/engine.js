@@ -48,8 +48,8 @@ const small=matchMedia('(max-width: 700px)').matches;
 const touch=matchMedia('(hover: none)').matches;
 const zl=$('zl'),drawer=$('drawer'),dbody=$('dbody');
 // The open panel scrolls on its own, apart from the page and the map: the host page's smooth scroll (Lenis) leaves it
-// alone (data-lenis-prevent), wheel and touch stop here, and .more shows a soft fade while there is more below.
-const panelMore=()=>drawer.classList.toggle('more',drawer.scrollHeight-drawer.clientHeight-drawer.scrollTop>4);
+// alone (data-lenis-prevent), wheel and touch stop here, and .has-more shows a soft fade while there is more below.
+const panelMore=()=>drawer.classList.toggle('has-more',drawer.scrollHeight-drawer.clientHeight-drawer.scrollTop>4);
 drawer.addEventListener('scroll',panelMore,{passive:true,signal});
 for(const t of ['wheel','touchmove'])drawer.addEventListener(t,e=>e.stopPropagation(),{passive:true,signal});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -96,7 +96,7 @@
 .qpn-map .drawer.open{transform:none;visibility:visible}
 .qpn-map .drawer{-webkit-overflow-scrolling:touch;outline:none}
 .qpn-map .drawer::after{content:"";position:sticky;bottom:0;display:block;height:48px;margin-top:-48px;background:linear-gradient(rgba(253,252,248,0),#fdfcf8);pointer-events:none;opacity:0;transition:opacity .25s}
-.qpn-map .drawer.more::after{opacity:1}
+.qpn-map .drawer.has-more::after{opacity:1}
 .qpn-map .xw{position:sticky;top:0;height:0;z-index:2}
 .qpn-map .drawer .x{position:absolute;top:20px;right:20px;width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:0;border:0;background:#fdfcf8;cursor:pointer;z-index:2;color:#141414}
 .qpn-map .drawer .x svg{display:block}
