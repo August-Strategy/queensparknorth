@@ -196,6 +196,18 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
       line-height: 4rem;
     }
   }
+  /* Wide screens: once four columns of at least 19.5rem fit beside the rail, the four share the
+     row and it stops being a slider (no arrows, no drag; carousel.ts marks it static). Narrower,
+     the columns keep their 24.5rem and the slider comes back. The ghost year may run into the
+     column's right padding there, never past its edge. */
+  [data-timeline-variant='museum'] :global(.carousel-track) {
+    container: museum / inline-size;
+  }
+  @container museum (min-width: 78rem) {
+    .museum-col {
+      width: 25%;
+    }
+  }
   /* The last column closes on a rule too, so the end of the row reads as an end */
   .museum-col:last-child {
     border-right: var(--rule-width) solid var(--color-rule);
