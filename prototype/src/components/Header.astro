@@ -12,7 +12,6 @@ const words = settings.name.split(' ')
 
 <header class="site-header pointer-events-none fixed inset-x-0 top-0 z-40" data-header data-state="hidden" data-theme="light" inert>
   <a href="#top" class="relative pointer-events-auto flex justify-between px-(--spacing-margin) pt-3 pb-2 text-nav leading-none" aria-label={settings.name}>
-    <span class="site-header-bar absolute inset-0" aria-hidden="true" data-header-band></span>
     {
       words.map((word) => (
         <span class="relative block pb-0.5" aria-hidden="true" data-header-word>
@@ -53,17 +52,23 @@ const words = settings.name.split(' ')
 </header>
 
 <style>
+  /* No band behind the name: like the rail items, it takes its colour from what is under it
+     (header.ts sets data-theme): ink on light, paper over dark areas, with a quick cross-fade.
+     A very soft halo (paper on light, dark on dark) keeps it clear of busy imagery, like the map. */
   .site-header {
     color: var(--color-ink);
-    transition: color 0.4s var(--ease-out-soft);
+    transition:
+      color 0.25s var(--ease-out-soft),
+      text-shadow 0.25s var(--ease-out-soft);
   }
   .site-header[data-theme='dark'] {
     color: var(--color-night-ink);
   }
-  /* The name sits on a band of the current section's colour, so content scrolls under it cleanly */
-  .site-header-bar {
-    background: var(--header-bg, var(--color-paper));
-    transition: background-color 0.4s var(--ease-out-soft);
+  [data-header-word] {
+    text-shadow: 0 0 12px rgb(253 252 248 / 0.6);
+  }
+  .site-header[data-theme='dark'] [data-header-word] {
+    text-shadow: 0 0 12px rgb(20 20 20 / 0.28);
   }
   .site-header[data-state='hidden'] {
     visibility: hidden;
