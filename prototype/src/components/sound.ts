@@ -53,6 +53,8 @@ export function initSound() {
   const status = button.querySelector<HTMLElement>('[data-sound-status]')!
 
   let ctx: AudioContext | null = null
+  // A tenth of a second of silence (WAV), for unlock()
+  const SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='
   let gain: GainNode | null = null
   let sound: {buffer: AudioBuffer; standIn: boolean} | null = null
   let playing: AudioBufferSourceNode[] = []
@@ -162,7 +164,35 @@ export function initSound() {
     }, FADE_OUT * 1000 + 50)
   }
 
+  // iPhone: Web Audio follows the ring/silent switch unless the page plays as media, and it only
+  // unlocks inside the tap itself. So, synchronously in the tap: ask for the playback audio session
+  // (Safari 16.4+), create and resume the context, play one silent sample, and start a silent looping
+  // <audio> element, which routes the page's Web Audio through the media channel on older iOS.
+  let unlocked = false
+  function unlock() {
+    if (unlocked) return
+    unlocked = true
+    try {
+      const session = (navigator as Navigator & {audioSession?: {type: string}}).audioSession
+      if (session) session.type = 'playback'
+    } catch {}
+    ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    const blank = ctx.createBufferSource()
+    blank.buffer = ctx.createBuffer(1, 1, 22050)
+    blank.connect(ctx.destination)
+    blank.start(0)
+    try {
+      const media = new Audio(SILENCE)
+      media.loop = true
+      media.setAttribute('playsinline', '')
+      media.volume = 0.01
+      media.play().catch(() => {})
+    } catch {}
+  }
+
   function set(value: boolean) {
+    if (value) unlock()
     on = value
     button.setAttribute('aria-pressed', String(on))
     status.textContent = on ? 'Sound on' : 'Sound off'
