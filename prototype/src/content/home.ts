@@ -53,7 +53,7 @@ export const modules: Module[] = [
     navKey: 'the-park',
     statement:
       'An extraordinary place for people and nature throughout the seasons, that respects the existing trees and heritage of Queen’s Park North, fosters a safe and welcoming environment, and showcases excellence in design, ecological stewardship, education, animation and collaborative governance.',
-    clip: {poster: images.janet, name: 'Janet Rosenberg', role: 'Founding Principal of Janet Rosenberg & Studio'},
+    clip: {poster: images.janet, loop: '/video/qpn-interview-loop-01-janet.mp4', name: 'Janet Rosenberg', role: 'Founding Principal of Janet Rosenberg & Studio'},
     principlesHeading: 'Guiding Principles',
     principles: [
       'Protect and enhance the trees.',
@@ -90,7 +90,7 @@ export const modules: Module[] = [
     navKey: 'the-trees',
     image: images.treeWalkCanopy,
     // Stand-in still and speaker from the layout; swap for the real interview.
-    clip: {poster: images.arborist, name: 'Dana Whitfield', role: 'Consulting Arborist, Urban Forest Innovations'},
+    clip: {poster: images.arborist, loop: '/video/qpn-interview-loop-02-park-bench-man.mp4', name: 'Dana Whitfield', role: 'Consulting Arborist, Urban Forest Innovations'},
     figures: [
       {value: '350+', label: 'Trees in the park'},
       {value: '1860', label: 'The year the park opened'},

@@ -16,8 +16,9 @@ export type NavItem = {key: string; label: string; href: string; marker: 'canopy
 
 export type IconName = 'arrow-up' | 'arrow-down' | 'arrow-down-right' | 'arrows-horizontal' | 'loop-left' | 'arrow-right' | 'arrow-up-right' | 'play' | 'volume-up' | 'volume-mute'
 
-/** An interview clip. No video files yet: the card shows the still and who is speaking. */
-export type Clip = {poster: Image; name: string; role: string}
+/** An interview clip: the still, who is speaking, and an optional short silent loop (a public
+ *  video URL) that plays over the still to show the card is a video. The full interview comes later. */
+export type Clip = {poster: Image; name: string; role: string; loop?: string}
 
 export type SiteSettings = {
   /** The park's name; the header and hero set each word on its own. */
