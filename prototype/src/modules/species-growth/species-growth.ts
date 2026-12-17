@@ -289,28 +289,39 @@ export function initSpeciesGrowth() {
     enterTarget = step(-vh * 0.25, lead * 0.75, -r.top)
   }
 
-  // A dry leaf as each hand-off to the next tree plays out, down or back up (components/sound.ts,
-  // only while sound is on). It follows what is drawn (current, which eases after the scroll), and
-  // fires LEAF_AT of the way into the visible hand-off (the grain break-up between the 12% and 88%
-  // holds) in the direction of travel; sound.ts starts the file just before its loudest moment,
-  // so the rustle peaks there. A point that has played waits until the scroll has clearly backed
-  // off (RE_ARM) before it can play again, so jitter plays nothing; a fast scroll past several
-  // trees plays one leaf, and never two within 400 ms.
-  const LEAF_AT = 0.25
-  const EDGE = 0.12 + LEAF_AT * 0.76
+  // A dry leaf as each tree's reveal begins (components/sound.ts, only while sound is on): once as
+  // the first tree starts growing in, then at the start of each next tree's growth, and scrolling
+  // back up, as the previous tree starts to come back. It follows what is drawn (enter and current,
+  // which ease after the scroll), and fires REVEAL_AT of the way into the growth (see arriving():
+  // growth runs over 8-100% of a tree's arrival) or, going back, as the old tree's break-up first
+  // starts to undo (leaving(): 5-90% of the change). sound.ts starts the file just before its
+  // loudest moment, so the rustle peaks right there. A point that has played waits until the
+  // scroll has clearly backed off (RE_ARM) before it can play again, so jitter plays nothing; a fast
+  // scroll past several trees plays one leaf, and never two within 400 ms.
+  const REVEAL_AT = 0.03
+  const GROW_AT = 0.08 + 0.92 * REVEAL_AT // arrival progress where growth is REVEAL_AT along
+  const BACK_AT = 0.05 + 0.85 * (1 - REVEAL_AT) // change progress where the old tree starts to return
+  const DOWN = 0.12 + 0.76 * GROW_AT // as a fraction of a tree's scroll (the change runs over 12-88%)
+  const UP = 0.12 + 0.76 * BACK_AT
   const RE_ARM = 0.12
   let leafFrom = -1
+  let enterFrom = -1
   let lastLeaf = 0
   const spent = new Set<string>()
   function rustle() {
     if (document.documentElement.dataset.species !== 'growing' || !track.offsetHeight) return
     const from = leafFrom
+    const enterWas = enterFrom
     leafFrom = current
+    enterFrom = enter
     if (from < 0) return
     let play = false
+    // the first tree growing in
+    if (enterWas < GROW_AT && enter >= GROW_AT && !spent.has('first')) (spent.add('first'), (play = true))
+    if (enter < GROW_AT - RE_ARM) spent.delete('first')
     for (let k = 0; k < N - 1; k++) {
-      const down = k + EDGE
-      const up = k + 1 - EDGE
+      const down = k + DOWN
+      const up = k + UP
       if (from < down && current >= down && !spent.has(`d${k}`)) (spent.add(`d${k}`), (play = true))
       if (from > up && current <= up && !spent.has(`u${k}`)) (spent.add(`u${k}`), (play = true))
       if (current < down - RE_ARM) spent.delete(`d${k}`)
