@@ -91,7 +91,8 @@ export function initHeader() {
   ScrollTrigger.create({trigger: hero, start: 'bottom 50%', onEnter: show, onLeaveBack: hide})
 
   // The current nav item
-  const links = header.querySelectorAll<HTMLElement>('[data-nav-link]')
+  // (the phone menu's links too, so it can mark the section in view)
+  const links = document.querySelectorAll<HTMLElement>('[data-nav-link]')
   // (The hero is left out: over it, the bar belongs to the section it rides on.)
   const sections = Array.from(document.querySelectorAll<HTMLElement>('section[data-theme]')).filter((s) => s !== hero)
   for (const section of sections) {

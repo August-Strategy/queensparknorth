@@ -2,6 +2,10 @@
 // The park's name and the nav, fixed to the top once the hero has scrolled away.
 // The name spans the page (Queen's · Park · North); the nav sits in the rail (column 1).
 // The hero card carries the same links, so nothing is lost while this is hidden.
+// Under lg the rail is hidden and a menu button at the right of the name bar opens the same
+// links in a panel from the right (menu.ts).
+import Icon from './Icon.astro'
+import Rule from './Rule.astro'
 import type {SiteSettings} from '../content/types'
 import {markerBg} from '../lib/markers'
 
@@ -11,7 +15,7 @@ const words = settings.name.split(' ')
 ---
 
 <header class="site-header pointer-events-none fixed inset-x-0 top-0 z-40" data-header data-state="hidden" data-theme="light" inert>
-  <a href="#top" class="relative pointer-events-auto flex justify-between px-(--spacing-margin) pt-3 pb-2 text-nav leading-none" aria-label={settings.name}>
+  <a href="#top" class="relative pointer-events-auto flex justify-between px-(--spacing-margin) pt-3 pb-2 text-nav leading-none max-lg:pr-[calc(var(--spacing-margin)+2.75rem)]" aria-label={settings.name}>
     {
       words.map((word) => (
         <span class="relative block pb-0.5" aria-hidden="true" data-header-word>
@@ -20,6 +24,16 @@ const words = settings.name.split(' ')
       ))
     }
   </a>
+  <button
+    type="button"
+    class="menu-button pointer-events-auto absolute top-[0.6875rem] right-[calc(var(--spacing-margin)-0.625rem)] flex size-[2.75rem] items-center justify-center lg:hidden"
+    aria-label="Menu"
+    aria-expanded="false"
+    aria-controls="site-menu"
+    data-menu-button
+  >
+    <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+  </button>
   <nav aria-label="Main" class="pointer-events-auto absolute top-(--sticky-top) left-(--spacing-margin) hidden w-max lg:block" data-header-nav>
     <ol class="flex flex-col gap-0.5">
       {
@@ -51,7 +65,127 @@ const words = settings.name.split(' ')
   </nav>
 </header>
 
+<div id="site-menu" class="site-menu fixed inset-0 z-[70] lg:hidden" data-site-menu data-state="closed" hidden>
+  <div class="site-menu-scrim absolute inset-0" data-menu-scrim></div>
+  <div role="dialog" aria-modal="true" aria-label="Menu" class="site-menu-panel absolute inset-y-0 right-0 flex w-full max-w-[26rem] flex-col overflow-y-auto bg-paper text-ink" data-menu-panel>
+    <div class="flex items-start justify-between pl-(--spacing-margin) pr-[calc(var(--spacing-margin)-0.625rem)]">
+      <span class="pt-3 text-nav leading-none">{settings.name}</span>
+      <button type="button" class="mt-[0.6875rem] flex size-[2.75rem] items-center justify-center" aria-label="Close menu" data-menu-close>
+        <span class="menu-lines is-close" aria-hidden="true"><span></span><span></span></span>
+      </button>
+    </div>
+    <nav aria-label="Sections" class="mt-8 px-(--spacing-margin)">
+      <ol class="relative">
+        <Rule class="absolute inset-x-0 top-0" />
+        {
+          settings.nav.map((item, i) => (
+            <li class="menu-item relative" style={`--i:${i}`}>
+              <a href={item.href} class="flex items-center justify-between gap-2 py-2 text-h2 leading-none" data-nav-link={item.key}>
+                <span class="flex items-center gap-2">
+                  <span class={`menu-dot size-1 shrink-0 rounded-full ${markerBg[item.marker]}`} />
+                  <span>{item.label}</span>
+                </span>
+                <Icon name={item.icon} size={24} class="shrink-0" />
+              </a>
+              <Rule class="absolute inset-x-0 bottom-0" />
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </div>
+</div>
+
 <style>
+  /* The menu button: two hairlines; in the panel they cross into the close mark */
+  .menu-lines {
+    position: relative;
+    display: block;
+    width: 1.5rem;
+    height: 0.5rem;
+  }
+  .menu-lines span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.25px;
+    background: currentColor;
+  }
+  .menu-lines span:first-child {
+    top: 0;
+  }
+  .menu-lines span:last-child {
+    bottom: 0;
+  }
+  .menu-lines.is-close span {
+    top: 50%;
+    bottom: auto;
+    margin-top: -0.625px;
+  }
+  .menu-lines.is-close span:first-child {
+    transform: rotate(45deg);
+  }
+  .menu-lines.is-close span:last-child {
+    transform: rotate(-45deg);
+  }
+  .menu-button .menu-lines span {
+    transition: background-color 0.25s var(--ease-out-soft);
+  }
+
+  /* The panel slides in from the right over a dimmed page; the sections follow one by one.
+     Reduced motion: a fade only. */
+  .site-menu-scrim {
+    background: rgb(13 15 14 / 0.32);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out-soft);
+  }
+  .site-menu-panel {
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .menu-item {
+    opacity: 0;
+    transform: translateX(1.5rem);
+    transition:
+      opacity 0.4s var(--ease-out-soft),
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .site-menu[data-state='open'] .site-menu-scrim {
+    opacity: 1;
+  }
+  .site-menu[data-state='open'] .site-menu-panel {
+    transform: none;
+  }
+  .site-menu[data-state='open'] .menu-item {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(0.12s + var(--i) * 0.05s);
+  }
+  :global(html:not(.motion)) .site-menu-panel {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.2s linear;
+  }
+  :global(html:not(.motion)) .site-menu[data-state='open'] .site-menu-panel {
+    opacity: 1;
+  }
+  :global(html:not(.motion)) .menu-item {
+    transform: none;
+    transition: none;
+    opacity: 1;
+  }
+  /* The section in view: its dot grows, the others' labels step back a little */
+  .menu-dot {
+    transition: transform 0.4s var(--ease-out-soft);
+  }
+  [aria-current='true'] .menu-dot {
+    transform: scale(1.75);
+  }
+  .site-menu ol:has([aria-current='true']) a:not([aria-current='true']) {
+    color: var(--color-muted);
+  }
+
   /* No band behind the name: like the rail items, it takes its colour from what is under it
      (header.ts sets data-theme): ink on light, paper over dark areas, with a quick cross-fade.
      A very soft halo (paper on light, dark on dark) keeps it clear of busy imagery, like the map. */
@@ -144,5 +278,7 @@ const words = settings.name.split(' ')
 
 <script>
   import {initHeader} from './header'
+  import {initMenu} from './menu'
   initHeader()
+  initMenu()
 </script>
