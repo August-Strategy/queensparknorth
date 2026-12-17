@@ -27,5 +27,6 @@ const widths = [480, 800, 1200, 1600, 2400].filter((w) => w <= image.src.width)
   decoding="async"
   class={className}
   pictureAttributes={{class: 'contents'}}
+  {...(image.render ? {'data-render': ''} : {})}
   {...attrs}
 />

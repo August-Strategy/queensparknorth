@@ -17,6 +17,11 @@
 }
 
 @layer base {
+  /* Deck renders (Image.render) all get the same contrast lift; any filter an animation puts on
+     a wrapper (the hero's fade up) stacks on top of it */
+  img[data-render] {
+    filter: contrast(var(--render-contrast));
+  }
   :root {
     /* Width of one of the 12 columns, and where content starts after the rail */
     --column: calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter)) / 12);

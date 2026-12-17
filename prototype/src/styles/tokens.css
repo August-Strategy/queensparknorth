@@ -22,6 +22,7 @@
   /* Every stroke and divider: rules, list and card dividers, the nav's dotted connectors */
   --color-rule: var(--color-granite);
   --rule-width: 0.5px;
+  --render-contrast: 1.15; /* the lift every deck render gets (img[data-render], global.css) */
   /* Where the sticky nav rail sits once it locks, and where pinned stages put their top rule,
      so the two line up (What we heard): the name bar, then breathing room */
   --sticky-top: 7rem;

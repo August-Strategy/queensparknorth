@@ -43,20 +43,22 @@ import hackberry from '../assets/images/tree-hackberry.jpg'
 import footerTree from '../assets/images/footer-tree.jpg'
 
 const img = (src: Image['src'], alt: string): Image => ({src, alt})
+/** A render from the design team's deck (gets the shared contrast lift, see types.ts) */
+const render = (src: Image['src'], alt: string): Image => ({src, alt, render: true})
 
 export const images = {
   footerTree: img(footerTree, 'A bare tree in the park, drawn from the client’s tree sheets'),
-  treeWalkFamily: img(treeWalk03, 'A parent holds a child on the raised Tree Walk, looking out over the planting under mature trees'),
-  treeWalkBoulders: img(treeWalk01, 'The Tree Walk curves through the Learning Forest past boulders and new understory planting'),
-  heartTables: img(heart01, 'Tables and movable chairs under the trees at The Heart'),
-  heartLawn: img(heart02, 'People on the lawn beside The Heart, with planting beds and seating under the canopy'),
-  commemorative: img(commemorative, 'A visitor reads on a bench among flowering shrubs in the Commemorative Garden'),
-  kingEdward: img(kingEdward, 'Aerial view of the King Edward VII sculpture where the paths meet'),
-  understoryYear1: img(understory1, 'A child flies a kite on the open lawn under mature trees, with new understory planting fenced at the edges'),
-  treeWalkCanopy: img(treeWalkCanopy, 'Looking down through the leaves onto the raised tree walk, where people stroll among the trunks'),
-  understoryYear15: img(understory15, 'The same lawn fifteen years on, with the understory grown in under the canopy'),
-  activeLoop: img(activeLoop, 'A runner on the path through the planting, with the Tree Walk behind'),
-  cafeExterior: img(cafeExterior, 'The timber café pavilion seen across the paved plaza'),
+  treeWalkFamily: render(treeWalk03, 'A parent holds a child on the raised Tree Walk, looking out over the planting under mature trees'),
+  treeWalkBoulders: render(treeWalk01, 'The Tree Walk curves through the Learning Forest past boulders and new understory planting'),
+  heartTables: render(heart01, 'Tables and movable chairs under the trees at The Heart'),
+  heartLawn: render(heart02, 'People on the lawn beside The Heart, with planting beds and seating under the canopy'),
+  commemorative: render(commemorative, 'A visitor reads on a bench among flowering shrubs in the Commemorative Garden'),
+  kingEdward: render(kingEdward, 'Aerial view of the King Edward VII sculpture where the paths meet'),
+  understoryYear1: render(understory1, 'A child flies a kite on the open lawn under mature trees, with new understory planting fenced at the edges'),
+  treeWalkCanopy: render(treeWalkCanopy, 'Looking down through the leaves onto the raised tree walk, where people stroll among the trunks'),
+  understoryYear15: render(understory15, 'The same lawn fifteen years on, with the understory grown in under the canopy'),
+  activeLoop: render(activeLoop, 'A runner on the path through the planting, with the Tree Walk behind'),
+  cafeExterior: render(cafeExterior, 'The timber café pavilion seen across the paved plaza'),
   janet: img(janet, 'Janet Rosenberg in conversation in a garden'),
   arborist: img(arborist, 'The arborist seated indoors by a window, mid-conversation'),
   stamp: img(stamp, "Queen's Park North stamp: two friends laughing under the trees"),

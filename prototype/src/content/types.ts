@@ -4,7 +4,9 @@
 // with the `image` fragment, and <Img> becomes <SanityImage>.
 import type {ImageMetadata} from 'astro'
 
-export type Image = {src: ImageMetadata; alt: string}
+/** render: an architectural render from the design team's deck; the page gives every render the
+    same small contrast lift (--render-contrast) so they sit together. Photos, scans and stills leave it off. */
+export type Image = {src: ImageMetadata; alt: string; render?: boolean}
 
 /** A section's background. Consecutive sections with the same tone read as one band. */
 export type Tone = 'paper' | 'stone' | 'sage' | 'night'
