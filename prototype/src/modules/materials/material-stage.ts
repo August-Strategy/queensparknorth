@@ -99,6 +99,19 @@ function mount(section: HTMLElement) {
   // the cards, draws on every frame
   let lastDraw = 0
   const IDLE_STEP = 1000 / 30 - 2
+  // Idle pause: the turn and bob ease to a stop IDLE_AFTER ms after the last scroll, pointer move over the
+  // section or drag, and nothing is drawn while everything rests. Any of those wakes it, easing back up.
+  const IDLE_AFTER = 4000
+  let awakeUntil = performance.now() + IDLE_AFTER
+  let pace = motionOk ? 1 : 0
+  let bob = 0
+  const wake = () => {
+    awakeUntil = performance.now() + IDLE_AFTER
+    start()
+  }
+  addEventListener('scroll', wake, {passive: true})
+  section.addEventListener('pointermove', wake)
+  section.addEventListener('pointerdown', wake)
 
   // Drag to turn
   for (const card of cards) {
@@ -125,7 +138,7 @@ function mount(section: HTMLElement) {
     const release = (event: PointerEvent) => {
       if (!card.drag || card.drag.id !== event.pointerId) return
       // A pause before letting go means no glide
-      if (performance.now() - card.drag.time > 80) card.speed = motionOk ? AUTO : 0
+      if (performance.now() - card.drag.time > 80) card.speed = motionOk ? AUTO * pace : 0
       if (!motionOk) card.speed = 0
       card.drag = null
       card.media.toggleAttribute('data-dragging', false)
@@ -140,12 +153,17 @@ function mount(section: HTMLElement) {
     const dt = Math.min(0.05, last ? (time - last) / 1000 : 0)
     last = time
 
+    const awake = motionOk && time < awakeUntil
+    pace += ((awake ? 1 : 0) - pace) * (1 - Math.exp(-dt * SETTLE))
+    if (!awake && pace < 0.002) pace = 0
+    bob += dt * pace
+    const rest = motionOk ? AUTO * pace : 0
     let moving = false
     for (const card of cards) {
       if (!card.turn || !card.tilt || !card.model || !card.right) continue
       if (!card.drag) {
-        const rest = motionOk ? AUTO : 0
         card.speed = rest + (card.speed - rest) * Math.exp(-dt * SETTLE)
+        if (rest === 0 && Math.abs(card.speed) < 1e-4) card.speed = 0
         card.yaw += card.speed * dt
         card.pitch *= Math.exp(-dt * LEVEL)
         if (Math.abs(card.pitch) < 1e-4) card.pitch = 0
@@ -153,10 +171,9 @@ function mount(section: HTMLElement) {
       }
       card.turn.rotation.y = card.yaw
       card.tilt.quaternion.setFromAxisAngle(card.right, card.pitch)
-      if (motionOk) card.model.position.y = Math.sin(time * 0.0007 + card.index * 1.3) * 0.035
+      if (motionOk) card.model.position.y = Math.sin(bob * 0.7 + card.index * 1.3) * 0.035
     }
-    if (!dirty && !moving && !motionOk) return
-    const rest = motionOk ? AUTO : 0
+    if (!dirty && !moving && pace === 0) return
     const handled = cards.some((card) => card.drag || Math.abs(card.speed - rest) > 0.02 || Math.abs(card.pitch) > 1e-3)
     if (!dirty && !handled && time - lastDraw < IDLE_STEP) return
     dirty = false

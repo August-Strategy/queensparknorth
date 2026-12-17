@@ -13,7 +13,7 @@ const {block} = Astro.props
 
 <Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip py-(--spacing-section)">
   <Carousel label={block.heading}>
-    <h2 slot="heading" class="text-lead font-medium" data-split>{block.heading}</h2>
+    <h2 slot="heading" class="text-body-lg" data-split>{block.heading}</h2>
     {
       block.images.map((image, i) => (
         <div {...slideAttrs(i, block.images.length)} class:list={[slideGap, 'w-[calc(78vw+var(--spacing-gutter))] md:w-[calc(30.4vw+var(--spacing-gutter))]']}>

@@ -27,8 +27,6 @@ export const settings: SiteSettings = {
   },
 }
 
-const repurposed = 'Repurposed for new use'
-
 export const modules: Module[] = [
   {
     _type: 'hero',
@@ -175,11 +173,13 @@ export const modules: Module[] = [
     tone: 'night',
     navKey: 'made',
     heading: 'Materials',
+    // Where each material is used: our educated guesses from Shim-Sutcliffe's café materials
+    // palette (DRP, Nov 4 2026, in the Nov 23 deck). The client still has to confirm them (Dec 17).
     cards: [
-      {model: 'brick', image: images.brick, title: 'Brick & Terracotta', meta: repurposed},
-      {model: 'clay', image: images.clay, title: 'Clay Pipes', meta: repurposed},
-      {model: 'clt', image: images.clt, title: 'Cross-laminated timber (CLT)', meta: repurposed},
-      {model: 'fir', image: images.fir, title: 'Vertical Douglas Fir', meta: repurposed},
+      {model: 'brick', image: images.brick, title: 'Brick & Terracotta', meta: 'Café and washroom walls'},
+      {model: 'clay', image: images.clay, title: 'Clay Pipes', meta: 'Repurposed as a screen wall at the café'},
+      {model: 'clt', image: images.clt, title: 'Cross-laminated timber (CLT)', meta: 'Café roof and floor structure'},
+      {model: 'fir', image: images.fir, title: 'Vertical Douglas Fir', meta: 'Café cladding and wooden details'},
     ],
   },
   {

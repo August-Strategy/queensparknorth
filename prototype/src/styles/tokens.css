@@ -56,39 +56,41 @@
   --font-sans: "Haskoy", system-ui, sans-serif;
   --font-weight-light: 300;
   --font-weight-normal: 400;
-  --font-weight-medium: 500;
 
-  --text-label: 0.75rem; /* 12, uppercase labels */
+  /* Type scale (Figma style guide, Dec 17): names match the Figma text styles.
+     Regular everywhere; Light only for the display sizes above 48. No Medium. */
+  --text-caption: 0.75rem; /* 12, Caption */
+  --text-caption--line-height: 1rem;
+  --text-label: 0.75rem; /* 12, Label: uppercase (.label) */
   --text-label--line-height: 1rem;
   --text-label--letter-spacing: 0.08em;
-  --text-caption: 0.75rem; /* 12 */
-  --text-caption--line-height: 1rem;
-  --text-small: 0.875rem; /* 14 */
+  --text-small: 0.875rem; /* 14, Small */
   --text-small--line-height: 1.5rem;
-  --text-body: 1rem; /* 16 */
+  --text-body: 1rem; /* 16, Body Main (Body Caps = text-body uppercase) */
   --text-body--line-height: 1.5rem;
-  --text-body-s: 0.875rem; /* 14, explorer copy (same as small) */
-  --text-body-s--line-height: 1.5rem;
-  --text-nav: 1rem; /* 16, name bar, team list */
-  --text-nav--line-height: 1.5rem;
-  --text-lead: 1.25rem; /* 20 */
-  --text-lead--line-height: 2rem;
-  --text-h3: 1.5rem; /* 24 */
-  --text-h3--line-height: 2rem;
-  --text-h2: 2rem; /* 32 */
-  --text-h2--line-height: 2.5rem;
-  --text-title: clamp(2rem, 3.35vw, 3rem); /* 48 */
-  --text-title--line-height: 1.1;
-  --text-title--letter-spacing: -0.02em;
-  --text-statement: clamp(2rem, 3.35vw, 3rem); /* 48, 32 on phones */
-  --text-statement--line-height: 1.17;
-  --text-figure: clamp(3rem, 4.45vw, 4rem); /* 64 */
-  --text-figure--line-height: 1;
-  --text-figure--letter-spacing: -0.02em;
-  --text-word: clamp(2rem, 3.35vw, 3rem); /* 48, Trees / People, footer line */
-  --text-word--line-height: 1;
-  --text-hero: clamp(4rem, 11.12vw, 10rem); /* 160 */
-  --text-hero--line-height: 1;
+  --text-body-lg: 1.25rem; /* 20, Body Large */
+  --text-body-lg--line-height: 2rem;
+  --text-h6: 1.5rem; /* 24 */
+  --text-h6--line-height: 2rem;
+  --text-h5: 1.75rem; /* 28 */
+  --text-h5--line-height: 2.25rem;
+  --text-h4: 2rem; /* 32 */
+  --text-h4--line-height: 2.5rem;
+  --text-h3: 2.25rem; /* 36 */
+  --text-h3--line-height: 2.75rem;
+  --text-h2: 2.5rem; /* 40 */
+  --text-h2--line-height: 3rem;
+  --text-h1: clamp(2rem, 3.35vw, 3rem); /* 48 */
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-display-m: clamp(3rem, 4.45vw, 4rem); /* 64, Light */
+  --text-display-m--line-height: 1;
+  --text-display-m--letter-spacing: -0.02em;
+  --text-display-l: min(8rem, 21vw); /* 128, Light */
+  --text-display-l--line-height: 1;
+  --text-display-l--letter-spacing: -0.02em;
+  --text-display-xl: clamp(4rem, 11.12vw, 10rem); /* 160, Light */
+  --text-display-xl--line-height: 1;
 
   /* Layout */
   --spacing-margin: 2rem; /* 32, page margin */
@@ -105,7 +107,6 @@
     --spacing-margin: 1rem;
     --spacing-gutter: 1rem;
     --spacing-section: 4rem;
-    /* Phones: explorer copy runs tighter; the fluid display sizes land on steps (Footer.astro, Closing.astro) */
-    --text-body-s--line-height: 1.375rem;
+    /* Phones: the fluid display sizes land on steps (Footer.astro, Closing.astro) */
   }
 }

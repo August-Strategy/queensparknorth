@@ -12,18 +12,18 @@ const {block} = Astro.props
 
 <Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)">
   <div class="grid-12 gap-y-14 lg:gap-y-29">
-    <p class="content-cols text-statement text-justify indent-[22%] hyphens-manual" data-split="scrub">{block.statement}</p>
+    <p class="content-cols text-h1 text-justify indent-[22%] hyphens-manual" data-split="scrub">{block.statement}</p>
 
     <div class="content-cols grid grid-cols-subgrid items-end gap-y-8">
       {block.clip && <Clip clip={block.clip} sizes="(min-width: 64rem) 30vw, 100vw" ratio="443/296" class="col-span-full md:col-span-6 lg:col-span-4" />}
       <div class="col-span-full md:col-span-6 lg:col-start-6 lg:col-end-12">
-        <h2 class="text-body font-medium uppercase" data-reveal>{block.principlesHeading}</h2>
+        <h2 class="text-body uppercase" data-reveal>{block.principlesHeading}</h2>
         <ol class="mt-1.5 flex flex-col gap-2.5">
           {
             block.principles.map((principle, i) => (
               <li class="relative flex items-center justify-between gap-6 pt-2" data-reveal>
                 <Rule class="absolute inset-x-0 top-0" />
-                <span class="text-h3" aria-hidden="true">{i + 1}</span>
+                <span class="text-h6" aria-hidden="true">{i + 1}</span>
                 <span class="max-w-58 text-right">{principle}</span>
               </li>
             ))

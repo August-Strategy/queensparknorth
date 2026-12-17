@@ -18,8 +18,8 @@ const id = block._key
 <Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)" attrs={{'data-changes': ''}}>
   <div class="grid-12">
     <div class="content-cols flex max-w-104 flex-col gap-3">
-      <h2 class="text-title font-light" data-split>{block.heading}</h2>
-      <p class="text-lead font-light" data-reveal>{block.intro}</p>
+      <h2 class="text-h1" data-split>{block.heading}</h2>
+      <p class="text-body-lg" data-reveal>{block.intro}</p>
     </div>
   </div>
 
@@ -35,7 +35,7 @@ const id = block._key
                   <button
                     type="button"
                     data-click="secondary"
-                    class="changes-topic w-full pt-3.5 pb-3.5 text-left text-h3"
+                    class="changes-topic w-full pt-3.5 pb-3.5 text-left text-h6"
                     id={`${id}-topic-${i}`}
                     aria-controls={`${id}-panel-${i}`}
                     aria-expanded="true"
@@ -49,11 +49,11 @@ const id = block._key
                     <div class="grid gap-3 pb-4 sm:grid-cols-2">
                       <div class="flex flex-col gap-1">
                         <p class="label text-muted">The concern</p>
-                        <p class="text-body-s">{change.concern}</p>
+                        <p class="text-small max-md:leading-[1.375rem]">{change.concern}</p>
                       </div>
                       <div class="flex flex-col gap-1">
                         <p class="label text-muted">What changed</p>
-                        <p class="text-body-s">{change.change}</p>
+                        <p class="text-small max-md:leading-[1.375rem]">{change.change}</p>
                       </div>
                     </div>
                     <figure class="changes-inline-figure pb-4">

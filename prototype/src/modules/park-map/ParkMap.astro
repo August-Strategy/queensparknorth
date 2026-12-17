@@ -24,7 +24,7 @@ const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
     <div class="park-map-root relative w-full" data-park-map-root>
       <div class="grid-12 h-full content-end py-(--spacing-section)" data-park-map-fallback>
         <div class="content-cols">
-          <h3 class="text-lead">Places in the park</h3>
+          <h3 class="text-body-lg">Places in the park</h3>
           <ul class="mt-2 grid gap-x-3 gap-y-1 text-muted sm:grid-cols-2 lg:grid-cols-3">
             {landmarks.map((l) => <li>{l.name}</li>)}
           </ul>
