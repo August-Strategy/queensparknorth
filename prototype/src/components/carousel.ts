@@ -112,7 +112,9 @@ function mount(root: HTMLElement) {
   window.addEventListener('load', () => slider.resize())
   document.fonts?.ready.then(() => slider.resize())
   // Nothing to slide when everything fits
-  const fits = () => Math.abs(slider.maxScroll) < 0.01
+  // (maxScroll is above 0 when the row is shorter than the space, e.g. the last slide's own
+  // right padding counted as the trailing gap)
+  const fits = () => slider.maxScroll > -0.01
   root.toggleAttribute('data-carousel-static', fits())
 
   // data-carousel-parallax="drift": slide sideways only, no zoom, and outwards from the middle of

@@ -4,6 +4,7 @@
 // title block's top line (the ground), and the facts in cells below. Every tree is drawn at
 // one scale (relativeHeight), and crowns spill past the card's sides into the gap: never more
 // than half the gap, so neighbours never touch.
+import Button from '../../components/Button.astro'
 import Carousel from '../../components/Carousel.astro'
 import Img from '../../components/Img.astro'
 import Section from '../../components/Section.astro'
@@ -14,9 +15,13 @@ type Props = {block: SpeciesCardsModule}
 const {block} = Astro.props
 ---
 
-<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="relative overflow-x-clip pt-(--spacing-section)">
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="relative overflow-x-clip py-(--spacing-section)">
   <Carousel label={block.heading}>
-    <h2 slot="heading" class="text-h2 font-medium" data-split>{block.heading}</h2>
+    <div slot="heading">
+      <h2 class="text-h2 font-medium" data-split>{block.heading}</h2>
+      {block.summary && <p class="mt-2 max-w-[22rem] text-muted">{block.summary}</p>}
+      {block.link && <Button href={block.link.href} label={block.link.label} class="mt-3" />}
+    </div>
     {
       block.cards.map((card, i) => (
         <div {...slideAttrs(i, block.cards.length)} class="species-slide shrink-0 snap-start">
