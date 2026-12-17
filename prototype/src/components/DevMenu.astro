@@ -63,7 +63,7 @@ import {VARIANTS} from '../lib/variants'
       if (!key) return
       html.dataset[key] = input.value
       try {
-        sessionStorage.setItem(`qpn-${key}`, input.value)
+        sessionStorage.setItem(`qpn-v2-${key}`, input.value)
       } catch {}
       // The page's length changed: let carousels, pinned sections and the nav measure again
       requestAnimationFrame(() => {

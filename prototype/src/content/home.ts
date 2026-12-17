@@ -253,7 +253,7 @@ export const modules: Module[] = [
         caption: 'Placeholder: how the park will be cared for over time.',
       },
     ],
-    timeline: 'rail',
+    timeline: 'museum',
     updatesAnchor: 'updates',
     updates: {
       heading: 'Latest updates',

@@ -31,9 +31,10 @@ const variants = VARIANTS.map((v) => ({key: v.key, values: v.options.map((o) => 
         const params = new URLSearchParams(location.search)
         for (const {key, values} of variants) {
           const pick = params.get(key)
-          if (values.includes(pick)) sessionStorage.setItem('qpn-' + key, pick)
-          const value = sessionStorage.getItem('qpn-' + key)
-          if (values.includes(value)) document.documentElement.dataset[key] = value
+          if (values.includes(pick)) sessionStorage.setItem('qpn-v2-' + key, pick)
+          const value = sessionStorage.getItem('qpn-v2-' + key)
+          // the first option is the default (lib/variants.ts)
+          document.documentElement.dataset[key] = values.includes(value) ? value : values[0]
         }
       } catch {}
     </script>

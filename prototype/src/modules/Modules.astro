@@ -73,9 +73,9 @@ const {modules, settings} = Astro.props
 }
 
 <style>
-  /* Only one Species look shows: the cards unless the visit picked Growing trees */
-  :global(html:not([data-species='growing'])) [data-species-variant='growing'],
-  :global(html[data-species='growing']) [data-species-variant='cards'] {
+  /* Only one Species look shows: Growing trees unless the visit picked the cards */
+  :global(html[data-species='cards']) [data-species-variant='growing'],
+  :global(html:not([data-species='cards'])) [data-species-variant='cards'] {
     display: none;
   }
 </style>
