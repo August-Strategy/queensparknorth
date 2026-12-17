@@ -15,8 +15,8 @@
   /* Colour: ink on paper, green-led accents (style guide, Dec 15) */
   --color-paper: #fdfcf8;
   --color-ink: #0d0f0e;
-  --color-muted: rgb(13 15 14 / 0.55);
-  --color-faint: rgb(13 15 14 / 0.3);
+  --color-muted: rgb(13 15 14 / 0.64); /* AA for small text: 5.8:1 on paper, 5.4:1 on sage */
+  --color-faint: rgb(13 15 14 / 0.46); /* AA for large text (24px+): 3.2:1 on paper */
   --color-line: rgb(13 15 14 / 0.2);
   --color-granite: #6e6a63;
   /* Every stroke and divider: rules, list and card dividers, the nav's dotted connectors */
