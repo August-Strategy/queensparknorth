@@ -17,3 +17,6 @@ assets/Video/
 
 # Dataset backups from npm run backup (contain all content; never commit)
 backups/
+
+# Park ambience recording: web licence not confirmed, kept local only (sound.ts falls back to a stand-in)
+prototype/public/sounds/park-ambience.mp3

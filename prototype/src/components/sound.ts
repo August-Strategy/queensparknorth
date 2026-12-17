@@ -1,17 +1,19 @@
 // Park sounds: a quiet ambience loop behind the page, off until the visitor turns it on with the
 // toggle bottom right (SoundToggle.astro). Never autoplays.
 //
-// The real recording (park, birds, wind in trees) is still to come. Until then the loop is a
-// stand-in made here: soft noise, low-passed so it sits like distant wind. To use the recording,
-// put it in public/audio/ and set AMBIENCE_SRC to its path: that is the only change needed.
+// The recording (park, birds, wind in trees, 66 s) is AMBIENCE_SRC. Its licence for the web isn't
+// confirmed, so the file is kept out of git (.gitignore) and only plays where it sits locally.
+// Wherever it is missing, the loop falls back to a stand-in made here: soft noise, low-passed so
+// it sits like distant wind.
 //
-// On: a 1.5 s fade up to LEVEL. Off: a 0.8 s fade, then the audio stops. The loop is gapless
-// (Web Audio buffer, not <audio loop>). It goes quiet while the tab is hidden and comes back when
-// it shows again. The choice is kept for the visit (sessionStorage 'qpn-sound'), but after a
-// reload the toggle shows off: browsers only allow sound after a click.
+// On: a 1.5 s fade up to LEVEL. Off: a 0.8 s fade, then the audio stops. The recording loops
+// through a CROSSFADE between passes, so there is no seam. It goes quiet while the tab is hidden
+// and comes back when it shows again. The choice is kept for the visit (sessionStorage
+// 'qpn-sound'), but after a reload the toggle shows off: browsers only allow sound after a click.
 import {ScrollTrigger} from '../lib/motion'
 
-const AMBIENCE_SRC: string | null = null // e.g. '/audio/park-ambience.mp3'
+const AMBIENCE_SRC: string | null = '/sounds/park-ambience.mp3'
+const CROSSFADE = 1.5
 const LEVEL = 0.25
 const FADE_IN = 1.5
 const FADE_OUT = 0.8
@@ -28,14 +30,58 @@ export function initSound() {
 
   let ctx: AudioContext | null = null
   let gain: GainNode | null = null
-  let source: AudioBufferSourceNode | null = null
-  let buffer: AudioBuffer | null = null
+  let sound: {buffer: AudioBuffer; standIn: boolean} | null = null
+  let playing: AudioBufferSourceNode[] = []
+  let nextAt = 0 // when the next pass of the loop starts, in AudioContext time
+  let loopTimer = 0
   let on = false
   let stopTimer = 0
 
   async function load(context: AudioContext) {
-    if (AMBIENCE_SRC) return context.decodeAudioData(await (await fetch(AMBIENCE_SRC)).arrayBuffer())
-    // Stand-in: 8 s of brown-ish noise; low-passed below it, so the loop's seam can't be heard
+    if (AMBIENCE_SRC) {
+      try {
+        const response = await fetch(AMBIENCE_SRC)
+        if (response.ok) return {buffer: await context.decodeAudioData(await response.arrayBuffer()), standIn: false}
+      } catch {}
+    }
+    return {buffer: noise(context), standIn: true}
+  }
+
+  // Each pass of the recording starts CROSSFADE seconds before the last one ends, and the two
+  // overlap with equal-power fades, so the loop has no seam
+  function pass(when: number, fadeIn: boolean) {
+    const {buffer} = sound!
+    const length = buffer.duration
+    const fade = Math.min(CROSSFADE, length / 4)
+    const source = ctx!.createBufferSource()
+    const level = ctx!.createGain()
+    source.buffer = buffer
+    const curve = (rise: boolean) => Float32Array.from({length: 32}, (_, i) => Math.sin(((rise ? i : 31 - i) / 31) * (Math.PI / 2)))
+    if (fadeIn) {
+      level.gain.setValueAtTime(0, when)
+      level.gain.setValueCurveAtTime(curve(true), when, fade)
+    } else level.gain.setValueAtTime(1, when)
+    level.gain.setValueCurveAtTime(curve(false), when + length - fade, fade)
+    source.connect(level).connect(gain!)
+    source.start(when)
+    source.stop(when + length)
+    source.onended = () => {
+      level.disconnect()
+      playing = playing.filter((s) => s !== source)
+    }
+    playing.push(source)
+    nextAt = when + length - fade
+  }
+
+  // Lines up the next pass a few seconds before it is due
+  function keepLooping() {
+    if (!ctx || !sound) return
+    if (nextAt - ctx.currentTime < 4) pass(nextAt, true)
+    loopTimer = window.setTimeout(keepLooping, 2000)
+  }
+
+  // Stand-in: 8 s of brown-ish noise; low-passed after it (start), so it sits like distant wind
+  function noise(context: AudioContext) {
     const length = context.sampleRate * 8
     const noise = context.createBuffer(2, length, context.sampleRate)
     for (let c = 0; c < 2; c++) {
@@ -52,10 +98,11 @@ export function initSound() {
   async function start() {
     ctx ??= new AudioContext()
     if (ctx.state === 'suspended') await ctx.resume()
-    if (!gain) {
+    if (!sound) {
+      sound = await load(ctx)
       gain = ctx.createGain()
       gain.gain.value = 0
-      if (AMBIENCE_SRC) gain.connect(ctx.destination)
+      if (!sound.standIn) gain.connect(ctx.destination)
       else {
         const lowpass = ctx.createBiquadFilter()
         lowpass.type = 'lowpass'
@@ -64,14 +111,12 @@ export function initSound() {
         gain.connect(lowpass).connect(ctx.destination)
       }
     }
-    buffer ??= await load(ctx)
+    if (!gain) return
     clearTimeout(stopTimer)
-    if (!source) {
-      source = ctx.createBufferSource()
-      source.buffer = buffer
-      source.loop = true
-      source.connect(gain)
-      source.start()
+    if (!playing.length) {
+      pass(ctx.currentTime + 0.05, false)
+      clearTimeout(loopTimer)
+      keepLooping()
     }
     const now = ctx.currentTime
     gain.gain.cancelScheduledValues(now)
@@ -86,9 +131,9 @@ export function initSound() {
     gain.gain.setValueAtTime(gain.gain.value, now)
     gain.gain.linearRampToValueAtTime(0, now + FADE_OUT)
     stopTimer = window.setTimeout(() => {
-      source?.stop()
-      source?.disconnect()
-      source = null
+      clearTimeout(loopTimer)
+      for (const source of playing) source.stop()
+      playing = []
       ctx?.suspend()
     }, FADE_OUT * 1000 + 50)
   }
