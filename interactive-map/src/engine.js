@@ -47,6 +47,11 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small=matchMedia('(max-width: 700px)').matches;
 const touch=matchMedia('(hover: none)').matches;
 const zl=$('zl'),drawer=$('drawer'),dbody=$('dbody');
+// The open panel scrolls on its own, apart from the page and the map: the host page's smooth scroll (Lenis) leaves it
+// alone (data-lenis-prevent), wheel and touch stop here, and .more shows a soft fade while there is more below.
+const panelMore=()=>drawer.classList.toggle('more',drawer.scrollHeight-drawer.clientHeight-drawer.scrollTop>4);
+drawer.addEventListener('scroll',panelMore,{passive:true,signal});
+for(const t of ['wheel','touchmove'])drawer.addEventListener(t,e=>e.stopPropagation(),{passive:true,signal});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUS=[{k:'preserved',n:'Preserved',c:'#4f6a3a'},{k:'removed',n:'Removed',c:'#a2482b'},{k:'relocated',n:'Relocated',c:'#b8860b'},{k:'new',n:'New',c:'#2f6b8c'}];
 let data,scene=null,flatMode=false,season='summer',dirty=true,filter=-1;
@@ -727,7 +732,7 @@ function openDrawer(Z,extra='',key=-1){const imgs=Z.images||[];
       (Z.href?`<p class="more"><a href="${esc(Z.href)}">${esc(TXT.viewMore)}<span class="vh"> ${esc(TXT.about)} ${esc(Z.name)}</span></a></p>`:'')+
       (key>=0&&TOUR.length>1?(()=>{const n=TOUR.length,a=TOUR[(key-1+n)%n],b=TOUR[(key+1)%n];return `<nav class="tour" aria-label="${esc(TXT.otherAreas)}"><button type="button" data-t="${key-1}" aria-label="${esc((TXT.prevArea||'Previous area: {name}').replace('{name}',a.name))}">${ARROW(true)}<b>${esc(a.name)}</b></button><button type="button" data-t="${key+1}" aria-label="${esc((TXT.nextArea||'Next area: {name}').replace('{name}',b.name))}"><b>${esc(b.name)}</b>${ARROW(false)}</button></nav>`})():'')+
       (dev&&Z.source?`<p class="dsrc">From the design team's deck, ${esc(Z.source.replace('Deck p','p'))}. Text to be replaced by the final copy.</p>`:'');
-    drawer.hidden=false;requestAnimationFrame(()=>drawer.classList.add('open'));drawer.scrollTop=0;
+    drawer.hidden=false;requestAnimationFrame(()=>{drawer.classList.add('open');panelMore()});drawer.scrollTop=0;later(panelMore,500);
     dbody.querySelectorAll('[data-t]').forEach(btn=>btn.addEventListener('click',()=>goTour(+btn.dataset.t)));
     const g=$('gal');
     if(g){const dots=[...dbody.querySelectorAll('.gdots i')],n=imgs.length;
@@ -964,7 +969,7 @@ function markup(dev, TXT) {
   <div class="pins" id="qpn-pins"></div>
   <div class="tip" id="qpn-tip" role="status" aria-live="polite"></div>
   <div class="skey" aria-hidden="true">${TXT.treeStatus.map((n, k) => `<span><i style="background:${['#4f6a3a', '#a2482b', '#b8860b', '#2f6b8c'][k]}"></i>${esc(n)}</span>`).join('')}</div>
-  <aside class="drawer" id="qpn-drawer" aria-labelledby="qpn-dname" hidden>
+  <aside class="drawer" id="qpn-drawer" aria-labelledby="qpn-dname" tabindex="-1" data-lenis-prevent hidden>
     <div class="xw"><button type="button" class="x" id="qpn-dclose" aria-label="${esc(TXT.close)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
     <div class="dbody" id="qpn-dbody"></div>
   </aside>

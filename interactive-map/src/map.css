@@ -94,6 +94,9 @@
 .qpn-map .drawer{position:absolute;top:0;right:0;bottom:0;width:min(576px,100%);background:#fdfcf8;color:#141414;border-radius:0;box-shadow:0 24px 60px rgba(20,20,20,.14),0 1px 3px rgba(20,20,20,.06);transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.7,.2,1);overflow-y:auto;overscroll-behavior:contain;z-index:3}
 .qpn-map .drawer[hidden]{display:block;visibility:hidden}
 .qpn-map .drawer.open{transform:none;visibility:visible}
+.qpn-map .drawer{-webkit-overflow-scrolling:touch;outline:none}
+.qpn-map .drawer::after{content:"";position:sticky;bottom:0;display:block;height:48px;margin-top:-48px;background:linear-gradient(rgba(253,252,248,0),#fdfcf8);pointer-events:none;opacity:0;transition:opacity .25s}
+.qpn-map .drawer.more::after{opacity:1}
 .qpn-map .xw{position:sticky;top:0;height:0;z-index:2}
 .qpn-map .drawer .x{position:absolute;top:20px;right:20px;width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:0;border:0;background:#fdfcf8;cursor:pointer;z-index:2;color:#141414}
 .qpn-map .drawer .x svg{display:block}
