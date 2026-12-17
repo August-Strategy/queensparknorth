@@ -1,6 +1,8 @@
 ---
-// An interview clip: still image with the speaker's name on a paper tab. The video player
-// comes later through the site's <Video>; until then the play button is shown but inert.
+// An interview clip: still image with the speaker's name on a paper tab. When the clip has a
+// `loop`, a short silent loop plays over the still while the card is on screen, to show it's a
+// video. With reduced motion (no html.motion) the loop never plays and the still shows.
+// The full player comes later through the site's <Video>; until then the play button is inert.
 import type {Clip} from '../content/types'
 import Icon from './Icon.astro'
 import Img from './Img.astro'
@@ -12,6 +14,22 @@ const {clip, sizes, class: className} = Astro.props
 <figure class:list={['relative flex flex-col justify-end overflow-hidden p-2', className]}>
   <div class="absolute inset-0 overflow-hidden">
     <Img image={clip.poster} sizes={sizes} class="h-full w-full object-cover" attrs={{'data-parallax': '0.06'}} />
+    {
+      clip.loop && (
+        <video
+          class="clip-loop absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
+          src={clip.loop}
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          tabindex="-1"
+          data-clip-loop
+          data-parallax="0.06"
+        />
+      )
+    }
   </div>
   <figcaption class="relative flex items-stretch">
     <span class="flex aspect-square items-center justify-center bg-card p-1 text-ink" aria-hidden="true">
@@ -23,3 +41,25 @@ const {clip, sizes, class: className} = Astro.props
     </span>
   </figcaption>
 </figure>
+
+<script>
+  import {motionOk} from '../lib/motion'
+
+  // Play each loop only while its card is on screen; fade it in once it is actually playing.
+  if (motionOk) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const {target, isIntersecting} of entries) {
+          const video = target as HTMLVideoElement
+          if (isIntersecting) video.play().catch(() => {})
+          else video.pause()
+        }
+      },
+      {rootMargin: '10% 0px'},
+    )
+    for (const video of document.querySelectorAll<HTMLVideoElement>('[data-clip-loop]')) {
+      video.addEventListener('playing', () => video.classList.remove('opacity-0'), {once: true})
+      io.observe(video)
+    }
+  }
+</script>

@@ -13,7 +13,7 @@ import cafeExterior from '../assets/images/render-cafe-exterior.jpg'
 import treeWalkCanopy from '../assets/images/render-tree-walk-canopy.jpg'
 import understory15 from '../assets/images/render-understory-year15.jpg'
 import janet from '../assets/images/janet-rosenberg-still.jpg'
-import arborist from '../assets/images/arborist-interview-still.jpg'
+import arborist from '../assets/images/park-bench-interview-still.jpg'
 import stamp from '../assets/images/stamp.png'
 import stampPeople from '../assets/images/stamp-people.png'
 import stampTrees from '../assets/images/stamp-trees.jpg'
@@ -58,7 +58,7 @@ export const images = {
   activeLoop: img(activeLoop, 'A runner on the path through the planting, with the Tree Walk behind'),
   cafeExterior: img(cafeExterior, 'The timber café pavilion seen across the paved plaza'),
   janet: img(janet, 'Janet Rosenberg in conversation in a garden'),
-  arborist: img(arborist, 'The arborist seated indoors by a window, mid-conversation'),
+  arborist: img(arborist, 'The arborist on a park bench, mid-conversation, with autumn trees behind'),
   stamp: img(stamp, "Queen's Park North stamp: two friends laughing under the trees"),
   stampPeople: img(stampPeople, ''),
   stampTrees: img(stampTrees, 'Looking up into a mature tree canopy'),
