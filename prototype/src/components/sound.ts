@@ -19,9 +19,11 @@ const FADE_IN = 1.5
 const FADE_OUT = 0.8
 const STORE = 'qpn-sound'
 // UI clicks (same licence question, so also kept out of git; missing files are simply silent)
-const CLICKS = {main: '/sounds/click-stone.mp3', secondary: '/sounds/click-twig.mp3'}
+// leaf: the dry leaf as Growing trees hands over to the next tree, quieter than the clicks
+const CLICKS = {main: '/sounds/click-stone.mp3', secondary: '/sounds/click-twig.mp3', leaf: '/sounds/leaf-dry.mp3'}
 type ClickKind = keyof typeof CLICKS
-const CLICK_LEVEL = 0.25
+const CLICK_LEVEL: Record<ClickKind, number> = {main: 0.25, secondary: 0.25, leaf: 0.1}
+const CLICK_PITCH: Record<ClickKind, number> = {main: 0.03, secondary: 0.03, leaf: 0.04}
 
 let started = false
 
@@ -163,7 +165,8 @@ export function initSound() {
   // Mark an element with data-click="main" or "secondary" (a click, Enter or Space plays it), or
   // dispatch new CustomEvent('qpn:click', {detail: 'main' | 'secondary'}) from code (carousel snaps).
   let clicks: Partial<Record<ClickKind, {buffer: AudioBuffer; offset: number}>> | null = null
-  const lastPlayed: Record<ClickKind, number> = {main: 0, secondary: 0}
+  const lastPlayed: Record<ClickKind, number> = {main: 0, secondary: 0, leaf: 0}
+  let leafLevel: GainNode | null = null
 
   async function loadClicks() {
     if (clicks || !ctx) return
@@ -193,14 +196,21 @@ export function initSound() {
     const source = ctx.createBufferSource()
     const level = ctx.createGain()
     source.buffer = sound.buffer
-    source.playbackRate.value = 1 + (Math.random() * 2 - 1) * 0.03
-    level.gain.value = CLICK_LEVEL * (1 + (Math.random() * 2 - 1) * 0.1)
+    source.playbackRate.value = 1 + (Math.random() * 2 - 1) * CLICK_PITCH[kind]
+    level.gain.value = CLICK_LEVEL[kind] * (1 + (Math.random() * 2 - 1) * 0.1)
     source.connect(level).connect(ctx.destination)
     source.onended = () => level.disconnect()
     source.start(0, sound.offset)
+    if (kind === 'leaf') {
+      // A leaf still sounding fades out quickly under the new one
+      const t = ctx.currentTime
+      leafLevel?.gain.cancelScheduledValues(t)
+      leafLevel?.gain.setTargetAtTime(0, t, 0.06)
+      leafLevel = level
+    }
   }
 
-  const kindOf = (value: unknown): ClickKind | null => (value === 'main' || value === 'secondary' ? value : null)
+  const kindOf = (value: unknown): ClickKind | null => (typeof value === 'string' && value in CLICKS ? (value as ClickKind) : null)
   document.addEventListener('click', (event) => {
     const kind = kindOf((event.target as Element | null)?.closest?.<HTMLElement>('[data-click]')?.dataset.click)
     if (kind) click(kind)
