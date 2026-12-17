@@ -287,16 +287,17 @@ export function initSpeciesGrowth() {
     const span = r.height - vh - lead
     target = clamp01((-r.top - lead) / span) * (N - 1)
     enterTarget = step(-vh * 0.25, lead * 0.75, -r.top)
-    rustle()
   }
 
-  // A dry leaf as each hand-off to the next tree begins, down or back up (components/sound.ts,
-  // only while sound is on). Each change between two trees has a point where the grain hand-off
-  // starts going down (12% in) and one going up (88% in); the leaf plays when the scroll passes
-  // one a little beyond it (EDGE). A point that has played waits until the scroll has clearly
-  // backed off (RE_ARM) before it can play again, so jitter at the edge plays nothing; a fast
-  // scroll past several trees plays one leaf, and never two within 400 ms.
-  const EDGE = 0.17
+  // A dry leaf as each hand-off to the next tree plays out, down or back up (components/sound.ts,
+  // only while sound is on). It follows what is drawn (current, which eases after the scroll), and
+  // fires LEAF_AT of the way into the visible hand-off (the grain break-up between the 12% and 88%
+  // holds) in the direction of travel; sound.ts starts the file just before its loudest moment,
+  // so the rustle peaks there. A point that has played waits until the scroll has clearly backed
+  // off (RE_ARM) before it can play again, so jitter plays nothing; a fast scroll past several
+  // trees plays one leaf, and never two within 400 ms.
+  const LEAF_AT = 0.25
+  const EDGE = 0.12 + LEAF_AT * 0.76
   const RE_ARM = 0.12
   let leafFrom = -1
   let lastLeaf = 0
@@ -304,16 +305,16 @@ export function initSpeciesGrowth() {
   function rustle() {
     if (document.documentElement.dataset.species !== 'growing' || !track.offsetHeight) return
     const from = leafFrom
-    leafFrom = target
+    leafFrom = current
     if (from < 0) return
     let play = false
     for (let k = 0; k < N - 1; k++) {
       const down = k + EDGE
       const up = k + 1 - EDGE
-      if (from < down && target >= down && !spent.has(`d${k}`)) (spent.add(`d${k}`), (play = true))
-      if (from > up && target <= up && !spent.has(`u${k}`)) (spent.add(`u${k}`), (play = true))
-      if (target < down - RE_ARM) spent.delete(`d${k}`)
-      if (target > up + RE_ARM) spent.delete(`u${k}`)
+      if (from < down && current >= down && !spent.has(`d${k}`)) (spent.add(`d${k}`), (play = true))
+      if (from > up && current <= up && !spent.has(`u${k}`)) (spent.add(`u${k}`), (play = true))
+      if (current < down - RE_ARM) spent.delete(`d${k}`)
+      if (current > up + RE_ARM) spent.delete(`u${k}`)
     }
     const now = performance.now()
     if (!play || now - lastLeaf < 400) return
@@ -379,6 +380,7 @@ export function initSpeciesGrowth() {
     enter += (enterTarget - enter) * (reduced ? 1 : 1 - Math.exp(-dt * 5))
     if (Math.abs(target - current) < 1e-4) current = target
     if (Math.abs(enterTarget - enter) < 1e-4) enter = enterTarget
+    rustle()
     const moving = current + enter !== before
 
     const i = Math.min(Math.floor(current), N - 2)

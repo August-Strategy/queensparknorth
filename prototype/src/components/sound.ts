@@ -24,6 +24,9 @@ const CLICKS = {main: '/sounds/click-stone.mp3', secondary: '/sounds/click-twig.
 type ClickKind = keyof typeof CLICKS
 const CLICK_LEVEL: Record<ClickKind, number> = {main: 0.25, secondary: 0.25, leaf: 0.1}
 const CLICK_PITCH: Record<ClickKind, number> = {main: 0.03, secondary: 0.03, leaf: 0.04}
+// Where playback starts, in seconds: the leaf's loudest moment is about 0.3 s into the file, so
+// it starts at 0.2 s and peaks about 0.1 s after it fires
+const CLICK_START: Partial<Record<ClickKind, number>> = {leaf: 0.2}
 
 let started = false
 
@@ -181,7 +184,7 @@ export function initSound() {
           const data = buffer.getChannelData(0)
           let first = 0
           while (first < data.length && Math.abs(data[first]) < 0.003) first++
-          clicks![kind] = {buffer, offset: Math.max(0, first - 32) / buffer.sampleRate}
+          clicks![kind] = {buffer, offset: Math.max(Math.max(0, first - 32) / buffer.sampleRate, CLICK_START[kind] ?? 0)}
         } catch {}
       }),
     )
@@ -197,7 +200,10 @@ export function initSound() {
     const level = ctx.createGain()
     source.buffer = sound.buffer
     source.playbackRate.value = 1 + (Math.random() * 2 - 1) * CLICK_PITCH[kind]
-    level.gain.value = CLICK_LEVEL[kind] * (1 + (Math.random() * 2 - 1) * 0.1)
+    const gain = CLICK_LEVEL[kind] * (1 + (Math.random() * 2 - 1) * 0.1)
+    // a few ms of fade in, so starting mid-file doesn't click
+    level.gain.setValueAtTime(0, ctx.currentTime)
+    level.gain.linearRampToValueAtTime(gain, ctx.currentTime + 0.012)
     source.connect(level).connect(ctx.destination)
     source.onended = () => level.disconnect()
     source.start(0, sound.offset)
