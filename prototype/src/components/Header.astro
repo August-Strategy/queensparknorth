@@ -35,9 +35,13 @@ const words = settings.name.split(' ')
             )}
             <li>
               <a href={item.href} class="group flex items-center gap-1 text-small leading-none" data-nav-link={item.key} data-click="main">
-                <span class={`marker size-1 rounded-full ${markerBg[item.marker]}`} data-header-dot />
-                <span class="transition-opacity duration-300 group-hover:opacity-60" data-header-label>
-                  {item.label}
+                <span class="nav-dot flex">
+                  <span class={`marker size-1 rounded-full ${markerBg[item.marker]}`} data-header-dot />
+                </span>
+                <span class="nav-label">
+                  <span class="inline-block" data-header-label>
+                    {item.label}
+                  </span>
                 </span>
               </a>
             </li>
@@ -64,7 +68,8 @@ const words = settings.name.split(' ')
   .site-header[data-state='hidden'] {
     visibility: hidden;
   }
-  [aria-current='true'] .marker {
+  /* The scale lives on the dot's wrapper: the intro (header.ts) animates the dot itself */
+  [aria-current='true'] .nav-dot {
     transform: scale(1.5);
   }
   /* Each rail item takes its colour from what is under it (header.ts sets data-tone), not from
@@ -90,6 +95,41 @@ const words = settings.name.split(' ')
   [data-header-nav] li[data-tone='dark'] .marker {
     box-shadow: 0 0 0 1px rgb(244 244 241 / 0.8);
   }
+  /* Hover or keyboard focus on an item: its dot grows, its label slides right, and the other
+     items fade (the current one too, while another is hovered). Transforms only, no reflow. */
+  [data-header-nav] a {
+    --nav-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.3s var(--nav-ease);
+  }
+  .nav-label {
+    display: inline-block;
+    transition: transform 0.3s var(--nav-ease);
+  }
+  [data-header-nav] a:is(:hover, :focus-visible) .nav-label {
+    transform: translateX(5px);
+  }
+  .nav-dot {
+    transition: transform 0.5s var(--ease-out-soft);
+  }
+  [data-header-nav] a:is(:hover, :focus-visible) .nav-dot {
+    transform: scale(1.75);
+    transition: transform 0.3s var(--nav-ease);
+  }
+  [data-header-nav] ol:has(a:is(:hover, :focus-visible)) li:not(:has(a:is(:hover, :focus-visible))) a {
+    opacity: 0.4;
+  }
+  /* Reduced motion: only the fade */
+  :global(html:not(.motion)) [data-header-nav] a:is(:hover, :focus-visible) .nav-label {
+    transform: none;
+  }
+  :global(html:not(.motion)) [data-header-nav] a:is(:hover, :focus-visible) .nav-dot {
+    transform: none;
+  }
+  :global(html:not(.motion)) [data-header-nav] [aria-current='true'] .nav-dot {
+    transform: scale(1.5);
+  }
+  :global(html:not(.motion)) .nav-label,
+  :global(html:not(.motion)) .nav-dot,
   :global(html:not(.motion)) [data-header-nav] li,
   :global(html:not(.motion)) [data-header-nav] line,
   :global(html:not(.motion)) [data-header-nav] .marker {
