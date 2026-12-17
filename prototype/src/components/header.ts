@@ -1,6 +1,8 @@
 // The name + nav ride in on top of the second section as it scrolls up over the hero, then
 // stay pinned to the top for the rest of the page. They switch colour over dark sections and
-// mark the nav item for the section in view.
+// mark the nav item for the section in view. The name bar switches with the section under it;
+// each nav item (and each dotted connector) switches on its own, the moment a dark area
+// (section[data-theme="dark"], or anything marked data-nav-tone="dark") passes under it.
 import {gsap, motionOk, ScrollTrigger} from '../lib/motion'
 
 export function initHeader() {
@@ -52,7 +54,32 @@ export function initHeader() {
     let y = Math.max(0, hero.getBoundingClientRect().bottom)
     if (footer) y = Math.min(y, footer.getBoundingClientRect().top - depth() - footerGap())
     gsap.set(header, {y})
+    tone(y)
   }
+
+  // Per-item colour: where each rail item sits on the page, against the dark areas' extents.
+  // Both are measured once per layout (ScrollTrigger refresh), so each frame is only arithmetic.
+  const items = nav ? Array.from(nav.querySelectorAll<HTMLElement>('li')) : []
+  let middles: number[] = []
+  let dark: [number, number][] = []
+  const measure = () => {
+    const navTop = nav ? nav.offsetTop : 0
+    middles = items.map((item) => navTop + item.offsetTop + item.offsetHeight / 2)
+    dark = Array.from(document.querySelectorAll<HTMLElement>('section[data-theme="dark"], footer[data-theme="dark"], [data-nav-tone="dark"]')).map((el) => {
+      const box = el.getBoundingClientRect()
+      return [box.top + scrollY, box.bottom + scrollY]
+    })
+  }
+  function tone(headerY: number) {
+    if (!middles.length) return
+    items.forEach((item, i) => {
+      const at = scrollY + headerY + middles[i]
+      const value = dark.some(([top, bottom]) => at >= top && at < bottom) ? 'dark' : 'light'
+      if (item.dataset.tone !== value) item.dataset.tone = value
+    })
+  }
+  ScrollTrigger.addEventListener('refresh', measure)
+  measure()
   follow()
   gsap.ticker.add(follow)
   // Appears once the second section's top edge reaches the middle of the screen

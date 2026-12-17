@@ -35,7 +35,7 @@ const words = settings.name.split(' ')
             )}
             <li>
               <a href={item.href} class="group flex items-center gap-1 text-small leading-none" data-nav-link={item.key}>
-                <span class={`marker size-1 rounded-full ${markerBg[item.marker]} transition-transform duration-500 ease-(--ease-out-soft)`} data-header-dot />
+                <span class={`marker size-1 rounded-full ${markerBg[item.marker]}`} data-header-dot />
                 <span class="transition-opacity duration-300 group-hover:opacity-60" data-header-label>
                   {item.label}
                 </span>
@@ -66,6 +66,34 @@ const words = settings.name.split(' ')
   }
   [aria-current='true'] .marker {
     transform: scale(1.5);
+  }
+  /* Each rail item takes its colour from what is under it (header.ts sets data-tone), not from
+     the name bar: ink on light, paper on dark, with a quick cross-fade. The dots keep their
+     colours and get a thin light ring on dark so the darker ones (The Park) still read. */
+  [data-header-nav] li {
+    color: var(--color-ink);
+    transition: color 0.25s var(--ease-out-soft);
+  }
+  [data-header-nav] li[data-tone='dark'] {
+    color: var(--color-night-ink);
+    --color-rule: rgb(244 244 241 / 0.55);
+  }
+  [data-header-nav] line {
+    transition: stroke 0.25s var(--ease-out-soft);
+  }
+  [data-header-nav] .marker {
+    box-shadow: 0 0 0 0 transparent;
+    transition:
+      transform 0.5s var(--ease-out-soft),
+      box-shadow 0.25s var(--ease-out-soft);
+  }
+  [data-header-nav] li[data-tone='dark'] .marker {
+    box-shadow: 0 0 0 1px rgb(244 244 241 / 0.8);
+  }
+  :global(html:not(.motion)) [data-header-nav] li,
+  :global(html:not(.motion)) [data-header-nav] line,
+  :global(html:not(.motion)) [data-header-nav] .marker {
+    transition: none;
   }
 </style>
 
