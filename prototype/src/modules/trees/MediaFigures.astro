@@ -16,7 +16,7 @@ const {block} = Astro.props
       <Img image={block.image} sizes="(min-width: 64rem) 46vw, (min-width: 48rem) 50vw, 100vw" class="absolute inset-0 h-full w-full object-cover" attrs={{'data-parallax': '0.1'}} />
     </div>
     <div class="col-span-full flex flex-col gap-7 md:col-span-6 lg:col-start-9 lg:col-end-13">
-      {block.clip && <Clip clip={block.clip} sizes="(min-width: 64rem) 33vw, 100vw" class="aspect-[470/315]" />}
+      {block.clip && <Clip clip={block.clip} sizes="(min-width: 64rem) 33vw, 100vw" ratio="470/315" />}
       <dl class="flex flex-col gap-5">
         {
           block.figures.map((figure) => (

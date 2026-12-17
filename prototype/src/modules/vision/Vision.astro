@@ -15,7 +15,7 @@ const {block} = Astro.props
     <p class="content-cols text-statement text-justify indent-[22%] hyphens-manual" data-split="scrub">{block.statement}</p>
 
     <div class="content-cols grid grid-cols-subgrid items-end gap-y-8">
-      {block.clip && <Clip clip={block.clip} sizes="(min-width: 64rem) 30vw, 100vw" class="col-span-full aspect-[443/296] md:col-span-6 lg:col-span-4" />}
+      {block.clip && <Clip clip={block.clip} sizes="(min-width: 64rem) 30vw, 100vw" ratio="443/296" class="col-span-full md:col-span-6 lg:col-span-4" />}
       <div class="col-span-full md:col-span-6 lg:col-start-6 lg:col-end-12">
         <h2 class="text-body font-medium uppercase" data-reveal>{block.principlesHeading}</h2>
         <ol class="mt-1.5 flex flex-col gap-2.5">
