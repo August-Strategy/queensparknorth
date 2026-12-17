@@ -301,14 +301,40 @@ export function initSpeciesGrowth() {
     }
     const shift = track.offsetHeight - before
     if (above && shift) {
-      const y = y0 + shift
-      scrollTo(0, y)
-      lenis?.resize()
-      lenis?.scrollTo(y, {immediate: true, force: true})
+      // Move the page, and the smooth scroll's own position and destination, by the same amount,
+      // so a glide in progress carries on from where it was without a jump
+      scrollTo(0, y0 + shift)
+      if (lenis) {
+        const l = lenis as unknown as {animatedScroll: number; targetScroll: number; animate: {from: number; to: number; value: number}}
+        l.animatedScroll += shift
+        l.targetScroll += shift
+        l.animate.from += shift
+        l.animate.to += shift
+        l.animate.value += shift
+        lenis.resize()
+      }
     }
     dirty = true
     ScrollTrigger.refresh()
   }
+  // Watched on every scroll, apart from the drawing loop (which sleeps off screen): once the
+  // section's end has gone past the top it counts as seen, and it folds at the next quiet moment,
+  // or at once if the visitor is already heading back up towards it
+  let seen = !!sessionStorage.getItem(FOLDED)
+  function watchFold() {
+    if (folded || reduced || !growing() || !track.offsetHeight) return
+    const r = track.getBoundingClientRect()
+    if (r.bottom <= 0 && !seen) {
+      seen = true
+      sessionStorage.setItem(FOLDED, '1')
+    }
+    if (!seen || r.bottom > 0) return
+    const heading = lenis ? lenis.direction : 0
+    if (!lenis?.isScrolling || (heading < 0 && r.bottom > -innerHeight * 1.5)) setFolded(true)
+  }
+  if (lenis) lenis.on('scroll', watchFold)
+  else addEventListener('scroll', watchFold, {passive: true})
+  setInterval(watchFold, 500)
   function readScroll() {
     if (folded) return
     const r = track.getBoundingClientRect()
@@ -319,12 +345,6 @@ export function initSpeciesGrowth() {
     const span = r.height - vh - lead
     target = clamp01((-r.top - lead) / span) * (N - 1)
     enterTarget = step(-vh * 0.25, lead * 0.75, -r.top)
-    // all the way past, going down: fold it (not with reduced motion, which is already still)
-    // (only once the page is at rest, so the smooth scroll isn't mid-glide when the height changes)
-    if (!reduced && r.bottom <= 0 && growing() && !lenis?.isScrolling) {
-      sessionStorage.setItem(FOLDED, '1')
-      setFolded(true)
-    }
   }
 
   // A dry leaf as each tree's reveal begins (components/sound.ts, only while sound is on): once as
@@ -493,6 +513,7 @@ export function initSpeciesGrowth() {
     // switching the Species variant opens it again
     if ((event as CustomEvent<{key: string}>).detail?.key === 'species') {
       sessionStorage.removeItem(FOLDED)
+      seen = false
       if (folded && growing()) setFolded(false)
       else folded = false
       section.classList.remove('is-folded')
