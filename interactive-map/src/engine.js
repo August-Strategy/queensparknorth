@@ -802,7 +802,7 @@ let dz=HOME_DZ,dzT=HOME_DZ,zoneOn=-1,zoneHover=-1;
 function placeCam(){hatchTex.repeat.setScalar(HOME_DZ/(HATCH_M*dz));
   const aspect=stage.clientWidth/stage.clientHeight;
   const yaw=THREE.MathUtils.degToRad(px*3.2),tilt=THREE.MathUtils.degToRad(63-py*2.6);
-  const d=(aspect<1?760:560)*dz;
+  const d=(aspect<1?(small?650:760):560)*dz;// phones in portrait: closer, so the park nearly meets the screen edges (Gabriel, Dec 17)
   L.copy(look);L.x+=px*4*dz;L.z-=py*4*dz;
   cam.position.set(L.x+Math.sin(yaw)*Math.cos(tilt)*d,Math.sin(tilt)*d,L.z+Math.cos(yaw)*Math.cos(tilt)*d);
   cam.lookAt(L);scene.fog.near=FOGK[0];scene.fog.far=FOGK[1];
