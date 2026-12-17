@@ -22,7 +22,7 @@ const Heading = index === 0 ? 'h1' : 'h2'
 
 <Section attrs={{'data-hero': '', id: 'top'}} class="h-svh min-h-[40rem] overflow-hidden text-paper">
   <div class="absolute inset-0 overflow-hidden" data-hero-media>
-    <Img image={block.image} sizes="100vw" loading="eager" class="h-full w-full object-cover" />
+    <Img image={block.image} sizes="100vw" loading="eager" priority="high" class="h-full w-full object-cover" />
     <div class="absolute inset-0 bg-shade mix-blend-multiply"></div>
   </div>
 

@@ -71,8 +71,13 @@ function splitWords(el: HTMLElement) {
   return words
 }
 
-function split() {
+/** Lets the browser paint and handle input between chunks of setup, so phones don't freeze on load. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+
+async function split() {
+  let n = 0
   for (const el of all('[data-split]')) {
+    if (++n % 4 === 0) await breathe() // splitting into lines measures layout: a few at a time
     if (el.dataset.split === 'scrub') {
       const words = splitWords(el)
       gsap.set(el, {visibility: 'visible'})
@@ -132,15 +137,21 @@ function draw() {
   }
 }
 
-export function initEffects() {
+export async function initEffects() {
   if (!motionOk) return
-  reveal()
-  slideIn()
-  split()
-  draw()
-  // Parallax only where there's room for it: phones get still images.
-  gsap.matchMedia().add(DESKTOP, () => parallax())
   // Images and fonts change heights after load; measure again once they're in.
   document.fonts.ready.then(() => ScrollTrigger.refresh())
   addEventListener('load', () => ScrollTrigger.refresh(), {once: true})
+  // Same effects in the same order, in separate short tasks instead of one long one
+  reveal()
+  await breathe()
+  slideIn()
+  await breathe()
+  await split()
+  await breathe()
+  draw()
+  // Parallax only where there's room for it: phones get still images.
+  gsap.matchMedia().add(DESKTOP, () => parallax())
+  // If the page finished loading while this was setting up, measure once more now it's all in
+  if (document.readyState === 'complete') ScrollTrigger.refresh()
 }

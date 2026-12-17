@@ -11,9 +11,11 @@ type Props = {
   loading?: 'lazy' | 'eager'
   /** Images inside a link that already has text, or purely decorative ones */
   decorative?: boolean
+  /** Download order: high for the first picture on screen, low for ones well below it */
+  priority?: 'high' | 'low'
   attrs?: Record<string, string>
 }
-const {image, sizes, class: className, loading = 'lazy', decorative = false, attrs = {}} = Astro.props
+const {image, sizes, class: className, loading = 'lazy', decorative = false, priority, attrs = {}} = Astro.props
 const widths = [480, 800, 1200, 1600, 2400].filter((w) => w <= image.src.width)
 ---
 
@@ -25,6 +27,7 @@ const widths = [480, 800, 1200, 1600, 2400].filter((w) => w <= image.src.width)
   formats={['webp']}
   loading={loading}
   decoding="async"
+  {...(priority ? {fetchpriority: priority} : {})}
   class={className}
   pictureAttributes={{class: 'contents'}}
   {...(image.render ? {'data-render': ''} : {})}

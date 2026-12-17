@@ -19,7 +19,7 @@
 import {lenis, motionOk, ScrollTrigger} from '../../lib/motion'
 import {LEAD} from './pacing'
 
-type Tree = {species: string; botanical: string; tag: string; rel: number; trunk: number; aspect: number; src: string; grow: string}
+type Tree = {species: string; botanical: string; tag: string; rel: number; trunk: number; aspect: number; src: string; small: string; grow: string}
 type Loaded = {tex: WebGLTexture; grow: WebGLTexture}
 type Look = {g: number; rise: number; scl: number; alpha: number; dis?: number}
 
@@ -190,6 +190,12 @@ export function initSpeciesGrowth() {
     gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE)
     return t
   }
+  // The scan file that covers the widest the tree can be drawn here, in device pixels
+  function scanFor(t: Tree) {
+    if (!W) return t.src
+    const widest = (phone.matches ? W * 1.05 : Math.min(W * 0.48, 760)) * dpr
+    return widest <= 820 ? t.small : t.src
+  }
   function ensure(k: number) {
     if (!gl || k < 0 || k >= N || loaded.has(k)) return
     if (!worker) {
@@ -209,7 +215,7 @@ export function initSpeciesGrowth() {
       }
     }
     loaded.set(k, 'loading')
-    worker.postMessage({k, src: trees[k].src, grow: trees[k].grow})
+    worker.postMessage({k, src: scanFor(trees[k]), grow: trees[k].grow})
   }
   // keep the trees either side of the one on show, so scrolling back and forth doesn't reload
   function evict(keepFrom: number, keepTo: number) {
@@ -507,6 +513,16 @@ export function initSpeciesGrowth() {
     },
     {rootMargin: '25% 0px'},
   ).observe(section)
+  // Fetch the first tree while the visitor is still a screen or so above, so it's ready to grow
+  const early = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      ensure(0)
+      early.disconnect()
+    },
+    {rootMargin: '150% 0px'},
+  )
+  early.observe(section)
 
   // Swapped out for the cards (developer menu): stop and let the textures go
   addEventListener('qpn:variant', (event) => {

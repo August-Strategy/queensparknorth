@@ -105,6 +105,9 @@ export const modules: Module[] = [
     heading: 'Species',
     // One card per scan from the client. relativeHeight: each tree's drawn height on the
     // client's sheets against the tallest (pin oak), as the sheets carry no scale bar.
+    // The client's own line (it was the first point of How the trees are protected)
+    summary: 'Arborists mapped every tree’s protection zone before anything new was placed.',
+    link: {label: 'Tree preservation and planning', href: '/the-trees'},
     cards: [
       {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T139', image: images.treeT139, relativeHeight: 0.989, trunk: 0.5072},
       {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T314', image: images.treeT314, relativeHeight: 0.98, trunk: 0.5623},
@@ -115,17 +118,8 @@ export const modules: Module[] = [
       {species: 'Butternut', botanicalName: 'Juglans cinerea', tag: 'T276', image: images.treeT276, relativeHeight: 0.981, trunk: 0.4119},
     ],
   },
-  // Replaces 'How the trees are protected' (KeyList stays in the repo, unused, for The Trees page)
-  {
-    _type: 'ctaBand',
-    _key: 'trees-more',
-    tone: 'sage',
-    navKey: 'the-trees',
-    heading: 'Every tree mapped.',
-    // The client's own line (it was the first point of How the trees are protected)
-    summary: 'Arborists mapped every tree’s protection zone before anything new was placed.',
-    link: {label: 'Tree preservation and planning', href: '/the-trees'},
-  },
+  // The 'Every tree mapped.' band (ctaBand) is folded into Species above: its line and button sit
+  // under the Species heading (Gabriel, Dec 17). CtaBand stays in the repo, unused.
   {
     _type: 'changes',
     _key: 'shaped-by-toronto',

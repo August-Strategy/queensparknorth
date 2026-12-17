@@ -76,7 +76,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
                       <Img image={step.image} sizes="(min-width: 64rem) 344px, 82vw" class="museum-img h-full w-full object-cover" />
                     </div>
                   )}
-                  {step.caption && <p class="text-small leading-[1.375rem] text-ink/[0.55]">{step.caption}</p>}
+                  {step.caption && <p class="text-small leading-[1.375rem] text-muted">{step.caption}</p>}
                 </div>
               )}
             </article>
@@ -176,9 +176,9 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
     white-space: nowrap;
     color: rgb(0 0 0 / 0.12);
   }
-  /* A word in place of a year (Beyond) drops a size so it stays inside its column */
+  /* A word in place of a year (Beyond) drops to 64 so it stays inside its column */
   .museum-year-long {
-    font-size: min(6rem, 15.5vw);
+    font-size: min(4rem, 15.5vw);
     line-height: 8rem;
   }
   @media (max-width: 63.99rem) {
@@ -186,14 +186,14 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
       line-height: min(8rem, 21vw);
     }
   }
-  /* Phones: on the type steps, 80 for years and 56 for a word */
+  /* Phones: on the type steps, 64 for years and 48 for a word */
   @media (max-width: 47.99rem) {
     .museum-year {
-      font-size: 5rem;
+      font-size: 4rem;
     }
     .museum-year-long {
-      font-size: 3.5rem;
-      line-height: 5rem;
+      font-size: 3rem;
+      line-height: 4rem;
     }
   }
   /* The last column closes on a rule too, so the end of the row reads as an end */
@@ -201,9 +201,9 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
     border-right: var(--rule-width) solid var(--color-rule);
   }
   .museum-title {
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-    min-height: 4.5rem;
+    font-size: 2rem;
+    line-height: 2.5rem;
+    min-height: 5rem;
   }
   .museum-img {
     transition: transform 0.8s var(--ease-out-soft, ease);

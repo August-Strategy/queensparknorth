@@ -5,7 +5,7 @@
 import {Picture} from 'astro:assets'
 import type {SiteSettings} from '../content/types'
 import {markerBg} from '../lib/markers'
-import grain from '../assets/images/footer-grain.png'
+import grain from '../assets/images/footer-grain.webp'
 import Icon from './Icon.astro'
 
 type Props = {settings: SiteSettings}
@@ -30,7 +30,7 @@ const widths = [800, 1600, 2400].filter((w) => w <= footer.background.src.width)
         pictureAttributes={{class: 'contents'}}
       />
     </div>
-    <div class="footer-grain absolute inset-0" style={`background-image: url(${grain.src})`}></div>
+    <div class="footer-grain absolute inset-0" style={`--grain: url(${grain.src})`} data-footer-grain></div>
   </div>
 
   <div class="relative flex min-h-[max(100svh,44rem)] flex-col justify-between gap-16 px-(--spacing-margin) pt-7 pb-4 lg:gap-[19.5rem]">
@@ -86,6 +86,22 @@ const widths = [800, 1600, 2400].filter((w) => w <= footer.background.src.width)
   </div>
 </footer>
 
+<script>
+  // Load the grain tile only when the footer is about a screen away, so it never competes with the hero
+  const grain = document.querySelector<HTMLElement>('[data-footer-grain]')
+  if (grain) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        grain.classList.add('is-near')
+        io.disconnect()
+      },
+      {rootMargin: '100% 0px'},
+    )
+    io.observe(grain)
+  }
+</script>
+
 <style>
   .footer-tree {
     mix-blend-mode: multiply;
@@ -101,20 +117,24 @@ const widths = [800, 1600, 2400].filter((w) => w <= footer.background.src.width)
     object-fit: cover;
     object-position: 50% 0;
   }
+  /* The grain tile (300 px for sharp screens) loads only once the footer is near (script below) */
+  .footer-grain.is-near {
+    background-image: var(--grain);
+  }
   .footer-grain {
     background-size: 150px 150px;
     mix-blend-mode: soft-light;
     opacity: 0.5;
   }
-  /* The park's name, as wide as the page between the margins (Figma: 162px across 1376) */
+  /* The park's name, on the 160 display size like the hero */
   .footer-name {
-    font-size: calc((100vw - 2 * var(--spacing-margin)) * 0.1209);
+    font-size: var(--text-hero);
     letter-spacing: -0.01em;
   }
-  /* Phones: on the 40px step rather than in between */
+  /* Phones: on the 32px step rather than in between */
   @media (max-width: 47.99rem) {
     .footer-name {
-      font-size: 2.5rem;
+      font-size: 2rem;
     }
   }
   .footer-rule {

@@ -1,0 +1,3 @@
+/* Haskoy for pages that don't load it themselves (the site imports this with the map). SIL OFL 1.1, licence in ../fonts. */
+@font-face{font-family:"Haskoy";src:url(../fonts/Haskoy.woff2) format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Haskoy";src:url(../fonts/Haskoy-Italic.woff2) format("woff2");font-weight:100 800;font-style:italic;font-display:swap}

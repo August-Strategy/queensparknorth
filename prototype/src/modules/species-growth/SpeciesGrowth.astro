@@ -6,6 +6,7 @@
 //
 // The growth maps (maps/*.png) come from the scans: node scripts/growth-maps.mjs.
 import {getImage} from 'astro:assets'
+import Button from '../../components/Button.astro'
 import Section from '../../components/Section.astro'
 import {LEAD, SCREENS_PER_TREE} from './pacing'
 import type {SpeciesCardsModule} from '../../content/types'
@@ -19,6 +20,8 @@ const mapFor = (tag: string) => Object.entries(maps).find(([path]) => path.inclu
 const trees = await Promise.all(
   block.cards.map(async (card) => {
     const image = await getImage({src: card.image.src, width: Math.min(1280, card.image.src.width), format: 'webp', quality: 80})
+    // phones and 1x screens draw the tree under 800 px wide, so they get the smaller file (about 40% of the bytes)
+    const small = await getImage({src: card.image.src, width: Math.min(800, card.image.src.width), format: 'webp', quality: 80})
     const grow = mapFor(card.tag)
     if (!grow) throw new Error(`No growth map for ${card.tag}: run node scripts/growth-maps.mjs`)
     return {
@@ -29,6 +32,7 @@ const trees = await Promise.all(
       trunk: card.trunk ?? 0.5,
       aspect: +(card.image.src.width / card.image.src.height).toFixed(4),
       src: image.src,
+      small: small.src,
       grow,
     }
   }),
@@ -43,6 +47,8 @@ const first = trees[0]
       <img class="growth-fallback" alt="" data-growth-fallback />
       <div class="growth-intro">
         <h2 class="text-h2 font-medium">{block.heading}</h2>
+        {block.summary && <p class="mt-2 max-w-[22rem] text-muted">{block.summary}</p>}
+        {block.link && <Button href={block.link.href} label={block.link.label} class="mt-3" />}
       </div>
       <!-- What the screen shows, for sight; the list below says it all for screen readers -->
       <dl class="growth-facts growth-left" aria-hidden="true">
@@ -178,7 +184,7 @@ const first = trees[0]
     line-height: 0.75rem;
     letter-spacing: var(--text-label--letter-spacing);
     text-transform: uppercase;
-    color: var(--color-granite);
+    color: var(--color-muted); /* granite is 4.4:1 on sage, just under AA */
   }
   .growth-value {
     display: block;

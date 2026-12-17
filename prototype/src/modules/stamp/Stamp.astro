@@ -16,7 +16,7 @@ const [left, right] = block.words
   <div class="stamp-still grid-12 py-(--spacing-section)">
     <div class="content-cols flex items-center justify-center gap-3 md:gap-5">
       <p class="text-word">{left}</p>
-      <Img image={block.stamp} sizes="(min-width: 48rem) 272px, 30vw" class="w-[30vw] max-w-34 brightness-115 drop-shadow-sm" />
+      <Img image={block.stamp} sizes="(min-width: 48rem) 272px, 30vw" priority="low" class="w-[30vw] max-w-34 brightness-115 drop-shadow-sm" />
       <p class="text-word">{right}</p>
     </div>
   </div>
@@ -28,12 +28,12 @@ const [left, right] = block.words
         <p class="absolute top-0 left-0 text-word font-light whitespace-nowrap will-change-transform" data-stamp-word="left">{left}</p>
         <div class="absolute top-0 left-0 h-[671px] w-[507px] will-change-transform" data-stamp-card>
           <div class="absolute overflow-hidden bg-[#cfd3c4]" data-stamp-window>
-            <Img image={block.photo} sizes="520px" decorative class="absolute -top-1.5 -left-1.5 h-[calc(100%+24px)] w-[calc(100%+24px)] max-w-none object-cover object-[50%_40%] will-change-[filter,transform]" attrs={{'data-stamp-photo': ''}} />
+            <Img image={block.photo} sizes="520px" decorative priority="low" class="absolute -top-1.5 -left-1.5 h-[calc(100%+24px)] w-[calc(100%+24px)] max-w-none object-cover object-[50%_40%] will-change-[filter,transform]" attrs={{'data-stamp-photo': ''}} />
           </div>
           <div class="absolute top-0 left-0 h-[807px] w-[1209px] opacity-0 will-change-[transform,opacity]" data-stamp-people>
-            <Img image={block.people} sizes="1209px" decorative class="stamp-people block h-full w-full" />
+            <Img image={block.people} sizes="1209px" decorative priority="low" class="stamp-people block h-full w-full" />
           </div>
-          <Img image={block.stamp} sizes="520px" decorative class="absolute inset-0 h-full w-full opacity-0 brightness-115" attrs={{'data-stamp-texture': ''}} />
+          <Img image={block.stamp} sizes="520px" decorative priority="low" class="absolute inset-0 h-full w-full opacity-0 brightness-115" attrs={{'data-stamp-texture': ''}} />
         </div>
         <p class="absolute top-0 left-0 text-word font-light whitespace-nowrap will-change-transform" data-stamp-word="right">{right}</p>
       </div>

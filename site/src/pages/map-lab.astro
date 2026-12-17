@@ -25,6 +25,7 @@ if (!import.meta.env.DEV) return new Response(null, {status: 404})
     <script type="application/json" id="map-data" set:html={inlineJson({landmarks: standInLandmarks, strings: mapStrings('en')})} />
     <script>
       import {mountParkMap} from '@qpn/interactive-map'
+      import '@qpn/interactive-map/fonts.css'
       const {landmarks, strings} = JSON.parse(document.getElementById('map-data')!.textContent!)
       // window.__map: the mounted map, for trying focus(key) and destroy() from the console
       mountParkMap(document.getElementById('map')!, {landmarks, strings, dev: true}).then((map) => Object.assign(window, {__map: map}))

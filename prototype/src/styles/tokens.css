@@ -15,8 +15,8 @@
   /* Colour: ink on paper, green-led accents (style guide, Dec 15) */
   --color-paper: #fdfcf8;
   --color-ink: #0d0f0e;
-  --color-muted: rgb(13 15 14 / 0.55);
-  --color-faint: rgb(13 15 14 / 0.3);
+  --color-muted: rgb(13 15 14 / 0.64); /* AA for small text: 5.8:1 on paper, 5.4:1 on sage */
+  --color-faint: rgb(13 15 14 / 0.46); /* AA for large text (24px+): 3.2:1 on paper */
   --color-line: rgb(13 15 14 / 0.2);
   --color-granite: #6e6a63;
   /* Every stroke and divider: rules, list and card dividers, the nav's dotted connectors */
@@ -50,13 +50,15 @@
   --color-forest: #21281c;
   --color-shade: rgb(62 68 55 / 0.2);
 
-  /* Type: Haskoy only, never heavier than Medium */
+  /* Type: Haskoy only, never heavier than Medium. Ten sizes (Gabriel, Dec 17):
+     12, 14, 16, 20, 24, 32, 48, 64, 128, 160. 128 and 160 are display sizes for the
+     top and bottom of the page. Use these tokens; don't add sizes in between. */
   --font-sans: "Haskoy", system-ui, sans-serif;
   --font-weight-light: 300;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
 
-  --text-label: 0.6875rem; /* 11, uppercase labels */
+  --text-label: 0.75rem; /* 12, uppercase labels */
   --text-label--line-height: 1rem;
   --text-label--letter-spacing: 0.08em;
   --text-caption: 0.75rem; /* 12 */
@@ -65,9 +67,9 @@
   --text-small--line-height: 1.5rem;
   --text-body: 1rem; /* 16 */
   --text-body--line-height: 1.5rem;
-  --text-body-s: 0.9375rem; /* 15, explorer copy */
+  --text-body-s: 0.875rem; /* 14, explorer copy (same as small) */
   --text-body-s--line-height: 1.5rem;
-  --text-nav: 1.125rem; /* 18, name bar, team list */
+  --text-nav: 1rem; /* 16, name bar, team list */
   --text-nav--line-height: 1.5rem;
   --text-lead: 1.25rem; /* 20 */
   --text-lead--line-height: 2rem;
@@ -75,17 +77,17 @@
   --text-h3--line-height: 2rem;
   --text-h2: 2rem; /* 32 */
   --text-h2--line-height: 2.5rem;
-  --text-title: clamp(2rem, 3.1vw, 2.75rem); /* 44 */
+  --text-title: clamp(2rem, 3.35vw, 3rem); /* 48 */
   --text-title--line-height: 1.1;
   --text-title--letter-spacing: -0.02em;
-  --text-statement: clamp(1.75rem, 3.35vw, 3rem); /* 48 */
+  --text-statement: clamp(2rem, 3.35vw, 3rem); /* 48, 32 on phones */
   --text-statement--line-height: 1.17;
   --text-figure: clamp(3rem, 4.45vw, 4rem); /* 64 */
   --text-figure--line-height: 1;
   --text-figure--letter-spacing: -0.02em;
-  --text-word: clamp(1.75rem, 2.8vw, 2.5rem); /* 40, Trees / People */
+  --text-word: clamp(2rem, 3.35vw, 3rem); /* 48, Trees / People, footer line */
   --text-word--line-height: 1;
-  --text-hero: clamp(4rem, 11.1vw, 10rem); /* 160 */
+  --text-hero: clamp(4rem, 11.12vw, 10rem); /* 160 */
   --text-hero--line-height: 1;
 
   /* Layout */
@@ -103,9 +105,7 @@
     --spacing-margin: 1rem;
     --spacing-gutter: 1rem;
     --spacing-section: 4rem;
-    /* Fewer type sizes on phones (Gabriel, Dec 17): explorer copy joins small (15 to 14), and the
-       fluid display sizes land on steps (Footer.astro, Closing.astro) */
-    --text-body-s: 0.875rem;
+    /* Phones: explorer copy runs tighter; the fluid display sizes land on steps (Footer.astro, Closing.astro) */
     --text-body-s--line-height: 1.375rem;
   }
 }
