@@ -3,7 +3,8 @@
 // photo, which stays as the fallback. From lg up a staggered 2 by 2: the top row from the content
 // edge, the bottom row set to the right. Below lg one column, the cards alternating sides.
 // Cards slide in as they arrive (./materials.ts): the top row from the left, the bottom row from
-// the right; on phones they alternate.
+// the right; on phones they alternate. From lg up the cards also drift a little with the scroll,
+// the top row to the right and the bottom row to the left (initMaterialDrift).
 import Img from '../../components/Img.astro'
 import Rule from '../../components/Rule.astro'
 import Section from '../../components/Section.astro'
@@ -27,7 +28,7 @@ const columns = ['lg:col-start-2 lg:col-end-6', 'lg:col-start-6 lg:col-end-10', 
           data-from-desktop={i < 2 ? 'left' : 'right'}
           data-from-mobile={i % 2 ? 'right' : 'left'}
         >
-          <div class="flex h-full flex-col gap-2 bg-card p-2 text-ink">
+          <div class="flex h-full flex-col gap-2 bg-card p-2 text-ink" data-material-drift>
             <div class="material-model relative aspect-square overflow-hidden bg-model" data-material-model={card.model}>
               <Img image={card.image} sizes="(min-width: 64rem) 30vw, 28rem" class="material-photo absolute inset-0 h-full w-full object-cover" />
               <canvas class="absolute inset-0 h-full w-full" aria-hidden="true" />
@@ -67,7 +68,8 @@ const columns = ['lg:col-start-2 lg:col-end-6', 'lg:col-start-6 lg:col-end-10', 
 
 <script>
   import {initMaterialStage} from './material-stage'
-  import {initMaterialCards} from './materials'
+  import {initMaterialCards, initMaterialDrift} from './materials'
   initMaterialCards()
+  initMaterialDrift()
   initMaterialStage()
 </script>

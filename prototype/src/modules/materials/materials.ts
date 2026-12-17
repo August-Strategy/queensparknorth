@@ -26,3 +26,28 @@ export function initMaterialCards() {
     })
   })
 }
+
+// From lg up, a slow drift with the scroll: the top row moves right and the bottom row left, both
+// toward the centre, DRIFT px either side of where they sit, so they're in place as the section
+// is centred in the window. The scrub lags behind the scroll for a little inertia. It moves the
+// card's inner frame, so it never fights the slide-in on the card itself; the 3D views are drawn
+// into each card's own canvas, so they move with it. Off below lg and without motion.
+const DRIFT = 48
+const INERTIA = 1.1
+
+export function initMaterialDrift() {
+  if (!motionOk) return
+  const section = document.querySelector<HTMLElement>('[data-material-stage]')
+  const frames = gsap.utils.toArray<HTMLElement>('[data-material-drift]')
+  if (!section || !frames.length) return
+  gsap.matchMedia().add(DESKTOP, () => {
+    frames.forEach((frame, i) => {
+      const toward = i < 2 ? 1 : -1
+      gsap.fromTo(
+        frame,
+        {x: -toward * DRIFT},
+        {x: toward * DRIFT, ease: 'none', scrollTrigger: {trigger: section, start: 'top bottom', end: 'bottom top', scrub: INERTIA}},
+      )
+    })
+  })
+}
