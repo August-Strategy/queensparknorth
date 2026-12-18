@@ -67,8 +67,66 @@ export const modules: Module[] = [
     _type: 'gallery',
     _key: 'key-elements',
     navKey: 'the-park',
-    heading: 'Key elements',
-    images: [images.treeWalkFamily, images.heartTables, images.heartLawn, images.commemorative, images.kingEdward],
+    heading: 'The park you love, kept and made better.',
+    summary: 'The open lawns and the running loop stay. New places are fitted around what people already use.',
+    // Text from the park map's panels (design team deck, Nov 23) and the engagement summary.
+    // Public concerns first: the lawns and the running path (Gabriel, Dec 18).
+    cards: [
+      {
+        name: 'Open lawns',
+        place: 'flexible-lawn',
+        status: 'kept',
+        summary: 'The popular open lawns stay and are made more inviting. Restoration planting was cut by about a third to keep more lawn.',
+        image: images.understoryYear1,
+      },
+      {
+        name: 'Running path',
+        place: 'running-path',
+        status: 'kept',
+        summary: 'The loop around the park stays as one continuous path. Today it is loose gravel; the improved path runs through planting, with places to sit along the way.',
+        image: images.activeLoop,
+      },
+      {
+        name: 'Tree Walk',
+        place: 'tree-walk',
+        status: 'new',
+        summary: 'An elevated path that rises gently through the Learning Forest, shaped to pass the park’s large mature trees.',
+        facts: [
+          {value: '116 m', label: 'Length'},
+          {value: '2.7 m', label: 'Highest point'},
+          {value: '5%', label: 'Slope'},
+        ],
+        image: images.treeWalkFamily,
+      },
+      {
+        name: 'The Heart',
+        place: 'the-heart',
+        status: 'new',
+        summary: 'The centre of the park, where activity gathers, with planting pushing in to define the space.',
+        image: images.heartLawn,
+      },
+      {
+        name: 'Tree grove',
+        place: 'permeable-tree-grove',
+        status: 'new',
+        summary: 'Movable seating under the trees, on axis with the Heart, rearranged for the season, the time of day or the gathering.',
+        image: images.heartTables,
+      },
+      {
+        name: 'Commemorative Garden',
+        place: 'commemorative-garden',
+        status: 'new',
+        summary: 'A series of garden rooms for exploration and respite, with a rose garden and space for quiet reading.',
+        image: images.commemorative,
+      },
+      {
+        name: 'King Edward VII sculpture',
+        place: 'king-edward-vii-sculpture',
+        status: 'relocated',
+        summary: 'Moved from the centre to the southeast corner to make room for people in the Heart. The horse and plinth come down to grade, where people can get close.',
+        image: images.kingEdward,
+      },
+    ],
   },
   {_type: 'parkMap', _key: 'map', navKey: 'the-park', heading: 'Explore the park'},
   {
