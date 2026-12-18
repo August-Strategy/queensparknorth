@@ -175,11 +175,12 @@ export const modules: Module[] = [
     tone: 'night',
     navKey: 'made',
     heading: 'Materials',
-    // Where each material is used: our educated guesses from Shim-Sutcliffe's café materials
-    // palette (DRP, Nov 4 2026, in the Nov 23 deck). The client still has to confirm them (Dec 17).
+    // Stone: where each comes from, in the deck's own words (Stonework, p29, Nov 23 deck).
+    // Wood: where it's used, our educated guesses from Shim-Sutcliffe's café materials palette
+    // (DRP, Nov 4 2026, in the same deck). The client still has to confirm them (Dec 17).
     cards: [
-      {model: 'brick', image: images.brick, title: 'Brick & Terracotta', meta: 'Café and washroom walls'},
-      {model: 'clay', image: images.clay, title: 'Clay Pipes', meta: 'Repurposed as a screen wall at the café'},
+      {model: 'granite', image: images.granite, title: 'Granite', meta: 'From the Canadian Shield'},
+      {model: 'limestone', image: images.limestone, title: 'Limestone', meta: 'From Southern Ontario'},
       {model: 'clt', image: images.clt, title: 'Cross-laminated timber (CLT)', meta: 'Café roof and floor structure'},
       {model: 'fir', image: images.fir, title: 'Vertical Douglas Fir', meta: 'Café cladding and wooden details'},
     ],

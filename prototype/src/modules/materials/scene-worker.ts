@@ -1,7 +1,6 @@
-// Builds the brick and clay models off the page's main thread. Their procedural textures take
-// about a second and a half of number crunching between them; done here, the page keeps scrolling
-// while they cook. The scenes draw their textures on a 2D canvas, so a worker canvas stands in for
-// document.createElement('canvas'). The result goes back through ./scene-transfer.ts.
+// Builds the stone models off the page's main thread. Their broken geometry takes a few seconds of
+// number crunching between them; done here, the page keeps scrolling while they cook. (Scenes that
+// draw their textures on a 2D canvas get a worker canvas in place of document.createElement('canvas').) The result goes back through ./scene-transfer.ts.
 import * as THREE from 'three'
 import {pack} from './scene-transfer'
 
@@ -9,8 +8,8 @@ const scope = self as unknown as {document?: unknown; postMessage: (message: unk
 scope.document = {createElement: () => new OffscreenCanvas(1, 1)}
 
 const SCENES: Record<string, () => Promise<{build: () => unknown}>> = {
-  brick: () => import('./scenes/brick'),
-  clay: () => import('./scenes/clay'),
+  granite: () => import('./scenes/granite'),
+  limestone: () => import('./scenes/limestone'),
 }
 
 scope.onmessage = async (event: MessageEvent<{name: string}>) => {

@@ -128,7 +128,7 @@ export type SpeciesCardsModule = ModuleBase & {
 }
 
 /** The 3D material studies (modules/materials/scenes) */
-export type MaterialModel = 'brick' | 'clay' | 'clt' | 'fir'
+export type MaterialModel = 'granite' | 'limestone' | 'clt' | 'fir'
 
 export type MaterialGridModule = ModuleBase & {
   _type: 'materialGrid'

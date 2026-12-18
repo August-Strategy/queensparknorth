@@ -10,8 +10,8 @@
 // and goes back to the slow turn while the tip eases back. A sideways drag never scrolls the page,
 // and on touch a vertical swipe still does (touch-action: pan-y).
 //
-// Builds the scenes well before the section arrives (two and a half screens ahead). Brick and clay
-// carry heavy procedural textures, so they're built in a worker (./scene-worker.ts) and handed back
+// Builds the scenes well before the section arrives (two and a half screens ahead). Granite and
+// limestone break up dense geometry, so they're built in a worker (./scene-worker.ts) and handed back
 // ready to use; the wood scenes are quick and built here. Each scene's shaders are compiled and its
 // textures uploaded a frame at a time, and each card gets its first picture straight away, so by
 // the time the cards slide in the models are already there. Draws only while the section is on
@@ -34,15 +34,15 @@ type Spec = {
   shadow: number
 }
 
-const SCENES: Record<string, () => Promise<{build: () => Spec}>> = {
-  brick: () => import('./scenes/brick'),
-  clay: () => import('./scenes/clay'),
+const SCENES: Record<string, () => Promise<{build: () => Spec; material?: (data: unknown) => unknown}>> = {
+  granite: () => import('./scenes/granite'),
+  limestone: () => import('./scenes/limestone'),
   clt: () => import('./scenes/clt'),
   fir: () => import('./scenes/fir'),
 }
 
 /** Built in the worker, where the browser has one */
-const IN_WORKER = new Set(['brick', 'clay'])
+const IN_WORKER = new Set(['granite', 'limestone'])
 
 /** Slow turn, radians a second (about 5°) */
 const AUTO = 0.09
@@ -218,7 +218,7 @@ function mount(section: HTMLElement) {
     }
   }
 
-  // Brick and clay go to the worker as soon as building starts, so they cook while three loads
+  // Granite and limestone go to the worker as soon as building starts, so they cook while three loads
   const fromWorker = new Map<string, Promise<Packed>>()
   const startWorker = () => {
     if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return
@@ -277,7 +277,8 @@ function mount(section: HTMLElement) {
       const packed = fromWorker.get(card.name)
       try {
         if (!packed) throw new Error('No worker')
-        ;({spec, textures} = unpack(T, await packed))
+        const module = await load()
+        ;({spec, textures} = unpack(T, await packed, module.material))
       } catch {
         // No worker, or it couldn't build this one: build it here, as before
         spec = (await load()).build()
