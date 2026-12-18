@@ -5,7 +5,6 @@
 // slides the panel up to show a line or two about the place and, where the deck has them, its facts.
 // The slider stays put as the page scrolls; previous / next, drag and swipe move it (see <Carousel>).
 import Carousel from '../../components/Carousel.astro'
-import Icon from '../../components/Icon.astro'
 import Img from '../../components/Img.astro'
 import Section from '../../components/Section.astro'
 import {slideAttrs, slideGap} from '../../lib/carousel'
@@ -29,15 +28,14 @@ const statusLabel = {kept: 'Kept', new: 'New', relocated: 'Relocated'} as const
             <div class="ke-media absolute inset-0">
               <Img image={card.image} sizes="(min-width: 48rem) 31vw, 78vw" class="absolute inset-0 h-full w-full object-cover" attrs={{'data-carousel-parallax': ''}} />
             </div>
-            <div class="ke-panel absolute inset-x-3 bottom-3 bg-paper text-ink">
-              <span class="ke-status label">{statusLabel[card.status]}</span>
-              <h3 class="mt-2 pr-8 text-h6">
+            <div class="ke-panel absolute inset-x-2 bottom-2 bg-paper text-ink">
+              <span class="ke-status">{statusLabel[card.status]}</span>
+              <h3 class="mt-2 text-h6">
                 {/* The name is the button for the keyboard and screen readers; a tap anywhere on the card works too */}
                 <button type="button" class="ke-toggle text-left" aria-expanded="false" aria-controls={`ke-more-${i}`} data-ke-toggle>
                   {card.name}
                 </button>
               </h3>
-              <Icon name="plus" size={20} class="ke-plus absolute top-6 right-6" />
               <div class="ke-more" id={`ke-more-${i}`}>
                 <div class="min-h-0 overflow-hidden">
                   <p class="pt-2 text-body text-muted">{card.summary}</p>
@@ -62,16 +60,20 @@ const statusLabel = {kept: 'Kept', new: 'New', relocated: 'Relocated'} as const
 </Section>
 
 <style>
-  /* The panel: the map panel's paper and type, floating 12px in from the render's edges. Closed, only the tag and name show;
+  /* The panel: the map panel's paper and type, floating 8px in from the render's edges. Closed, only the tag and name show;
      the rest opens upward (grid rows 0fr to 1fr, so it grows to fit whatever the text needs). */
   .ke-panel {
     padding: 1.5rem;
   }
+  /* The status: a pill in the smallest size (12, Caption) on a soft sage wash */
   .ke-status {
     display: inline-block;
-    padding: 0.1875rem 0.5rem;
-    border: var(--rule-width) solid var(--color-granite);
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-sage-wash);
     color: var(--color-canopy);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
   }
   .ke-more {
     display: grid;
@@ -83,10 +85,6 @@ const statusLabel = {kept: 'Kept', new: 'New', relocated: 'Relocated'} as const
   }
   .ke-media {
     transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  :global(.ke-plus) {
-    pointer-events: none;
-    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .ke-fact {
     border-top: var(--rule-width) solid var(--color-canopy);
@@ -112,10 +110,6 @@ const statusLabel = {kept: 'Kept', new: 'New', relocated: 'Relocated'} as const
     opacity: 1;
     transition-delay: 0s, 0.1s;
   }
-  .ke-card[data-open] :global(.ke-plus),
-  .ke-card:has(.ke-toggle:focus-visible) :global(.ke-plus) {
-    transform: rotate(45deg);
-  }
   .ke-card[data-open] .ke-media,
   .ke-card:has(.ke-toggle:focus-visible) .ke-media {
     transform: scale(1.03);
@@ -126,9 +120,6 @@ const statusLabel = {kept: 'Kept', new: 'New', relocated: 'Relocated'} as const
       opacity: 1;
       transition-delay: 0s, 0.1s;
     }
-    .ke-card:hover :global(.ke-plus) {
-      transform: rotate(45deg);
-    }
     .ke-card:hover .ke-media {
       transform: scale(1.03);
     }
@@ -136,8 +127,7 @@ const statusLabel = {kept: 'Kept', new: 'New', relocated: 'Relocated'} as const
 
   @media (prefers-reduced-motion: reduce) {
     .ke-more,
-    .ke-media,
-    :global(.ke-plus) {
+    .ke-media {
       transition: none;
     }
   }
