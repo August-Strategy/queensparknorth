@@ -33,7 +33,7 @@ export const modules: Module[] = [
     _key: 'hero',
     image: images.treeWalkFamily,
     summary:
-      'Over 350 trees, some older than the park itself. The renewal of Queen’s Park North is planned around keeping them, caring for them and passing them on, so the park stays a shared place for the city.',
+      'Dedicated in 1860, Queen’s Park North is known for its mature canopy and as a place for civic life and demonstration. Its renewal is planned around keeping its 350+ trees, caring for them and passing them on, so the park stays a shared place for the city.',
   },
   {
     _type: 'stamp',
@@ -78,7 +78,7 @@ export const modules: Module[] = [
     anchor: 'the-trees',
     navKey: 'the-trees',
     heading: ['Over 350 trees.', 'Some older than the park.'],
-    body: 'Queen’s Park North opened in 1860, and some of its trees were already here. The plan starts from them. Where new things go, how big they are and how they are built were all shaped around the trees.',
+    body: 'Queen’s Park North was first dedicated in 1860, and some of its trees were already here. The plan starts from them. Where new things go, how big they are and how they are built were all shaped around the trees.',
     image: images.activeLoop,
   },
   {
@@ -91,7 +91,8 @@ export const modules: Module[] = [
     clip: {poster: images.arborist, loop: '/video/qpn-interview-loop-02-park-bench-man.mp4', name: 'Dana Whitfield', role: 'Consulting Arborist, Urban Forest Innovations'},
     figures: [
       {value: '350+', label: 'Trees in the park'},
-      {value: '1860', label: 'The year the park opened'},
+      // From JRS’s Winter Field Notes (Dec 2026); confirm with the City before launch
+      {value: '1860', label: 'Canada’s first municipal park'},
       {value: '15 yrs', label: 'For new understory to establish'},
     ],
   },
@@ -103,9 +104,10 @@ export const modules: Module[] = [
     heading: 'Species',
     // One card per scan from the client. relativeHeight: each tree's drawn height on the
     // client's sheets against the tallest (pin oak), as the sheets carry no scale bar.
-    // The client's own line (it was the first point of How the trees are protected)
-    summary: 'Arborists mapped every tree’s protection zone before anything new was placed.',
+    // From JRS's Winter Field Notes (Dec 2026), which the client forwarded as approved language
+    summary: 'LiDAR scans map each tree’s branches and canopy in three dimensions, so the design starts from what every tree needs.',
     link: {label: 'Tree preservation and planning', href: '/the-trees'},
+    credit: 'Scans by Zachary Mollica for Janet Rosenberg & Studio',
     cards: [
       {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T139', image: images.treeT139, relativeHeight: 0.989, trunk: 0.5072},
       {species: 'Red oak', botanicalName: 'Quercus rubra', tag: 'T314', image: images.treeT314, relativeHeight: 0.98, trunk: 0.5623},
@@ -223,6 +225,16 @@ export const modules: Module[] = [
         caption: 'City Council approved the plan for Queen’s Park North.',
       },
       {
+        // Status from JRS's Winter Field Notes (Dec 2026)
+        title: 'Design review',
+        date: 'Now',
+        year: '2026',
+        label: 'In progress',
+        image: images.treeWalkBoulders,
+        caption: 'The design is in review and development, guided by close study of each tree on site.',
+        current: true,
+      },
+      {
         title: 'Construction begins',
         date: 'Spring 2027',
         year: '2027',
@@ -268,6 +280,12 @@ export const modules: Module[] = [
           question: 'Are trees being cut down?',
           answer:
             'Arborists mapped every tree’s protection zone before anything new was placed. The café sits on a former plaza with no mature trees, and restoration planting was cut by about a third to keep the open lawns.',
+        },
+        {
+          // From JRS's Winter Field Notes (Dec 2026)
+          question: 'How do you know what each tree needs?',
+          answer:
+            'Arborists, urban forestry consultants and ecologists are studying the trees, among them some of Toronto’s largest specimen trees, with LiDAR scans, sonic tomography and other methods. What they learn guides the design, so the mature canopy is protected.',
         },
         {
           question: 'Why is the tree walk raised, and how high is it?',

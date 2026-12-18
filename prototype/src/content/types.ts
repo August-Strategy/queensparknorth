@@ -122,6 +122,8 @@ export type SpeciesCardsModule = ModuleBase & {
   /** One line under the heading, and a button to the page with more (growing trees) */
   summary?: string
   link?: {label: string; href: string}
+  /** Who made the scans; shown under the button when set */
+  credit?: string
   cards: SpeciesCard[]
 }
 
@@ -162,7 +164,16 @@ export type ClosingModule = ModuleBase & {
   heading: string
   /** The steps ahead, in order (dates as typed in Figma 177:345, placeholders until the client confirms).
       year, label, image and caption are only shown by the museum timeline (Figma 190:369). */
-  steps: {title: string; date?: string; year?: string; label?: string; image?: Image; caption?: string}[]
+  steps: {
+    title: string
+    date?: string
+    year?: string
+    label?: string
+    image?: Image
+    caption?: string
+    /** The step the project is at today: marked with a dot and aria-current */
+    current?: boolean
+  }[]
   /** How What's next is drawn: 'rail' (a track with a node per step, the default) or 'museum'
       (tall columns on hairlines, big years, a render and a caption each). A two-option field in
       Sanity later; in the prototype ?timeline=museum or ?timeline=rail overrides it for the visit. */
