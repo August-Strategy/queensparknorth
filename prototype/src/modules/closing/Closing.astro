@@ -29,10 +29,10 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
   <div class="grid-12" {...variant('rail')}>
     <div class="content-cols flex flex-col gap-6">
       <h2 class="text-h4" data-split>{block.heading}</h2>
-      <ol class="steps" data-reveal="stagger">
+      <ol class="steps" style={`--steps: ${block.steps.length}`} data-reveal="stagger">
         {
           block.steps.map((step) => (
-            <li class="step">
+            <li class="step" aria-current={step.current ? 'step' : undefined}>
               <span class="step-rail" aria-hidden="true">
                 <span class="step-node" />
                 <span class="step-track" />
@@ -56,7 +56,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
       {
         block.steps.map((step, i) => (
           <div {...slideAttrs(i, block.steps.length)} class="museum-col shrink-0 snap-start">
-            <article class="flex h-full flex-col" data-reveal="slide">
+            <article class="flex h-full flex-col" data-reveal="slide" aria-current={step.current ? 'step' : undefined}>
               <div class="flex flex-col gap-[5rem]">
                 {step.year && <p class:list={['museum-year', step.year.length > 4 && 'museum-year-long']} aria-hidden="true">{step.year}</p>}
                 <div class="flex flex-col gap-1">
@@ -70,7 +70,12 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
               </div>
               {(step.label || step.image || step.caption) && (
                 <div class="flex flex-col gap-2 pt-7">
-                  {step.label && <p class="text-small">{step.label}</p>}
+                  {step.label && (
+                    <p class="flex items-center gap-2 text-small">
+                      {step.current && <span class="now-dot" aria-hidden="true" />}
+                      {step.label}
+                    </p>
+                  )}
                   {step.image && (
                     <div class="h-[13.5rem] overflow-hidden bg-card-media">
                       <Img image={step.image} sizes="(min-width: 64rem) 344px, 82vw" class="museum-img h-full w-full object-cover" />
@@ -205,9 +210,29 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
     container: museum / inline-size;
   }
   @container museum (min-width: 78rem) {
-    .museum-col {
+    .museum-col:first-child:nth-last-child(-n + 4),
+    .museum-col:first-child:nth-last-child(-n + 4) ~ .museum-col {
       width: 25%;
     }
+  }
+  /* Five steps share the row once five columns of 19.5rem fit */
+  @container museum (min-width: 97.5rem) {
+    .museum-col:first-child:nth-last-child(5),
+    .museum-col:first-child:nth-last-child(5) ~ .museum-col {
+      width: 20%;
+    }
+  }
+  /* The step the project is at today: a moss dot before its label, its year a shade darker */
+  .now-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-moss-deep);
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--color-moss) 35%, transparent);
+  }
+  [aria-current='step'] .museum-year {
+    color: rgb(0 0 0 / 0.24);
   }
   /* The last column closes on a rule too, so the end of the row reads as an end */
   .museum-col:last-child {
@@ -254,6 +279,9 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
     margin-top: 0.25rem;
     background: var(--color-moss);
   }
+  .step[aria-current='step'] .step-node {
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--color-moss) 35%, transparent);
+  }
   .step:last-child .step-track {
     display: none;
   }
@@ -270,7 +298,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
   @media (min-width: 48rem) {
     .steps {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
     }
     .step {
       display: flex;
