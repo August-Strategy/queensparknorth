@@ -13,7 +13,7 @@ npm run build -w prototype
 - **8px grid:** Tailwind's spacing unit is 8px (`--spacing` in `src/styles/tokens.css`), so `p-1` is 8px and `py-12` is 96px. Line heights are multiples of 8 (4 for the smallest sizes).
 - **12 columns:** `.grid-12` lays out 12 columns between 32px margins with 24px gutters. Column 1 is the rail the sticky name + nav sit in, so from 1024px up every section's content starts at column 2 (`.content-cols`, `--content-start`). On desktop the rail is at least 10.5rem wide (`--rail`), so the longest nav label keeps about 80px of clear space before the content; the other 11 columns share the rest.
 - **Strokes:** every rule and divider is 0.5px granite (`--rule-width`, `--color-rule` in `tokens.css`, used by `.rule` / `<Rule>`), and so are the nav's dotted connectors. Button outlines and icons are separate.
-- **Tokens** (colour, type sizes, spacing, easing) live in `src/styles/tokens.css`. Components use them through Tailwind classes (`bg-stone`, `text-statement`, `py-(--spacing-section)`).
+- **Tokens** (colour, type sizes, spacing, easing) live in `src/styles/tokens.css` and mirror the Figma style guide: raw colours as `--qpn-*` (Figma "QPN raw values"), what each is for as `--color-*` (Figma "QPN theme"), and one `--text-*` token per Figma text style. Components use them through Tailwind classes (`bg-stone`, `text-h4`, `py-(--spacing-section)`) and never set their own size, line height or colour.
 
 ## Structure
 

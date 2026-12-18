@@ -24,9 +24,15 @@ const SETTINGS = {
   edge: 0.43, // living edge width
   speck: 0.25, // speckle
 }
-const GROWTH = [0.212, 0.255, 0.137] // canopy
-const SPECK = [0.37, 0.45, 0.27]
-const LIVING_EDGE = [0.55, 0.63, 0.43]
+// Colours come from the Figma "lichen" tokens (--color-lichen-*, tokens.css); these are the fallbacks
+const GROWTH = [0.212, 0.255, 0.137] // lichen/growth #364123
+const SPECK = [0.369, 0.451, 0.271] // lichen/speck #5e7345
+const LIVING_EDGE = [0.549, 0.631, 0.431] // lichen/living-edge #8ca16e
+/** A colour token from :root as 0–1 floats for the shader */
+const token = (name: string, fallback: number[]) => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return v ? rgb(hex(v)) : fallback
+}
 const MAX_DPR = 2
 
 const FRAG = `precision highp float;
@@ -115,9 +121,9 @@ function setupGL(): boolean {
   gl.uniform1f(U.rough, SETTINGS.rough)
   gl.uniform1f(U.edgeW, SETTINGS.edge)
   gl.uniform1f(U.speck, SETTINGS.speck)
-  gl.uniform3fv(U.growth, GROWTH)
-  gl.uniform3fv(U.speckC, SPECK)
-  gl.uniform3fv(U.edgeC, LIVING_EDGE)
+  gl.uniform3fv(U.growth, token('--color-lichen-growth', GROWTH))
+  gl.uniform3fv(U.speckC, token('--color-lichen-speck', SPECK))
+  gl.uniform3fv(U.edgeC, token('--color-lichen-living-edge', LIVING_EDGE))
   glCanvas.addEventListener('webglcontextlost', () => {
     fail()
     for (const it of items) rest(it)

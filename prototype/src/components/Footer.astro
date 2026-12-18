@@ -23,7 +23,8 @@ const widths = [800, 1600, 2400].filter((w) => w <= footer.background.src.width)
         alt=""
         widths={widths}
         sizes="100vw"
-        formats={['webp']}
+        formats={['avif']}
+        fallbackFormat="webp"
         loading="lazy"
         decoding="async"
         class="footer-tree-img"
@@ -36,7 +37,7 @@ const widths = [800, 1600, 2400].filter((w) => w <= footer.background.src.width)
   <div class="relative flex min-h-[max(100svh,44rem)] flex-col justify-between gap-16 px-(--spacing-margin) pt-7 pb-4 lg:gap-[19.5rem]">
     <div class="flex flex-col gap-10 lg:flex-row lg:gap-16">
       <div class="flex flex-col gap-3 lg:w-[37.625rem] lg:shrink-0" data-reveal>
-        <p class="text-h1 leading-[1.2]">{footer.closingLine}</p>
+        <p class="text-h1">{footer.closingLine}</p>
         <p class="max-w-[25rem] text-body text-paper/[0.64]">{footer.blurb}</p>
       </div>
 
@@ -130,12 +131,12 @@ const widths = [800, 1600, 2400].filter((w) => w <= footer.background.src.width)
   .footer-name {
     font-size: var(--text-display-xl);
     font-weight: var(--font-weight-light);
-    letter-spacing: -0.01em;
+    letter-spacing: var(--text-display-xl--letter-spacing, 0);
   }
   /* Phones: on the 32px step rather than in between */
   @media (max-width: 47.99rem) {
     .footer-name {
-      font-size: 2rem;
+      font-size: var(--text-h4);
     }
   }
   .footer-rule {

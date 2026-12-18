@@ -70,13 +70,13 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
               </div>
               {(step.label || step.image || step.caption) && (
                 <div class="flex flex-col gap-2 pt-7">
-                  {step.label && <p class="text-small leading-[1.25rem]">{step.label}</p>}
+                  {step.label && <p class="text-small">{step.label}</p>}
                   {step.image && (
                     <div class="h-[13.5rem] overflow-hidden bg-card-media">
                       <Img image={step.image} sizes="(min-width: 64rem) 344px, 82vw" class="museum-img h-full w-full object-cover" />
                     </div>
                   )}
-                  {step.caption && <p class="text-small leading-[1.375rem] text-muted">{step.caption}</p>}
+                  {step.caption && <p class="text-small text-muted">{step.caption}</p>}
                 </div>
               )}
             </article>
@@ -112,7 +112,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
                 </h4>
                 <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} class="faq-panel" data-closed={i === 0 ? undefined : ''} inert={i !== 0}>
                   <div class="overflow-hidden">
-                    <p class="pb-3 text-small max-md:leading-[1.375rem]">{item.answer}</p>
+                    <p class="pb-3 text-small">{item.answer}</p>
                   </div>
                 </div>
               </li>
@@ -139,7 +139,7 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
                   <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span class="text-small">{post.date}</span>
                     <span class="flex items-center gap-2">
-                      <span class="flex-1 text-body-lg leading-[1.75rem] decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
+                      <span class="flex-1 text-body-lg decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
                       <Icon name="arrow-up-right" size={16} class="shrink-0 transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </span>
                   </span>
@@ -172,8 +172,8 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
   .museum-year {
     font-size: var(--text-display-l);
     font-weight: var(--font-weight-light);
-    line-height: 1;
-    letter-spacing: -0.02em;
+    line-height: var(--text-display-l--line-height);
+    letter-spacing: var(--text-display-l--letter-spacing);
     white-space: nowrap;
     color: rgb(0 0 0 / 0.12);
   }
@@ -214,8 +214,8 @@ const restWords = (title: string) => title.split(' ').slice(1).join(' ')
     border-right: var(--rule-width) solid var(--color-rule);
   }
   .museum-title {
-    font-size: 2rem;
-    line-height: 2.5rem;
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
     min-height: 5rem;
   }
   .museum-img {

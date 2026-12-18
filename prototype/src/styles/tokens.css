@@ -9,46 +9,99 @@
   Column 1 is the rail the sticky name + nav sit in, so from lg up every section's
   content starts at column 2 (.content-cols).
 */
-@theme {
+/*
+  Colour mirrors the Figma style guide (file 2TqdlluWui0M7Qsl7lBcoM, Style guide page), which keeps
+  two variable collections:
+  - "QPN raw values" (palette, neutral, green, alpha): every colour the brand owns, below as --qpn-*.
+    They make no Tailwind classes on purpose; components never use them directly.
+  - "QPN theme" (text, surface, line, marker, lichen, timeline): what each colour is FOR, as
+    --color-* in @theme, so they make the classes (bg-paper, text-muted, border-rule...).
+  Change a colour in Figma, change the same name here. Names: Figma "palette/Pale lichen" is
+  --qpn-pale-lichen; Figma "surface/sage-wash" is --color-sage-wash.
+*/
+:root {
+  /* palette */
+  --qpn-deep-canopy: #222a12;
+  --qpn-canopy: #364123;
+  --qpn-sage: #8a9d76;
+  --qpn-pale-lichen: #e7ecc3;
+  --qpn-linen: #f4efe4;
+  --qpn-paper: #fdfcf8;
+  --qpn-pebble: #a6a498;
+  --qpn-rust: #814110;
+  --qpn-ink: #0d0f0e;
+  --qpn-bark: #554333;
+  --qpn-pond: #78afb6;
+  --qpn-blossom: #eecde3;
+  /* neutral */
+  --qpn-granite: #6e6a63;
+  --qpn-stone: #d6d4cb;
+  --qpn-sage-wash: #e7eadd;
+  --qpn-night: #141414;
+  --qpn-forest: #21281c;
+  --qpn-white: #ffffff;
+  --qpn-sheet: #f8f6f0;
+  --qpn-panel: #f4f4f1;
+  --qpn-card-media: #f0f0f0;
+  --qpn-model: #eeede8;
+  /* green */
+  --qpn-moss: #7d9c56;
+  --qpn-moss-deep: #5f7346;
+  --qpn-lichen-speck: #5e7345;
+  --qpn-lichen-edge: #8ca16e;
+  /* alpha */
+  --qpn-ink-64: rgb(13 15 14 / 0.64);
+  --qpn-ink-46: rgb(13 15 14 / 0.46);
+  --qpn-ink-20: rgb(13 15 14 / 0.2);
+  --qpn-panel-50: rgb(244 244 241 / 0.5);
+}
+
+/* static: every token is written out, including ones only scripts read (lichen.ts) */
+@theme static {
   --spacing: 0.5rem;
 
-  /* Colour: ink on paper, green-led accents (style guide, Dec 15) */
-  --color-paper: #fdfcf8;
-  --color-ink: #0d0f0e;
-  --color-muted: rgb(13 15 14 / 0.64); /* AA for small text: 5.8:1 on paper, 5.4:1 on sage */
-  --color-faint: rgb(13 15 14 / 0.46); /* AA for large text (24px+): 3.2:1 on paper */
-  --color-line: rgb(13 15 14 / 0.2);
-  --color-granite: #6e6a63;
-  /* Every stroke and divider: rules, list and card dividers, the nav's dotted connectors */
-  --color-rule: var(--color-granite);
+  /* text */
+  --color-ink: var(--qpn-ink);
+  --color-muted: var(--qpn-ink-64); /* AA for small text: 5.8:1 on paper, 5.4:1 on sage */
+  --color-faint: var(--qpn-ink-46); /* AA for large text (24px+): 3.2:1 on paper */
+  --color-night-ink: var(--qpn-panel);
+  --color-night-muted: var(--qpn-panel-50);
+  /* surface */
+  --color-paper: var(--qpn-paper);
+  --color-stone: var(--qpn-stone);
+  --color-sage-wash: var(--qpn-sage-wash);
+  --color-night: var(--qpn-night);
+  --color-forest: var(--qpn-forest); /* the footer: a deep green under the darkened tree */
+  --color-card: var(--qpn-white);
+  --color-sheet: var(--qpn-sheet); /* the tree cards: a warmer paper, so the card reads off-white on sage */
+  --color-panel: var(--qpn-panel); /* small cards on paper: the update cards */
+  --color-card-media: var(--qpn-card-media);
+  --color-model: var(--qpn-model); /* behind the 3D material models: calm on paper and on night */
+  /* line: every stroke and divider (rules, list and card dividers, the nav's dotted connectors) */
+  --color-line: var(--qpn-ink-20);
+  --color-rule: var(--qpn-granite);
+  /* marker: the nav markers */
+  --color-canopy: var(--qpn-canopy);
+  --color-sage: var(--qpn-sage);
+  --color-rust: var(--qpn-rust);
+  --color-granite: var(--qpn-granite);
+  --color-pebble: var(--qpn-pebble);
+  /* lichen: the outlined buttons' hover growth (lichen.ts reads these) */
+  --color-lichen-growth: var(--qpn-canopy);
+  --color-lichen-speck: var(--qpn-lichen-speck);
+  --color-lichen-living-edge: var(--qpn-lichen-edge);
+  /* timeline: the What's next track and its nodes */
+  --color-moss: var(--qpn-moss);
+  --color-moss-deep: var(--qpn-moss-deep);
+
+  /* Not in the Figma variables yet (code only) */
+  --color-shade: rgb(62 68 55 / 0.2); /* the hero image's multiply wash */
+
   --rule-width: 0.5px;
   --render-contrast: 1.15; /* the lift every deck render gets (img[data-render], global.css) */
   /* Where the sticky nav rail sits once it locks, and where pinned stages put their top rule,
      so the two line up (What we heard): the name bar, then breathing room */
   --sticky-top: 7rem;
-  --color-card: #ffffff;
-  --color-sheet: #f8f6f0; /* the tree cards: a warmer paper, so the card reads off-white on sage */
-  --color-card-media: #f0f0f0;
-  --color-model: #eeede8; /* behind the 3D material models: a calm neutral on paper and on night */
-  /* Section tones */
-  --color-stone: #d6d4cb;
-  --color-sage-wash: #e7eadd;
-  --color-night: #141414;
-  --color-night-ink: #f4f4f1;
-  --color-night-muted: rgb(244 244 241 / 0.5);
-  /* Nav markers (brand palette, Figma 73:746) */
-  --color-canopy: #364123;
-  --color-sage: #8a9d76;
-  --color-rust: #814110;
-  --color-pebble: #a6a498;
-  /* The What's next timeline: a moss track with deeper nodes (Figma 177:345) */
-  --color-moss: #7d9c56;
-  --color-moss-deep: #5f7346;
-  /* Small cards on paper: the update cards (Figma neutral/paper) */
-  --color-panel: #f4f4f1;
-  /* The footer: a deep green under the darkened tree */
-  --color-forest: #21281c;
-  --color-shade: rgb(62 68 55 / 0.2);
 
   /* Type: Haskoy only, never heavier than Medium. Ten sizes (Gabriel, Dec 17):
      12, 14, 16, 20, 24, 32, 48, 64, 128, 160. 128 and 160 are display sizes for the
@@ -91,6 +144,7 @@
   --text-display-l--letter-spacing: -0.02em;
   --text-display-xl: clamp(4rem, 11.12vw, 10rem); /* 160, Light */
   --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: 0;
 
   /* Layout */
   --spacing-margin: 2rem; /* 32, page margin */

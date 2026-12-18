@@ -8,7 +8,9 @@ import {gsap, motionOk, ScrollTrigger} from '../lib/motion'
 export function initHeader() {
   const header = document.querySelector<HTMLElement>('[data-header]')
   const hero = document.querySelector<HTMLElement>('[data-hero]')
-  if (!header || !hero) return
+  // A page without a hero (the style guide) pins the bar from the start
+  const pinned = header?.dataset.pinned !== undefined
+  if (!header || (!hero && !pinned)) return
 
   const words = header.querySelectorAll('[data-header-word]')
   const dots = header.querySelectorAll('[data-header-dot]')
@@ -49,7 +51,7 @@ export function initHeader() {
   const nav = header.querySelector<HTMLElement>('[data-header-nav]')
   const depth = () => Math.max(header.offsetHeight, nav?.offsetParent ? nav.offsetTop + nav.offsetHeight : 0)
   const follow = () => {
-    let y = Math.max(0, hero.getBoundingClientRect().bottom)
+    let y = hero ? Math.max(0, hero.getBoundingClientRect().bottom) : 0
     if (footer) y = Math.min(y, footer.getBoundingClientRect().top - depth() - footerGap())
     gsap.set(header, {y})
     tone(y)
@@ -88,7 +90,8 @@ export function initHeader() {
   follow()
   gsap.ticker.add(follow)
   // Appears once the second section's top edge reaches the middle of the screen
-  ScrollTrigger.create({trigger: hero, start: 'bottom 50%', onEnter: show, onLeaveBack: hide})
+  if (hero) ScrollTrigger.create({trigger: hero, start: 'bottom 50%', onEnter: show, onLeaveBack: hide})
+  else show()
 
   // The current nav item
   // (the phone menu's links too, so it can mark the section in view)

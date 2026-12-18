@@ -9,13 +9,19 @@ import Rule from './Rule.astro'
 import type {SiteSettings} from '../content/types'
 import {markerBg} from '../lib/markers'
 
-type Props = {settings: SiteSettings}
-const {settings} = Astro.props
+type Props = {
+  settings: SiteSettings
+  /** Pages without a hero (the style guide): the bar shows from the start and stays put */
+  pinned?: boolean
+  /** Where the name links: the top of the page by default */
+  homeHref?: string
+}
+const {settings, pinned = false, homeHref = '#top'} = Astro.props
 const words = settings.name.split(' ')
 ---
 
-<header class="site-header pointer-events-none fixed inset-x-0 top-0 z-40" data-header data-state="hidden" data-theme="light" inert>
-  <a href="#top" class="relative pointer-events-auto flex justify-between px-(--spacing-margin) pt-3 pb-2 text-body leading-none max-lg:pr-[calc(var(--spacing-margin)+2.75rem)]" aria-label={settings.name}>
+<header class="site-header pointer-events-none fixed inset-x-0 top-0 z-40" data-header data-state={pinned ? 'shown' : 'hidden'} data-pinned={pinned ? '' : undefined} data-theme="light" inert={!pinned}>
+  <a href={homeHref} class="relative pointer-events-auto flex justify-between px-(--spacing-margin) pt-3 pb-2 text-body leading-none max-lg:pr-[calc(var(--spacing-margin)+2.75rem)]" aria-label={settings.name}>
     {
       words.map((word) => (
         <span class="relative block pb-0.5" aria-hidden="true" data-header-word>
