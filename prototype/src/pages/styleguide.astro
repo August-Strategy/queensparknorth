@@ -1,0 +1,464 @@
+---
+// The style guide: every token in src/styles/tokens.css, drawn with the token itself, in the
+// homepage's layout (name bar, the rail with the contents, content from column 2). The lists come
+// from tokens.css (styleguide/tokens.ts), so the page can't drift from the code; the Figma names
+// are the same (raw colours "QPN raw values", theme colours "QPN theme", one --text-* per text style).
+import Button from '../components/Button.astro'
+import Icon from '../components/Icon.astro'
+import Rule from '../components/Rule.astro'
+import {settings} from '../content/home'
+import type {IconName, NavItem} from '../content/types'
+import Base from '../layouts/Base.astro'
+import {markerBg} from '../lib/markers'
+import StyleguideNav from '../styleguide/StyleguideNav.astro'
+import {eases, fonts, other, phone, rawColours, spacing, themeColours, typeScale} from '../styleguide/tokens'
+
+const words = settings.name.split(' ')
+const markers: NavItem['marker'][] = ['canopy', 'sage', 'rust', 'granite', 'pebble']
+const sections = [
+  {id: 'palette', label: 'Palette'},
+  {id: 'theme', label: 'Theme colours'},
+  {id: 'type', label: 'Type'},
+  {id: 'spacing', label: 'Spacing and grid'},
+  {id: 'lines', label: 'Lines and markers'},
+  {id: 'buttons', label: 'Buttons and icons'},
+  {id: 'tones', label: 'Section tones'},
+  {id: 'motion', label: 'Motion'},
+  {id: 'other', label: 'Other tokens'},
+]
+const nav = sections.map((s, i) => ({href: `#${s.id}`, label: s.label, marker: markers[i % markers.length]}))
+
+const icons: IconName[] = ['arrow-right', 'arrow-up', 'arrow-down', 'arrow-up-right', 'arrow-down-right', 'arrows-horizontal', 'loop-left', 'play', 'volume-up', 'volume-mute']
+const tones = [
+  {name: 'paper', token: '--color-paper', text: '--color-ink'},
+  {name: 'stone', token: '--color-stone', text: '--color-ink'},
+  {name: 'sage', token: '--color-sage-wash', text: '--color-ink'},
+  {name: 'night', token: '--color-night', text: '--color-night-ink'},
+]
+// The 8px grid: Tailwind's spacing unit is one step, so p-1 = 8px
+const steps = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16]
+// Theme colours that are text, so their sample is type rather than a fill
+const textGroup = 'text'
+const label = (name: string) => name.replace(/^--(qpn|color)-/, '')
+const pretty = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+// A Tailwind class each theme colour makes, as an example
+const classFor = (group: string, name: string) => (group === textGroup ? `text-${label(name)}` : group === 'line' ? `border-${label(name)}` : `bg-${label(name)}`)
+---
+
+<Base title={`Style guide · ${settings.name}`} description="Every colour, type style and token in the Queen’s Park North prototype.">
+  <header class="fixed inset-x-0 top-0 z-40 bg-paper">
+    <a href="/" class="flex justify-between px-(--spacing-margin) pt-3 pb-2 text-body leading-none" aria-label={`${settings.name}, homepage`}>
+      {words.map((word) => <span aria-hidden="true">{word}</span>)}
+    </a>
+  </header>
+
+  <div class="grid-12 overflow-x-clip pt-(--sticky-top) pb-(--spacing-section)">
+    <aside class="relative z-10 col-span-full pb-6 lg:col-span-1 lg:pb-0">
+      <StyleguideNav items={nav} />
+    </aside>
+
+    <main id="main" class="content-cols flex flex-col gap-y-(--spacing-section)">
+      <div class="flex flex-col gap-3">
+        <p class="label text-muted">Prototype · /styleguide</p>
+        <h1 class="text-display-m font-light">Style guide</h1>
+        <p class="max-w-[40rem] text-body-lg text-muted">
+          Every token in <code>src/styles/tokens.css</code>, drawn with the token itself. Names match the Figma style guide: raw colours are the
+          “QPN raw values” collection, theme colours are “QPN theme”, and each type size is one Figma text style. Change a value in tokens.css and this page follows.
+        </p>
+      </div>
+
+      <!-- Palette -->
+      <section id="palette" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="palette-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">01</span><h2 id="palette-h" class="text-h4">Palette</h2></div>
+        <p class="sg-intro">Every colour the brand owns, as <code>--qpn-*</code> (Figma “QPN raw values”). They make no Tailwind classes on purpose: components use the theme colours below.</p>
+        {
+          rawColours.map((group) => (
+            <div class="flex flex-col gap-2">
+              <h3 class="text-body uppercase">{pretty(group.name)}</h3>
+              <ul class="grid grid-cols-2 gap-gutter md:grid-cols-4 xl:grid-cols-6">
+                {group.items.map((t) => (
+                  <li class="flex flex-col gap-1">
+                    <span class="swatch" style={`--c: var(${t.name})`} />
+                    <span class="text-small">{pretty(label(t.name).replace(/-/g, ' '))}</span>
+                    <code class="text-caption text-muted">{t.name}</code>
+                    <code class="text-caption text-muted">{t.value}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <!-- Theme colours -->
+      <section id="theme" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="theme-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">02</span><h2 id="theme-h" class="text-h4">Theme colours</h2></div>
+        <p class="sg-intro">What each colour is for, as <code>--color-*</code> (Figma “QPN theme”). These make the Tailwind classes: <code>bg-paper</code>, <code>text-muted</code>, <code>border-line</code>.</p>
+        {
+          themeColours.map((group) => (
+            <div class="flex flex-col gap-2">
+              <h3 class="text-body uppercase">{pretty(group.name)}</h3>
+              <ul class="flex flex-col">
+                {group.items.map((t) => (
+                  <li class="relative grid grid-cols-[4rem_1fr] items-center gap-x-gutter gap-y-0.5 py-1.5 md:grid-cols-[4rem_minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)]">
+                    <Rule class="absolute inset-x-0 top-0" />
+                    {group.name === textGroup || t.name.includes('night-') ? (
+                      <span class={`flex h-5 items-center justify-center rounded-[1px] text-h6 ${t.name.includes('night-') ? 'bg-night' : 'bg-paper ring-[0.5px] ring-line'}`} style={`color: var(${t.name})`}>
+                        Aa
+                      </span>
+                    ) : (
+                      <span class="swatch h-5! aspect-auto!" style={`--c: var(${t.name})`} />
+                    )}
+                    <span class="flex flex-col">
+                      <span class="text-small">{label(t.name)}</span>
+                      <code class="text-caption text-muted">{t.name}</code>
+                    </span>
+                    <span class="col-start-2 flex flex-col md:col-start-auto">
+                      <code class="text-caption">{t.raw ?? 'code only'}</code>
+                      <code class="text-caption text-muted">{t.resolved}</code>
+                    </span>
+                    <span class="col-start-2 flex flex-col md:col-start-auto">
+                      <code class="text-caption">{classFor(group.name, t.name)}</code>
+                      {t.note && <span class="text-caption text-muted">{t.note}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <!-- Type -->
+      <section id="type" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="type-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">03</span><h2 id="type-h" class="text-h4">Type</h2></div>
+        <p class="sg-intro">
+          One typeface, Haskoy, never heavier than Regular. Light only for the display sizes. One <code>--text-*</code> token per Figma text style; use the class
+          (<code>text-h4</code>), never a size in between. Sizes on the right are measured live at this screen width.
+        </p>
+        <ul class="flex flex-col gap-2">
+          {
+            fonts.map((t) => (
+              <li class="flex flex-wrap items-baseline gap-x-3">
+                <code class="text-caption">{t.name}</code>
+                <code class="text-caption text-muted">{t.value}</code>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="flex flex-col">
+          {
+            [...typeScale].reverse().map((t) => (
+              <li class="relative grid gap-x-gutter gap-y-1 py-3 md:grid-cols-[minmax(0,1fr)_14rem]">
+                <Rule class="absolute inset-x-0 top-0" />
+                <p
+                  class:list={['min-w-0 overflow-hidden text-ellipsis', t.upper && 'uppercase', t.light ? 'font-light' : 'font-normal']}
+                  style={`font-size: var(${t.name}); line-height: var(${t.name}--line-height, normal); letter-spacing: var(${t.name}--letter-spacing, normal)`}
+                  data-sg-measure
+                >
+                  {t.key.startsWith('display') ? 'Queen’s Park' : t.key.startsWith('h') ? 'A park for the city' : 'Trees, people and the city meet at the north end of the park.'}
+                </p>
+                <dl class="grid grid-cols-[auto_1fr] content-start gap-x-2 text-caption">
+                  <dt class="text-muted">Class</dt>
+                  <dd><code>text-{t.key}</code>{t.upper && <code> (.label)</code>}</dd>
+                  <dt class="text-muted">Figma</dt>
+                  <dd>{t.note ?? '—'}{t.light && ', Light'}</dd>
+                  <dt class="text-muted">Size</dt>
+                  <dd><code>{t.size}</code></dd>
+                  <dt class="text-muted">Leading</dt>
+                  <dd><code>{t.lineHeight ?? 'normal'}</code></dd>
+                  {t.letterSpacing && (<><dt class="text-muted">Tracking</dt><dd><code>{t.letterSpacing}</code></dd></>)}
+                  <dt class="text-muted">Now</dt>
+                  <dd><code data-sg-computed>…</code></dd>
+                </dl>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- Spacing and grid -->
+      <section id="spacing" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="spacing-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">04</span><h2 id="spacing-h" class="text-h4">Spacing and grid</h2></div>
+        <p class="sg-intro">An 8px grid: Tailwind’s spacing unit is one step (<code>--spacing</code>), so <code>p-1</code> is 8px and <code>py-12</code> is 96px. Half steps are for hairline details only.</p>
+        <ul class="flex flex-col gap-1">
+          {
+            steps.map((n) => (
+              <li class="grid grid-cols-[4rem_4rem_1fr] items-center gap-x-gutter text-caption">
+                <code>{n}</code>
+                <span class="text-muted">{n * 8}px</span>
+                <span class="h-1 bg-sage" style={`width: calc(var(--spacing) * ${n})`} />
+              </li>
+            ))
+          }
+        </ul>
+        <h3 class="text-body uppercase">Layout</h3>
+        <ul class="flex flex-col">
+          {
+            spacing
+              .filter((t) => t.name !== '--spacing')
+              .map((t) => (
+                <li class="relative grid grid-cols-[minmax(0,12rem)_1fr] gap-x-gutter gap-y-1 py-1.5 text-caption md:grid-cols-[minmax(0,12rem)_8rem_8rem_1fr]">
+                  <Rule class="absolute inset-x-0 top-0" />
+                  <code>{t.name}</code>
+                  <span>
+                    <span class="text-muted">Desktop </span>
+                    <code>{t.value}</code>
+                  </span>
+                  <span class="col-start-2 md:col-start-auto">
+                    <span class="text-muted">Phone </span>
+                    <code>{phone[t.name] ?? t.value}</code>
+                  </span>
+                  <span class="col-start-2 text-muted md:col-start-auto">{t.note}</span>
+                </li>
+              ))
+          }
+        </ul>
+        <h3 class="text-body uppercase">12 columns</h3>
+        <p class="sg-intro">
+          <code>.grid-12</code> lays out 12 columns between the page margins. From 1024px up column 1 is the rail (<code>--rail</code>, at least 10.5rem) that holds the nav, and every
+          section’s content starts at column 2 (<code>.content-cols</code>). This is the page’s own grid, edge to edge:
+        </p>
+        <!-- The page's own grid, edge to edge, so the rail lines up with the nav -->
+        <div class="sg-bleed grid-12 h-30" aria-hidden="true">
+          {Array.from({length: 12}, (_, i) => <span class={`flex items-end p-1 text-caption ${i === 0 ? 'bg-sage/40' : 'bg-sage-wash'}`}>{i === 0 ? 'rail' : i + 1}</span>)}
+        </div>
+        <p class="text-caption text-muted" data-sg-grid>…</p>
+      </section>
+
+      <!-- Lines and markers -->
+      <section id="lines" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="lines-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">05</span><h2 id="lines-h" class="text-h4">Lines and markers</h2></div>
+        <p class="sg-intro">One stroke everywhere: <code>--rule-width</code> in <code>--color-rule</code>, through <code>.rule</code> / <code>&lt;Rule&gt;</code>. The nav’s dotted connectors use the same.</p>
+        <div class="grid gap-gutter md:grid-cols-3">
+          <div class="flex flex-col gap-2">
+            <h3 class="text-body uppercase">Rule</h3>
+            <Rule />
+            <code class="text-caption text-muted">&lt;Rule /&gt; · .rule</code>
+          </div>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-body uppercase">Line</h3>
+            <span class="block border-t-[0.5px] border-line" />
+            <code class="text-caption text-muted">border-line (dividers)</code>
+          </div>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-body uppercase">Connector</h3>
+            <svg width="1" height="24" viewBox="0 0 1 24" class="ml-0.5 overflow-visible" aria-hidden="true">
+              <line x1="0.5" y1="0" x2="0.5" y2="24" stroke-dasharray="1 2" style="stroke: var(--color-rule); stroke-width: var(--rule-width)" />
+            </svg>
+            <code class="text-caption text-muted">nav, dotted 1 2</code>
+          </div>
+        </div>
+        <h3 class="text-body uppercase">Nav markers</h3>
+        <ul class="flex flex-wrap gap-x-6 gap-y-2">
+          {
+            settings.nav.map((item) => (
+              <li class="flex items-center gap-1 text-small">
+                <span class={`size-1 rounded-full ${markerBg[item.marker]}`} />
+                {item.label}
+                <code class="text-caption text-muted">{markerBg[item.marker]}</code>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- Buttons and icons -->
+      <section id="buttons" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="buttons-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">06</span><h2 id="buttons-h" class="text-h4">Buttons and icons</h2></div>
+        <p class="sg-intro">Sharp corners, uppercase label, arrow on the right (Figma 157:108). The outlined button grows lichen on hover; the text button is the low-emphasis one.</p>
+        <div class="grid gap-gutter md:grid-cols-2">
+          <div class="flex flex-col items-start gap-3 bg-paper p-4 ring-[0.5px] ring-line">
+            <Button href="#buttons" label="Secondary" />
+            <Button href="#buttons" label="Text" variant="text" />
+            <code class="text-caption text-muted">&lt;Button /&gt; · variant="text"</code>
+          </div>
+          <div class="tone-night flex flex-col items-start gap-3 p-4">
+            <Button href="#buttons" label="Secondary" />
+            <Button href="#buttons" label="Text" variant="text" />
+            <code class="text-caption text-night-muted">on tone-night</code>
+          </div>
+        </div>
+        <h3 class="text-body uppercase">Icons</h3>
+        <ul class="grid grid-cols-2 gap-gutter sm:grid-cols-3 md:grid-cols-5">
+          {
+            icons.map((name) => (
+              <li class="flex flex-col items-start gap-1.5 pt-1.5">
+                <Icon name={name} size={24} />
+                <code class="text-caption text-muted">{name}</code>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="text-caption text-muted">Line icons on a 24 grid, 1.25 stroke, drawn as strokes so they can trim-path in (<code>&lt;Icon name draw /&gt;</code>).</p>
+      </section>
+
+      <!-- Tones -->
+      <section id="tones" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="tones-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">07</span><h2 id="tones-h" class="text-h4">Section tones</h2></div>
+        <p class="sg-intro">The backgrounds a section can take (<code>&lt;Section tone&gt;</code>); the text inside picks up its colour.</p>
+        <ul class="grid gap-gutter sm:grid-cols-2 xl:grid-cols-4">
+          {
+            tones.map((t) => (
+              <li class={`tone-${t.name} flex aspect-[4/3] flex-col justify-between p-3 ${t.name === 'paper' ? 'ring-[0.5px] ring-line' : ''}`}>
+                <span class="text-h4">{pretty(t.name)}</span>
+                <span class="flex flex-col">
+                  <code class="text-caption">.tone-{t.name}</code>
+                  <code class="text-caption opacity-70">{t.token} · {t.text}</code>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- Motion -->
+      <section id="motion" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="motion-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">08</span><h2 id="motion-h" class="text-h4">Motion</h2></div>
+        <p class="sg-intro">Two easings, for transitions in CSS (<code>ease-(--ease-out-soft)</code>). Scripted motion is GSAP; it runs only when <code>html.motion</code> is set, so reduced motion and no JavaScript show the finished layout.</p>
+        <ul class="grid gap-gutter md:grid-cols-2">
+          {
+            eases.map((e) => {
+              const [x1, y1, x2, y2] = e.points
+              const p = (x: number, y: number) => `${x * 100} ${100 - y * 100}`
+              return (
+                <li class="flex flex-col gap-2">
+                  <svg viewBox="-4 -4 108 108" class="w-30 overflow-visible" aria-hidden="true">
+                    <rect x="0" y="0" width="100" height="100" fill="none" style="stroke: var(--color-line); stroke-width: 0.5" />
+                    <path d={`M${p(0, 0)} C${p(x1, y1)} ${p(x2, y2)} ${p(1, 1)}`} fill="none" style="stroke: var(--color-canopy); stroke-width: 1.5" />
+                  </svg>
+                  <code class="text-caption">{e.name}</code>
+                  <code class="text-caption text-muted">{e.value}</code>
+                  <span class="sg-ease-track" style={`--ease: var(${e.name})`}>
+                    <span class="size-1 rounded-full bg-canopy" />
+                  </span>
+                </li>
+              )
+            })
+          }
+        </ul>
+        <h3 class="text-body uppercase">Effects by data attribute</h3>
+        <dl class="grid grid-cols-[minmax(0,14rem)_1fr] gap-x-gutter text-small">
+          {
+            [
+              ['data-reveal', 'Fades up on entry'],
+              ['data-reveal="stagger"', 'The same for each child, one after another'],
+              ['data-split', 'Lines rise from a mask'],
+              ['data-split="scrub"', 'Words go from faint to full ink as you scroll'],
+              ['data-parallax="0.1"', 'The image drifts inside its frame'],
+              ['data-draw / data-draw="y"', 'Strokes draw on; rules grow from the left (or top)'],
+            ].map(([attr, what]) => (
+              <>
+                <dt class="relative py-1.5"><Rule class="absolute inset-x-0 top-0" /><code class="text-caption">{attr}</code></dt>
+                <dd class="relative py-1.5"><Rule class="absolute inset-x-0 top-0" />{what}</dd>
+              </>
+            ))
+          }
+        </dl>
+      </section>
+
+      <!-- Other -->
+      <section id="other" class="sg-section scroll-mt-(--sticky-top)" aria-labelledby="other-h">
+        <div class="sg-head"><Rule class="absolute inset-x-0 top-0" /><span class="text-h6" aria-hidden="true">09</span><h2 id="other-h" class="text-h4">Other tokens</h2></div>
+        <ul class="flex flex-col">
+          {
+            other.map((t) => (
+              <li class="relative grid grid-cols-[minmax(0,12rem)_8rem_1fr] gap-x-gutter py-1.5 text-caption">
+                <Rule class="absolute inset-x-0 top-0" />
+                <code>{t.name}</code>
+                <code>{t.value}</code>
+                <span class="text-muted">{t.note}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .sg-section {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+  }
+  /* Section heads: a rule, the number, the name (the homepage's numbered rows, Vision.astro) */
+  .sg-head {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 6);
+    padding-top: calc(var(--spacing) * 2);
+  }
+  /* Full width: back out to the page edge from where the content starts */
+  .sg-bleed {
+    width: 100vw;
+    margin-left: calc(-1 * var(--spacing-margin));
+  }
+  @media (min-width: 64rem) {
+    .sg-bleed {
+      margin-left: calc(-1 * var(--content-start));
+    }
+  }
+  .sg-intro {
+    max-width: 40rem;
+    color: var(--color-muted);
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em;
+  }
+  .swatch {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background: var(--c);
+    box-shadow: inset 0 0 0 0.5px var(--color-line);
+  }
+  /* A dot that travels the track with each easing, on hover of the item (motion only) */
+  .sg-ease-track {
+    position: relative;
+    display: block;
+    height: calc(var(--spacing) * 1);
+    max-width: 15rem;
+    border-bottom: var(--rule-width) solid var(--color-line);
+  }
+  .sg-ease-track span {
+    position: absolute;
+    left: 0;
+    transition: left 1.2s var(--ease);
+  }
+  :global(html.motion) li:hover > .sg-ease-track span {
+    left: calc(100% - var(--spacing));
+  }
+</style>
+
+<script>
+  import {initEffects} from '../motion/effects'
+  initEffects()
+
+  // Live measurements: each type sample's size and leading at this width, and the grid's columns
+  const px = (v: string) => `${Math.round(parseFloat(v) * 10) / 10}px`
+  function measure() {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-sg-measure]')) {
+      const cs = getComputedStyle(el)
+      const out = el.parentElement?.querySelector('[data-sg-computed]')
+      if (out) out.textContent = `${px(cs.fontSize)} / ${cs.lineHeight === 'normal' ? 'normal' : px(cs.lineHeight)}`
+    }
+    const grid = document.querySelector('[data-sg-grid]')
+    if (grid) {
+      const root = getComputedStyle(document.documentElement)
+      const probe = document.createElement('div')
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--column)'
+      document.body.append(probe)
+      const column = probe.getBoundingClientRect().width
+      probe.style.width = 'var(--rail, var(--column))'
+      const rail = probe.getBoundingClientRect().width
+      probe.remove()
+      grid.textContent = `At ${innerWidth}px: margin ${root.getPropertyValue('--spacing-margin').trim()}, gutter ${root.getPropertyValue('--spacing-gutter').trim()}, column ${px(String(column))}, rail ${px(String(rail))}`
+    }
+  }
+  measure()
+  document.fonts.ready.then(measure)
+  addEventListener('resize', measure)
+</script>

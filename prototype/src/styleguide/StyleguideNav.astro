@@ -1,0 +1,89 @@
+---
+// The style guide's contents, in the rail (column 1) like the homepage nav: marker dots joined by
+// dotted connectors, sticky under the name bar. Hover and focus behave as on the homepage
+// (Header.astro); the section in view gets aria-current. Under lg the list wraps above the content.
+import {markerBg} from '../lib/markers'
+import type {NavItem} from '../content/types'
+
+type Props = {items: {href: string; label: string; marker: NavItem['marker']}[]}
+const {items} = Astro.props
+---
+
+<nav aria-label="Style guide" class="sg-nav lg:sticky lg:top-(--sticky-top)" data-sg-nav>
+  <ol class="flex flex-wrap gap-x-3 gap-y-1.5 lg:flex-col lg:flex-nowrap lg:gap-0.5">
+    {
+      items.map((item, i) => (
+        <>
+          {i > 0 && (
+            <li aria-hidden="true" class="hidden w-1 justify-center lg:flex">
+              <svg width="1" height="24" viewBox="0 0 1 24" class="overflow-visible">
+                <line x1="0.5" y1="0" x2="0.5" y2="24" stroke-dasharray="1 2" style="stroke: var(--color-rule); stroke-width: var(--rule-width)" />
+              </svg>
+            </li>
+          )}
+          <li>
+            <a href={item.href} class="flex items-center gap-1 text-small leading-none" data-sg-link>
+              <span class="nav-dot flex">
+                <span class={`size-1 rounded-full ${markerBg[item.marker]}`} />
+              </span>
+              <span class="nav-label inline-block">{item.label}</span>
+            </a>
+          </li>
+        </>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  /* Same hover as the homepage rail: the dot grows, the label slides right, the others fade */
+  a {
+    --nav-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.3s var(--nav-ease);
+  }
+  .nav-label {
+    transition: transform 0.3s var(--nav-ease);
+  }
+  .nav-dot {
+    transition: transform 0.5s var(--ease-out-soft);
+  }
+  a:is(:hover, :focus-visible) .nav-label {
+    transform: translateX(5px);
+  }
+  a:is(:hover, :focus-visible) .nav-dot {
+    transform: scale(1.75);
+    transition: transform 0.3s var(--nav-ease);
+  }
+  [aria-current='true'] .nav-dot {
+    transform: scale(1.5);
+  }
+  ol:has(a:is(:hover, :focus-visible)) li:not(:has(a:is(:hover, :focus-visible))) a {
+    opacity: 0.4;
+  }
+  :global(html:not(.motion)) .nav-label,
+  :global(html:not(.motion)) .nav-dot {
+    transition: none;
+  }
+  :global(html:not(.motion)) a:is(:hover, :focus-visible) .nav-label,
+  :global(html:not(.motion)) a:is(:hover, :focus-visible) .nav-dot {
+    transform: none;
+  }
+</style>
+
+<script>
+  // Mark the section in view: the last one whose top has passed the rail's line
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-sg-link]'))
+  const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)).filter((s): s is HTMLElement => !!s)
+  let frame = 0
+  const update = () => {
+    frame = 0
+    const line = innerHeight * 0.3
+    let current = 0
+    sections.forEach((s, i) => {
+      if (s.getBoundingClientRect().top <= line) current = i
+    })
+    links.forEach((a, i) => a.setAttribute('aria-current', String(i === current)))
+  }
+  addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), {passive: true})
+  update()
+</script>
