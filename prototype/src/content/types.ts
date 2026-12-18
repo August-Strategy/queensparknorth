@@ -74,6 +74,8 @@ export type ParkElement = {
   summary: string
   facts?: {value: string; label: string}[]
   image: Image
+  /** The place's key on the park map (stand-in landmarks.json): the card's link opens its panel there */
+  place: string
 }
 
 export type GalleryModule = ModuleBase & {_type: 'gallery'; heading: string; summary?: string; cards: ParkElement[]}
