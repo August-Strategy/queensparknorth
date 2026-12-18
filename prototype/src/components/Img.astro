@@ -24,7 +24,8 @@ const widths = [480, 800, 1200, 1600, 2400].filter((w) => w <= image.src.width)
   alt={decorative ? '' : image.alt}
   widths={widths.length ? widths : [image.src.width]}
   sizes={sizes}
-  formats={['webp']}
+  formats={['avif']}
+  fallbackFormat="webp"
   loading={loading}
   decoding="async"
   {...(priority ? {fetchpriority: priority} : {})}

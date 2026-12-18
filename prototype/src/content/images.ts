@@ -11,7 +11,6 @@ import understory1 from '../assets/images/render-understory-year1.jpg'
 import activeLoop from '../assets/images/render-active-loop.jpg'
 import cafeExterior from '../assets/images/render-cafe-exterior.jpg'
 import treeWalkCanopy from '../assets/images/render-tree-walk-canopy.jpg'
-import understory15 from '../assets/images/render-understory-year15.jpg'
 import janet from '../assets/images/janet-rosenberg-still.jpg'
 import arborist from '../assets/images/park-bench-interview-still.jpg'
 import stamp from '../assets/images/stamp.png'
@@ -30,16 +29,6 @@ import treeT175 from '../assets/images/trees/tree-t175-european-ash.webp'
 import treeT276 from '../assets/images/trees/tree-t276-butternut.webp'
 import clt from '../assets/images/material-render-clt.jpg'
 import fir from '../assets/images/material-render-douglas-fir-slats.jpg'
-import redOak from '../assets/images/tree-red-oak.jpg'
-import norwayMaple from '../assets/images/tree-norway-maple.jpg'
-import planetree from '../assets/images/tree-london-planetree.jpg'
-import honeyLocust from '../assets/images/tree-honey-locust.jpg'
-import elm from '../assets/images/tree-elm.jpg'
-import yellowwood from '../assets/images/tree-yellowwood.jpg'
-import whiteOak from '../assets/images/tree-white-oak.jpg'
-import sugarMaple from '../assets/images/tree-sugar-maple.jpg'
-import tulipTree from '../assets/images/tree-tulip-tree.jpg'
-import hackberry from '../assets/images/tree-hackberry.jpg'
 import footerTree from '../assets/images/footer-tree.jpg'
 
 const img = (src: Image['src'], alt: string): Image => ({src, alt})
@@ -56,7 +45,6 @@ export const images = {
   kingEdward: render(kingEdward, 'Aerial view of the King Edward VII sculpture where the paths meet'),
   understoryYear1: render(understory1, 'A child flies a kite on the open lawn under mature trees, with new understory planting fenced at the edges'),
   treeWalkCanopy: render(treeWalkCanopy, 'Looking down through the leaves onto the raised tree walk, where people stroll among the trunks'),
-  understoryYear15: render(understory15, 'The same lawn fifteen years on, with the understory grown in under the canopy'),
   activeLoop: render(activeLoop, 'A runner on the path through the planting, with the Tree Walk behind'),
   cafeExterior: render(cafeExterior, 'The timber café pavilion seen across the paved plaza'),
   janet: img(janet, 'Janet Rosenberg in conversation in a garden'),
@@ -68,16 +56,6 @@ export const images = {
   clay: img(clay, 'A section of clay pipe'),
   clt: img(clt, 'A block of cross-laminated timber'),
   fir: img(fir, 'Vertical Douglas fir slats'),
-  redOak: img(redOak, 'Red oak model'),
-  norwayMaple: img(norwayMaple, 'Norway maple model'),
-  planetree: img(planetree, 'London planetree model'),
-  honeyLocust: img(honeyLocust, 'Honey locust model'),
-  elm: img(elm, 'Elm model'),
-  yellowwood: img(yellowwood, 'Yellowwood model'),
-  whiteOak: img(whiteOak, 'White oak model'),
-  sugarMaple: img(sugarMaple, 'Sugar maple model'),
-  tulipTree: img(tulipTree, 'Tulip tree model'),
-  hackberry: img(hackberry, 'Hackberry model'),
   treeT139: img(treeT139, 'Red oak T139, drawn from a scan of the tree in the park, branches bare'),
   treeT314: img(treeT314, 'Red oak T314, drawn from a scan of the tree in the park, branches bare'),
   treeT51: img(treeT51, 'White oak T51, drawn from a scan of the tree in the park, branches bare'),

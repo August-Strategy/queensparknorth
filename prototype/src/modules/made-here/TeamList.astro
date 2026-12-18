@@ -26,7 +26,7 @@ const {block} = Astro.props
                 {...(member.href ? {href: member.href, target: '_blank', rel: 'noopener'} : {})}
               >
                 <span>{member.name}</span>
-                <span class="text-night-muted max-md:text-[0.875rem] max-md:leading-snug">{member.role}</span>
+                <span class="text-night-muted max-md:text-small">{member.role}</span>
                 {member.href && (
                   <>
                     <Icon name="arrow-up-right" size={16} class="text-night-muted transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

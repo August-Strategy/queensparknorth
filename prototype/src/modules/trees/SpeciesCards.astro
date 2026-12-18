@@ -44,11 +44,11 @@ const {block} = Astro.props
               <div class="species-row">
                 <div class="species-cell">
                   <dt class="species-label">Botanical name</dt>
-                  <dd class="text-small leading-[1rem]">{card.botanicalName}</dd>
+                  <dd class="text-small">{card.botanicalName}</dd>
                 </div>
                 <div class="species-cell species-cell-split">
                   <dt class="species-label">Tree</dt>
-                  <dd class="text-small leading-[1rem]">{card.tag}</dd>
+                  <dd class="text-small">{card.tag}</dd>
                 </div>
               </div>
             </dl>
@@ -105,7 +105,7 @@ const {block} = Astro.props
   .species-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border-top: var(--rule-width) solid rgb(20 20 20 / 0.2);
+    border-top: var(--rule-width) solid var(--color-line);
   }
   .species-cell {
     display: flex;
@@ -114,12 +114,12 @@ const {block} = Astro.props
     padding: 0.75rem 1rem;
   }
   .species-cell-split {
-    border-left: var(--rule-width) solid rgb(20 20 20 / 0.2);
+    border-left: var(--rule-width) solid var(--color-line);
   }
   .species-label {
-    font-size: 0.75rem;
-    line-height: 0.75rem;
-    letter-spacing: 0.08em;
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
     text-transform: uppercase;
     color: var(--color-granite);
   }

@@ -181,7 +181,7 @@ const first = trees[0]
   .growth-label {
     display: block;
     font-size: var(--text-label);
-    line-height: 0.75rem;
+    line-height: var(--text-label--line-height);
     letter-spacing: var(--text-label--letter-spacing);
     text-transform: uppercase;
     color: var(--color-muted); /* granite is 4.4:1 on sage, just under AA */
@@ -193,15 +193,15 @@ const first = trees[0]
     overflow: hidden;
   }
   .growth-big {
-    height: 1.5rem;
-    font-size: 1.25rem;
-    line-height: 1.5rem;
-    font-weight: var(--font-weight-light);
+    /* Body Large: Regular, since Light is only for sizes above 48 */
+    height: var(--text-body-lg--line-height);
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
   }
   .growth-small {
-    height: 1rem;
+    height: var(--text-small--line-height);
     font-size: var(--text-small);
-    line-height: 1rem;
+    line-height: var(--text-small--line-height);
   }
   /* Each value slides out and the next slides in (species-growth.ts swaps the spans) */
   .growth-value :global(span) {
