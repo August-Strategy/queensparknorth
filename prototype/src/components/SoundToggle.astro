@@ -1,0 +1,150 @@
+---
+// Park sounds toggle, fixed bottom right (the Variants menu is bottom left): a pill with a speaker,
+// "Sound off" / "Sound on", and five thin bars, flat ticks when off and a gentle staggered wave
+// when on (still, at mixed heights, with reduced motion). On, it fills canopy green. Over dark
+// sections it turns light on dark, like the nav. The sound itself: sound.ts. Not printed.
+// Round ends: an exception to sharp corners, like the interview play buttons.
+import Icon from './Icon.astro'
+---
+
+<button type="button" class="sound-toggle" aria-pressed="false" data-sound-toggle>
+  <span class="sound-icon" aria-hidden="true">
+    <Icon name="volume-mute" size={16} class="sound-icon-off" />
+    <Icon name="volume-up" size={16} class="sound-icon-on" />
+  </span>
+  <span class="sound-label" data-sound-status>Sound off</span>
+  <span class="sound-bars" aria-hidden="true">
+    {[0, 1, 2, 3, 4].map((i) => <span class="sound-bar" style={`--i: ${i}`} />)}
+  </span>
+</button>
+
+<script>
+  import {initSound} from './sound'
+  initSound()
+</script>
+
+<style>
+  .sound-toggle {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.125rem; /* level with the Variants button */
+    padding: 0 1rem 0 0.75rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    border: var(--rule-width) solid var(--color-granite);
+    color: var(--color-ink);
+    font-size: var(--text-caption);
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease-out-soft),
+      color 0.3s var(--ease-out-soft),
+      border-color 0.3s var(--ease-out-soft),
+      opacity 0.3s;
+  }
+  /* While the park map's panel is open the pill steps aside, clear of its area buttons */
+  :global(html[data-map-panel]) .sound-toggle {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sound-toggle:hover {
+    background: color-mix(in srgb, var(--color-paper) 88%, var(--color-canopy));
+  }
+  .sound-toggle[aria-pressed='true'] {
+    background: var(--color-canopy);
+    border-color: var(--color-canopy);
+    color: var(--color-paper);
+  }
+  .sound-toggle[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--color-canopy) 88%, var(--color-paper));
+  }
+  .sound-toggle[data-tone='dark'][aria-pressed='false'] {
+    background: var(--color-night);
+    border-color: var(--color-night-muted);
+    color: var(--color-night-ink);
+  }
+  .sound-toggle[data-tone='dark'][aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--color-night) 85%, var(--color-night-ink));
+  }
+  .sound-toggle[data-tone='dark'][aria-pressed='true'] {
+    border-color: var(--color-night-muted);
+  }
+  .sound-toggle:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+  }
+  .sound-toggle[data-tone='dark']:focus-visible,
+  .sound-toggle[aria-pressed='true']:focus-visible {
+    outline-color: var(--color-canopy);
+  }
+  .sound-toggle[data-tone='dark']:focus-visible {
+    outline-color: var(--color-night-ink);
+  }
+  .sound-icon {
+    display: flex;
+  }
+  .sound-icon :global(.sound-icon-on),
+  .sound-toggle[aria-pressed='true'] .sound-icon :global(.sound-icon-off) {
+    display: none;
+  }
+  .sound-toggle[aria-pressed='true'] .sound-icon :global(.sound-icon-on) {
+    display: block;
+  }
+  .sound-label {
+    min-width: 3.75rem; /* "Sound off" and "Sound on" take the same room, so nothing jumps */
+    text-align: left;
+  }
+  .sound-bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 0.875rem;
+  }
+  .sound-bar {
+    width: 1px;
+    height: 100%;
+    background: currentColor;
+    transform: scaleY(0.2);
+    transition: transform 0.6s var(--ease-out-soft);
+  }
+  /* On: each bar breathes on its own beat */
+  .sound-toggle[aria-pressed='true'] .sound-bar {
+    animation: sound-wave 1.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.37s);
+  }
+  @keyframes sound-wave {
+    0% {
+      transform: scaleY(0.25);
+    }
+    50% {
+      transform: scaleY(0.9);
+    }
+    100% {
+      transform: scaleY(0.45);
+    }
+  }
+  /* Reduced motion: a still wave */
+  :global(html:not(.motion)) .sound-toggle {
+    transition: none;
+  }
+  :global(html:not(.motion)) .sound-toggle[aria-pressed='true'] .sound-bar {
+    animation: none;
+    transform: scaleY(calc(0.4 + 0.15 * var(--i)));
+  }
+  :global(html:not(.motion)) .sound-toggle[aria-pressed='true'] .sound-bar:nth-child(4) {
+    transform: scaleY(0.7);
+  }
+  :global(html:not(.motion)) .sound-toggle[aria-pressed='true'] .sound-bar:nth-child(5) {
+    transform: scaleY(0.45);
+  }
+  @media print {
+    .sound-toggle {
+      display: none;
+    }
+  }
+</style>

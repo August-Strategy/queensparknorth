@@ -1,0 +1,25 @@
+---
+// A chapter's closing band: a short heading and one line on the left, one button on the right,
+// under a hairline. Used to end The Trees on the way to its own page. Stacks on phones, with the
+// button full width under the text.
+import Button from '../../components/Button.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {CtaBandModule} from '../../content/types'
+
+type Props = {block: CtaBandModule}
+const {block} = Astro.props
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="pt-8 pb-(--spacing-section) lg:pt-12">
+  <div class="grid-12">
+    <div class="content-cols relative grid gap-y-1 pt-4 md:grid-cols-[1fr_auto] md:gap-x-8 lg:pt-6" data-reveal="stagger">
+      <Rule class="absolute inset-x-0 top-0" />
+      <h2 class="text-h4 md:col-start-1 md:max-w-[36rem]">{block.heading}</h2>
+      <p class="text-muted md:col-start-1 md:row-start-2 md:max-w-[36rem]">{block.summary}</p>
+      <div class="mt-3 md:col-start-2 md:row-start-2 md:mt-0 md:self-end">
+        <Button href={block.link.href} label={block.link.label} class="w-full justify-between md:w-auto" />
+      </div>
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,475 @@
+---
+// The style guide: every token the site uses, laid out like the homepage (name bar, nav rail,
+// 12 columns). Colours are read from tokens.css at build time (lib/tokens.ts), so this page
+// can't drift from the code. Figma: file 2TqdlluWui0M7Qsl7lBcoM, Style guide page.
+import Button from '../components/Button.astro'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import Icon from '../components/Icon.astro'
+import Rule from '../components/Rule.astro'
+import Section from '../components/Section.astro'
+import {settings as home} from '../content/home'
+import type {IconName, SiteSettings} from '../content/types'
+import Base from '../layouts/Base.astro'
+import {markerBg} from '../lib/markers'
+import {label, rawColours, themeColours, token} from '../lib/tokens'
+
+const settings: SiteSettings = {
+  ...home,
+  nav: [
+    {key: 'colour', label: 'Colour', href: '#colour', marker: 'canopy', icon: 'arrow-down'},
+    {key: 'type', label: 'Type', href: '#type', marker: 'sage', icon: 'arrow-down'},
+    {key: 'layout', label: 'Grid and spacing', href: '#layout', marker: 'rust', icon: 'arrow-down'},
+    {key: 'elements', label: 'Lines and icons', href: '#elements', marker: 'granite', icon: 'arrow-down'},
+    {key: 'buttons', label: 'Buttons', href: '#buttons', marker: 'pebble', icon: 'arrow-down'},
+    {key: 'motion', label: 'Motion', href: '#motion', marker: 'canopy', icon: 'arrow-down'},
+  ],
+}
+// The footer's Explore column links back to the homepage sections
+const footerSettings: SiteSettings = {...home, nav: home.nav.map((item) => ({...item, href: `/${item.href}`}))}
+
+const figmaGroup: Record<string, string> = {
+  palette: 'palette', neutral: 'neutral', green: 'green', alpha: 'alpha',
+  text: 'text', surface: 'surface', line: 'line', marker: 'marker', lichen: 'lichen', timeline: 'timeline',
+}
+
+// Text styles: Figma name, token, spec as set in Figma (desktop)
+type TypeStyle = {name: string; cls: string; spec: string; sample: string; caps?: boolean}
+const sample = 'A shared place for the city'
+const display: TypeStyle[] = [
+  {name: 'Display XL', cls: 'text-display-xl font-light', spec: 'Light 160 / 160, 0%', sample: 'Queen’s Park'},
+  {name: 'Display L', cls: 'text-display-l font-light', spec: 'Light 128 / 128, −2%', sample: '2027'},
+  {name: 'Display M', cls: 'text-display-m font-light', spec: 'Light 64 / 64, −2%', sample: 'Over 350 trees'},
+]
+const headings: TypeStyle[] = [
+  {name: 'H1', cls: 'text-h1', spec: 'Regular 48 / 1.1, −2%', sample},
+  {name: 'H2', cls: 'text-h2', spec: 'Regular 40 / 48', sample},
+  {name: 'H3', cls: 'text-h3', spec: 'Regular 36 / 44', sample},
+  {name: 'H4', cls: 'text-h4', spec: 'Regular 32 / 40', sample},
+  {name: 'H5', cls: 'text-h5', spec: 'Regular 28 / 36', sample},
+  {name: 'H6', cls: 'text-h6', spec: 'Regular 24 / 32', sample},
+]
+const paragraph =
+  'The renewal of Queen’s Park North is planned around keeping its trees, caring for them and passing them on, so the park stays a shared place for the city.'
+const body: TypeStyle[] = [
+  {name: 'Body Large', cls: 'text-body-lg', spec: 'Regular 20 / 32', sample: paragraph},
+  {name: 'Body Main', cls: 'text-body', spec: 'Regular 16 / 24', sample: paragraph},
+  {name: 'Body Caps', cls: 'text-body uppercase', spec: 'Regular 16 / 24, uppercase', sample: 'Tree preservation and planning', caps: true},
+  {name: 'Small', cls: 'text-small', spec: 'Regular 14 / 24', sample: paragraph},
+  {name: 'Label', cls: 'label', spec: 'Regular 12 / 16, 8%, uppercase', sample: 'What changed', caps: true},
+  {name: 'Caption', cls: 'text-caption', spec: 'Regular 12 / 16', sample: 'Render: Janet Rosenberg & Studio'},
+]
+const typeGroups = [
+  {name: 'Display', note: 'Light. The top and bottom of the site only.', styles: display},
+  {name: 'Headings', note: 'Regular. Levels come from the page outline, not the size.', styles: headings},
+  {name: 'Body', note: 'Regular. Muted text uses a colour class (text-muted), never another style.', styles: body},
+]
+
+// 8px grid: the spacing steps sections and components use
+const steps = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16]
+const layout = [
+  {name: 'Page margin', token: '--spacing-margin', desktop: '32', phone: '16'},
+  {name: 'Gutter', token: '--spacing-gutter', desktop: '24', phone: '16'},
+  {name: 'Section', token: '--spacing-section', desktop: '96', phone: '64'},
+  {name: 'Nav rail', token: '--rail', desktop: 'one column, at least 168', phone: 'hidden (menu)'},
+  {name: 'Nav top', token: '--sticky-top', desktop: '112', phone: '112'},
+]
+
+const icons: IconName[] = ['arrow-right', 'arrow-up-right', 'arrow-down-right', 'arrow-down', 'arrow-up', 'arrows-horizontal', 'loop-left', 'play', 'volume-up', 'volume-mute']
+
+const eases = [
+  {name: 'Out soft', token: '--ease-out-soft', use: 'Things arriving: reveals, hovers, slides'},
+  {name: 'In-out soft', token: '--ease-in-out-soft', use: 'Things moving from one place to another'},
+].map((e) => {
+  const value = token(e.token)
+  const [x1, y1, x2, y2] = (value.match(/[\d.]+/g) ?? ['0', '0', '1', '1']).map(Number)
+  return {...e, value, path: `M0 64 C${x1 * 64} ${64 - y1 * 64} ${x2 * 64} ${64 - y2 * 64} 64 0`}
+})
+const effects = [
+  {attr: 'data-reveal', what: 'Fades up as it enters the screen'},
+  {attr: 'data-reveal="stagger"', what: 'The same for each child, one after another'},
+  {attr: 'data-split', what: 'Headings rise line by line from a mask'},
+  {attr: 'data-split="scrub"', what: 'Words fill from faint to ink as you scroll'},
+  {attr: 'data-parallax', what: 'An image drifts inside its frame'},
+  {attr: 'data-draw', what: 'Strokes draw on; rules grow from the left'},
+]
+
+const hex = (v: string) => (v.startsWith('#') ? v.toUpperCase() : v)
+---
+
+<Base title={`Style guide · ${settings.name}`} description="Colour, type, grid and components for the Queen’s Park North site.">
+  <Header settings={settings} pinned homeHref="/" />
+  <main id="main" class="pt-(--sticky-top)">
+    <Section anchor="top" class="pb-(--spacing-section)">
+      <div class="grid-12 gap-y-4 pt-8">
+        <h1 class="col-span-full text-display-m font-light lg:col-start-2 lg:col-end-9" data-split>Style guide</h1>
+        <p class="col-span-full max-w-[40rem] text-body-lg text-muted lg:col-start-2 lg:col-end-9" data-reveal>
+          The colours, type, grid and pieces the site is built from. Everything here is read from the code’s tokens, and
+          names match the Figma style guide.
+        </p>
+      </div>
+    </Section>
+
+    <!-- Colour -->
+    <Section anchor="colour" navKey="colour" class="pb-(--spacing-section)">
+      <div class="grid-12 gap-y-6">
+        <div class="content-cols"><Rule /></div>
+        <div class="col-span-full flex flex-col gap-2 pt-3 md:col-span-5 lg:col-start-2 lg:col-end-6">
+          <h2 class="text-h1" data-split>Colour</h2>
+        </div>
+        <p class="col-span-full text-body text-muted md:col-span-7 md:pt-3 lg:col-start-7 lg:col-end-13">
+          Two layers, as in Figma. Raw values are every colour the brand owns. Theme tokens say what a colour is for, and
+          they are what the code uses: <code class="sg-code">bg-paper</code>, <code class="sg-code">text-muted</code>,
+          <code class="sg-code">border-rule</code>.
+        </p>
+
+        <h3 class="content-cols pt-4 text-h4">Raw values</h3>
+        {
+          rawColours.map((group) => (
+            <div class="content-cols flex flex-col gap-3">
+              <p class="label text-muted">{figmaGroup[group.name] ?? group.name}</p>
+              <ul class="sg-swatches">
+                {group.tokens.map((t) => (
+                  <li class="flex flex-col gap-1.5">
+                    <span class="sg-chip" style={`background: var(${t.name})`} />
+                    <span class="flex flex-col">
+                      <span class="text-small">{label(t.name)}</span>
+                      <span class="text-caption text-muted">{hex(t.value)}</span>
+                      <code class="sg-code text-caption text-muted">{t.name}</code>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+
+        <h3 class="content-cols pt-8 text-h4">Theme</h3>
+        {
+          themeColours.map((group) => (
+            <div class="content-cols flex flex-col gap-3">
+              <p class="label text-muted">
+                {figmaGroup[group.name] ?? group.name}
+                {group.note && <span class="normal-case tracking-normal"> · {group.note}</span>}
+              </p>
+              <ul class="sg-swatches">
+                {group.tokens.map((t) => (
+                  <li class="flex flex-col gap-1.5">
+                    <span class="sg-chip" style={`background: var(${t.name})`} />
+                    <span class="flex flex-col">
+                      <span class="text-small">{label(t.name)}</span>
+                      <span class="text-caption text-muted">
+                        {t.ref ? `${label(t.ref)} · ${hex(t.resolved)}` : hex(t.value)}
+                      </span>
+                      <code class="sg-code text-caption text-muted">{t.name.replace('--color-', '')}</code>
+                      {t.note && <span class="text-caption text-muted">{t.note}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+
+        <h3 class="content-cols pt-8 text-h4">Section tones</h3>
+        <ul class="content-cols grid gap-gutter sm:grid-cols-2 lg:grid-cols-4">
+          {
+            [
+              {tone: 'paper', name: 'Paper'},
+              {tone: 'stone', name: 'Stone'},
+              {tone: 'sage', name: 'Sage wash'},
+              {tone: 'night', name: 'Night'},
+            ].map((t) => (
+              <li class={`tone-${t.tone} sg-tone flex aspect-[4/3] flex-col justify-between p-3`}>
+                <span class="label">{t.name}</span>
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-h6">Ink on {t.name.toLowerCase()}</span>
+                  <span class={`text-small ${t.tone === 'night' ? 'text-night-muted' : 'text-muted'}`}>Muted text, 14 / 24</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Section>
+
+    <!-- Type -->
+    <Section anchor="type" navKey="type" class="pb-(--spacing-section)">
+      <div class="grid-12 gap-y-6">
+        <div class="content-cols"><Rule /></div>
+        <div class="col-span-full pt-3 md:col-span-5 lg:col-start-2 lg:col-end-6">
+          <h2 class="text-h1" data-split>Type</h2>
+        </div>
+        <div class="col-span-full flex flex-col gap-2 text-body text-muted md:col-span-7 md:pt-3 lg:col-start-7 lg:col-end-13">
+          <p>
+            Haskoy, one typeface. Regular everywhere; Light only above 48. Never Medium or heavier. Ten sizes on desktop:
+            12, 14, 16, 20, 24, 32, 48, 64, 128, 160, plus 28, 36 and 40 for H5 to H2.
+          </p>
+          <p>Every style is full ink. Muted text takes a colour class; it never changes size or line height.</p>
+        </div>
+
+        {
+          typeGroups.map((group) => (
+            <div class="content-cols flex flex-col">
+              <div class="flex flex-col gap-0.5 pb-3 pt-4">
+                <h3 class="text-h4">{group.name}</h3>
+                <p class="text-small text-muted">{group.note}</p>
+              </div>
+              <ul>
+                {group.styles.map((s) => (
+                  <li class="relative grid gap-2 py-3 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-gutter">
+                    <Rule class="absolute inset-x-0 top-0" />
+                    <div class="flex flex-col">
+                      <span class="text-small">{s.name}</span>
+                      <span class="text-caption text-muted">{s.spec}</span>
+                      <code class="sg-code text-caption text-muted">{s.cls}</code>
+                    </div>
+                    <p class:list={[s.cls, 'min-w-0', group.name === 'Display' && 'whitespace-nowrap overflow-hidden', group.name === 'Body' && !s.caps && 'max-w-[40rem]']}>
+                      {s.sample}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </Section>
+
+    <!-- Grid and spacing -->
+    <Section anchor="layout" navKey="layout" class="pb-(--spacing-section)">
+      <div class="grid-12 gap-y-6">
+        <div class="content-cols"><Rule /></div>
+        <div class="col-span-full pt-3 md:col-span-5 lg:col-start-2 lg:col-end-6">
+          <h2 class="text-h1" data-split>Grid and spacing</h2>
+        </div>
+        <p class="col-span-full text-body text-muted md:col-span-7 md:pt-3 lg:col-start-7 lg:col-end-13">
+          An 8 px grid and 12 columns. Column 1 is the rail the name and nav sit in, so from 1024 px up every section’s
+          content starts at column 2. Space comes from these steps only.
+        </p>
+
+        <div class="content-cols flex flex-col gap-3 pt-4">
+          <h3 class="text-h4">12 columns</h3>
+          <p class="text-small text-muted">The live grid of this screen. The first column is the nav rail.</p>
+        </div>
+      </div>
+      <div class="sg-columns grid-12 relative mt-3 h-24" aria-hidden="true">
+        {Array.from({length: 12}, (_, i) => <span class:list={['sg-col', i === 0 && 'is-rail']}><span class="label">{i === 0 ? 'Rail' : i + 1}</span></span>)}
+      </div>
+
+      <div class="grid-12 gap-y-6 pt-8">
+        <div class="content-cols flex flex-col gap-3">
+          <h3 class="text-h4">Spacing steps</h3>
+          <p class="text-small text-muted">Tailwind’s unit is 8 px here: <code class="sg-code">p-1</code> is 8, <code class="sg-code">gap-3</code> is 24, <code class="sg-code">py-12</code> is 96. Half a step is for hairline details only.</p>
+          <ul class="flex flex-col">
+            {
+              steps.map((s) => (
+                <li class="relative grid grid-cols-[4rem_5rem_minmax(0,1fr)] items-center gap-gutter py-1">
+                  <span class="text-small">{s * 8}</span>
+                  <code class="sg-code text-caption text-muted">{String(s)}</code>
+                  <span class="block h-1 bg-sage" style={`width: ${s * 8}px`} />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="content-cols flex flex-col gap-3 pt-4">
+          <h3 class="text-h4">Layout tokens</h3>
+          <ul>
+            <li class="relative grid grid-cols-3 gap-gutter py-1.5 label text-muted md:grid-cols-4">
+              <span>Name</span><span class="max-md:hidden">Token</span><span>Desktop</span><span>Phone</span>
+            </li>
+            {
+              layout.map((l) => (
+                <li class="relative grid grid-cols-3 gap-gutter py-1.5 text-small md:grid-cols-4">
+                  <Rule class="absolute inset-x-0 top-0" />
+                  <span>{l.name}</span>
+                  <code class="sg-code text-caption text-muted max-md:hidden">{l.token}</code>
+                  <span>{l.desktop}</span>
+                  <span>{l.phone}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Lines and icons -->
+    <Section anchor="elements" navKey="elements" class="pb-(--spacing-section)">
+      <div class="grid-12 gap-y-6">
+        <div class="content-cols"><Rule /></div>
+        <div class="col-span-full pt-3 md:col-span-5 lg:col-start-2 lg:col-end-6">
+          <h2 class="text-h1" data-split>Lines and icons</h2>
+        </div>
+        <p class="col-span-full text-body text-muted md:col-span-7 md:pt-3 lg:col-start-7 lg:col-end-13">
+          Every rule and divider is one hairline: 0.5 px granite. Corners are sharp everywhere. Icons are IBM Carbon arrows
+          redrawn as 1.25 px strokes on a 24 grid, so they can draw on.
+        </p>
+
+        <div class="content-cols grid gap-gutter pt-4 md:grid-cols-3">
+          <div class="flex flex-col gap-2">
+            <span class="rule" />
+            <span class="text-small">Rule</span>
+            <code class="sg-code text-caption text-muted">.rule · --rule-width 0.5px · --color-rule</code>
+          </div>
+          <div class="flex flex-col gap-2">
+            <span class="block h-(--rule-width) bg-line" />
+            <span class="text-small">Line, ink at 20%</span>
+            <code class="sg-code text-caption text-muted">--color-line · card dividers</code>
+          </div>
+          <div class="flex flex-col gap-2">
+            <svg width="100%" height="1" class="overflow-visible" aria-hidden="true"><line x1="0" y1="0.5" x2="100%" y2="0.5" stroke-dasharray="1 2" style="stroke: var(--color-rule); stroke-width: var(--rule-width)" /></svg>
+            <span class="text-small">Dotted connector</span>
+            <code class="sg-code text-caption text-muted">Between nav items</code>
+          </div>
+        </div>
+
+        <div class="content-cols flex flex-col gap-3 pt-6">
+          <h3 class="text-h4">Nav markers</h3>
+          <ul class="flex flex-wrap gap-x-6 gap-y-2">
+            {
+              home.nav.map((item) => (
+                <li class="flex items-center gap-1 text-small">
+                  <span class={`size-1 rounded-full ${markerBg[item.marker]}`} />
+                  {item.label}
+                  <span class="text-caption text-muted">{item.marker}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="content-cols flex flex-col gap-3 pt-6">
+          <h3 class="text-h4">Icons</h3>
+          <ul class="grid grid-cols-2 gap-gutter sm:grid-cols-5">
+            {
+              icons.map((name) => (
+                <li class="flex flex-col gap-2">
+                  <span class="sg-icon flex items-center gap-3 p-3">
+                    <Icon name={name} size={24} />
+                    <Icon name={name} size={16} />
+                  </span>
+                  <code class="sg-code text-caption text-muted">{name}</code>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Buttons -->
+    <Section anchor="buttons" navKey="buttons" class="pb-(--spacing-section)">
+      <div class="grid-12 gap-y-6">
+        <div class="content-cols"><Rule /></div>
+        <div class="col-span-full pt-3 md:col-span-5 lg:col-start-2 lg:col-end-6">
+          <h2 class="text-h1" data-split>Buttons</h2>
+        </div>
+        <p class="col-span-full text-body text-muted md:col-span-7 md:pt-3 lg:col-start-7 lg:col-end-13">
+          Label style, sharp corners, arrow on the right. The outlined button grows lichen from where the pointer comes in;
+          the text button underlines.
+        </p>
+        <div class="content-cols grid gap-gutter pt-4 md:grid-cols-2">
+          <div class="sg-tone flex flex-col gap-4 p-4">
+            <span class="label text-muted">On paper</span>
+            <div class="flex flex-wrap items-center gap-4">
+              <Button href="#buttons" label="Tree preservation" />
+              <Button href="#buttons" label="More FAQ" variant="text" />
+            </div>
+            <code class="sg-code text-caption text-muted">&lt;Button variant="secondary" | "text"&gt;</code>
+          </div>
+          <div class="tone-night flex flex-col gap-4 p-4">
+            <span class="label text-night-muted">On night</span>
+            <div class="flex flex-wrap items-center gap-4">
+              <Button href="#buttons" label="Tree preservation" />
+              <Button href="#buttons" label="More FAQ" variant="text" />
+            </div>
+            <code class="sg-code text-caption text-night-muted">Takes the section’s text colour</code>
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    <!-- Motion -->
+    <Section anchor="motion" navKey="motion" class="pb-(--spacing-section)">
+      <div class="grid-12 gap-y-6">
+        <div class="content-cols"><Rule /></div>
+        <div class="col-span-full pt-3 md:col-span-5 lg:col-start-2 lg:col-end-6">
+          <h2 class="text-h1" data-split>Motion</h2>
+        </div>
+        <p class="col-span-full text-body text-muted md:col-span-7 md:pt-3 lg:col-start-7 lg:col-end-13">
+          Calm and unhurried. Motion is opt-in by data attribute, off for visitors who prefer reduced motion, and every
+          page reads fine without it.
+        </p>
+        <ul class="content-cols grid gap-gutter pt-4 md:grid-cols-2">
+          {
+            eases.map((e) => (
+              <li class="sg-tone flex items-center gap-4 p-4">
+                <svg width="64" height="64" viewBox="-2 -2 68 68" class="shrink-0 overflow-visible" aria-hidden="true">
+                  <rect x="0" y="0" width="64" height="64" fill="none" style="stroke: var(--color-line); stroke-width: 0.5" />
+                  <path d={e.path} fill="none" stroke="currentColor" stroke-width="1.25" />
+                </svg>
+                <span class="flex flex-col">
+                  <span class="text-small">{e.name}</span>
+                  <span class="text-caption text-muted">{e.use}</span>
+                  <code class="sg-code text-caption text-muted">{e.token}: {e.value}</code>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="content-cols">
+          {
+            effects.map((e) => (
+              <li class="relative grid gap-1 py-1.5 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:gap-gutter">
+                <Rule class="absolute inset-x-0 top-0" />
+                <code class="sg-code text-small">{e.attr}</code>
+                <span class="text-small text-muted">{e.what}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Section>
+  </main>
+  <Footer settings={footerSettings} />
+</Base>
+
+<script>
+  import {initEffects} from '../motion/effects'
+  initEffects()
+</script>
+
+<style>
+  .sg-swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--spacing-gutter);
+  }
+  /* Light colours (paper, white) would vanish on the page: every chip gets the line hairline */
+  .sg-chip {
+    display: block;
+    aspect-ratio: 1;
+    box-shadow: inset 0 0 0 var(--rule-width) var(--color-line);
+  }
+  .sg-tone,
+  .sg-icon {
+    box-shadow: inset 0 0 0 var(--rule-width) var(--color-line);
+  }
+  .sg-code {
+    font-family: var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  /* The 12 columns, drawn on the live grid */
+  .sg-col {
+    display: flex;
+    align-items: flex-end;
+    padding: 0.5rem;
+    background: var(--color-sage-wash);
+  }
+  .sg-col.is-rail {
+    background: var(--color-stone);
+  }
+</style>

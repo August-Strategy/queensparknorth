@@ -1,0 +1,72 @@
+---
+// A row of slides that runs to the screen edge, with previous / next buttons. A port of the
+// site's <Carousel> (smooothy): drag with inertia, snapping, keyboard, per-slide parallax.
+// The row starts at the content column and, on desktop, slides away at the nav rail.
+// Put each slide in the default slot as a direct child, spread with slideAttrs(i, total) and
+// given the slideGap class from lib/carousel.ts. The behaviour lives in ./carousel.ts.
+// Without JavaScript the row is a native horizontal scroll with snap points.
+import Icon from './Icon.astro'
+
+type Props = {label: string; class?: string}
+const {label, class: className} = Astro.props
+---
+
+<div class:list={['carousel group/carousel', className]} data-carousel role="region" aria-roledescription="carousel" aria-label={label}>
+  <div class="grid-12 items-end">
+    <div class="content-cols flex items-end justify-between gap-3">
+      <slot name="heading" />
+      <div class="flex gap-1 group-data-[carousel-static]/carousel:invisible">
+        <button type="button" class="carousel-button" data-carousel-prev data-click="secondary" aria-label={`Previous: ${label}`}>
+          <Icon name="arrow-right" class="rotate-180" />
+        </button>
+        <button type="button" class="carousel-button" data-carousel-next data-click="secondary" aria-label={`Next: ${label}`}>
+          <Icon name="arrow-right" />
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="carousel-track mt-5 flex snap-x snap-mandatory overflow-x-auto px-(--spacing-margin) pb-1 [scrollbar-width:none] lg:pl-(--content-start)" data-carousel-track>
+    <slot />
+  </div>
+  <p data-carousel-status aria-live="polite" class="sr-only"></p>
+</div>
+
+<style>
+  .carousel-track {
+    scroll-padding-inline: var(--spacing-margin);
+  }
+  @media (min-width: 64rem) {
+    /* Slides go away at the rail, so nothing passes under the nav */
+    .carousel-track {
+      scroll-padding-left: var(--content-start);
+      clip-path: inset(-0.5rem -100vw -0.5rem var(--content-start));
+    }
+  }
+  /* Once the engine runs, it moves the slides itself */
+  [data-carousel-ready] .carousel-track {
+    overflow: visible;
+    scroll-snap-type: none;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  @media (pointer: fine) {
+    [data-carousel-ready]:not([data-carousel-static]) .carousel-track {
+      cursor: grab;
+    }
+    [data-carousel-ready]:not([data-carousel-static]) .carousel-track:active {
+      cursor: grabbing;
+    }
+  }
+  .carousel-button {
+    transition: opacity 0.3s;
+  }
+  .carousel-button[aria-disabled='true'] {
+    opacity: 0.3;
+    cursor: default;
+  }
+</style>
+
+<script>
+  import {initCarousels} from './carousel'
+  initCarousels()
+</script>

@@ -1,0 +1,392 @@
+---
+// Stay informed (Figma 177:345): what's next as a timeline, then a few common questions beside
+// the newest updates as small article cards. In place of the wireframe's What's next, Facts and
+// FAQ preview and Latest updates (low-fi Home, sections 10 to 12).
+// What's next comes in two looks (block.timeline): 'rail', and 'museum' (Figma 190:369), tall
+// columns on hairlines that run off the screen edge as a carousel. Both are rendered; the one
+// not in use is hidden by CSS, so ?timeline= (set on <html> in Base.astro) can swap them.
+import Button from '../../components/Button.astro'
+import Carousel from '../../components/Carousel.astro'
+import Icon from '../../components/Icon.astro'
+import Img from '../../components/Img.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import {slideAttrs} from '../../lib/carousel'
+import type {ClosingModule} from '../../content/types'
+
+type Props = {block: ClosingModule}
+const {block} = Astro.props
+const id = block._key
+const timeline = block.timeline ?? 'rail'
+const variant = (name: 'rail' | 'museum') => ({'data-timeline-variant': name, 'data-timeline-default': name === timeline ? '' : undefined})
+/** Figma sets each title on two lines, broken after the first word */
+const firstWord = (title: string) => title.split(' ')[0]
+const restWords = (title: string) => title.split(' ').slice(1).join(' ')
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="flex flex-col gap-12 overflow-x-clip py-(--spacing-section) lg:gap-[11.5rem]">
+  <!-- What's next, rail: a track with a node per step, across on wider screens, down on phones -->
+  <div class="grid-12" {...variant('rail')}>
+    <div class="content-cols flex flex-col gap-6">
+      <h2 class="text-h4" data-split>{block.heading}</h2>
+      <ol class="steps" style={`--steps: ${block.steps.length}`} data-reveal="stagger">
+        {
+          block.steps.map((step) => (
+            <li class="step" aria-current={step.current ? 'step' : undefined}>
+              <span class="step-rail" aria-hidden="true">
+                <span class="step-node" />
+                <span class="step-track" />
+              </span>
+              <span class="step-text">
+                <span class="label">{step.date ?? 'Date to come'}</span>
+                <span class="text-h6">{step.title}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <!-- What's next, museum: a column per step on a hairline, a big year, the step, then a render
+       and its caption; the row runs off the screen edge and drags like the other carousels -->
+  <div {...variant('museum')}>
+    <Carousel label={block.heading}>
+      <h2 slot="heading" class="text-h4" data-split>{block.heading}</h2>
+      {
+        block.steps.map((step, i) => (
+          <div {...slideAttrs(i, block.steps.length)} class="museum-col shrink-0 snap-start">
+            <article class="flex h-full flex-col" data-reveal="slide" aria-current={step.current ? 'step' : undefined}>
+              <div class="flex flex-col gap-[5rem]">
+                {step.year && <p class:list={['museum-year', step.year.length > 4 && 'museum-year-long']} aria-hidden="true">{step.year}</p>}
+                <div class="flex flex-col gap-1">
+                  <p class="text-small text-ink/[0.7]">{step.date ?? 'Date to come'}</p>
+                  <h3 class="museum-title">
+                    {firstWord(step.title)}
+                    {restWords(step.title) && <br />}
+                    {restWords(step.title)}
+                  </h3>
+                </div>
+              </div>
+              {(step.label || step.image || step.caption) && (
+                <div class="flex flex-col gap-2 pt-7">
+                  {step.label && (
+                    <p class="flex items-center gap-2 text-small">
+                      {step.current && <span class="now-dot" aria-hidden="true" />}
+                      {step.label}
+                    </p>
+                  )}
+                  {step.image && (
+                    <div class="h-[13.5rem] overflow-hidden bg-card-media">
+                      <Img image={step.image} sizes="(min-width: 64rem) 344px, 82vw" class="museum-img h-full w-full object-cover" />
+                    </div>
+                  )}
+                  {step.caption && <p class="text-small text-muted">{step.caption}</p>}
+                </div>
+              )}
+            </article>
+          </div>
+        ))
+      }
+    </Carousel>
+  </div>
+
+  <div class="grid-12">
+    <div class="content-cols flex flex-col gap-12 lg:flex-row lg:gap-10">
+      <!-- A few common questions -->
+      <div id={block.faqAnchor} class="flex min-w-0 flex-1 scroll-mt-12 flex-col items-start gap-4">
+        <h3 class="text-h6" data-reveal>{block.faq.heading}</h3>
+        <ul class="w-full" data-accordion>
+          {
+            block.faq.questions.map((item, i) => (
+              <li class="relative" data-reveal>
+                <Rule class="absolute inset-x-0 top-0" />
+                <h4>
+                  <button
+                    type="button"
+                    id={`${id}-q${i}`}
+                    data-click="secondary"
+                    class="faq-toggle flex w-full items-center justify-between gap-4 py-2 text-left text-body-lg"
+                    aria-expanded={i === 0 ? 'true' : 'false'}
+                    aria-controls={`${id}-a${i}`}
+                    data-accordion-toggle
+                  >
+                    {item.question}
+                    <span class="faq-sign relative size-2 shrink-0" aria-hidden="true" />
+                  </button>
+                </h4>
+                <div id={`${id}-a${i}`} role="region" aria-labelledby={`${id}-q${i}`} class="faq-panel" data-closed={i === 0 ? undefined : ''} inert={i !== 0}>
+                  <div class="overflow-hidden">
+                    <p class="pb-3 text-small">{item.answer}</p>
+                  </div>
+                </div>
+              </li>
+            ))
+          }
+          <li aria-hidden="true"><Rule /></li>
+        </ul>
+        <div data-reveal><Button variant="text" href={block.faq.link.href} label={block.faq.link.label} /></div>
+      </div>
+
+      <!-- The newest updates, as small cards -->
+      <div id={block.updatesAnchor} class="flex min-w-0 flex-1 scroll-mt-12 flex-col items-start gap-4">
+        <h3 class="text-h6" data-reveal>{block.updates.heading}</h3>
+        <ul class="flex w-full flex-col gap-3" data-reveal="stagger">
+          {
+            block.updates.posts.map((post) => (
+              <li>
+                <a href={post.href} class="update-card group flex items-start gap-2 bg-panel p-2">
+                  {post.image && (
+                    <span class="block h-[5.625rem] w-[7.5rem] shrink-0 overflow-hidden bg-card-media">
+                      <Img image={post.image} sizes="120px" decorative class="update-thumb h-full w-full object-cover" />
+                    </span>
+                  )}
+                  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span class="text-small">{post.date}</span>
+                    <span class="flex items-center gap-2">
+                      <span class="flex-1 text-body-lg decoration-1 underline-offset-4 group-hover:underline">{post.title}</span>
+                      <Icon name="arrow-up-right" size={16} class="shrink-0 transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div data-reveal><Button variant="text" href={block.updates.link.href} label={block.updates.link.label} /></div>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  /* Only one What's next shows: the block's own pick, or the one ?timeline= chose for the visit */
+  :global(html:not([data-timeline])) [data-timeline-variant]:not([data-timeline-default]),
+  :global(html[data-timeline='rail']) [data-timeline-variant='museum'],
+  :global(html[data-timeline='museum']) [data-timeline-variant='rail'] {
+    display: none;
+  }
+
+  /* Museum columns (Figma 190:369: 392 wide, flush, a 0.5px granite rule on the left of each) */
+  .museum-col {
+    width: min(82vw, 24.5rem);
+    padding: 5rem 1.5rem 6rem;
+    border-left: var(--rule-width) solid var(--color-rule);
+    overflow: hidden;
+  }
+  .museum-year {
+    font-size: var(--text-display-l);
+    font-weight: var(--font-weight-light);
+    line-height: var(--text-display-l--line-height);
+    letter-spacing: var(--text-display-l--letter-spacing);
+    white-space: nowrap;
+    color: rgb(0 0 0 / 0.12);
+  }
+  /* A word in place of a year (Beyond) drops to 64 so it stays inside its column */
+  .museum-year-long {
+    font-size: min(4rem, 15.5vw);
+    line-height: 8rem;
+  }
+  @media (max-width: 63.99rem) {
+    .museum-year-long {
+      line-height: min(8rem, 21vw);
+    }
+  }
+  /* Phones: on the type steps, 64 for years and 48 for a word */
+  @media (max-width: 47.99rem) {
+    .museum-year {
+      font-size: 4rem;
+    }
+    .museum-year-long {
+      font-size: 3rem;
+      line-height: 4rem;
+    }
+  }
+  /* Wide screens: once four columns of at least 19.5rem fit beside the rail, the four share the
+     row and it stops being a slider (no arrows, no drag; carousel.ts marks it static). Narrower,
+     the columns keep their 24.5rem and the slider comes back. The ghost year may run into the
+     column's right padding there, never past its edge. */
+  [data-timeline-variant='museum'] :global(.carousel-track) {
+    container: museum / inline-size;
+  }
+  @container museum (min-width: 78rem) {
+    .museum-col:first-child:nth-last-child(-n + 4),
+    .museum-col:first-child:nth-last-child(-n + 4) ~ .museum-col {
+      width: 25%;
+    }
+  }
+  /* Five steps share the row once five columns of 19.5rem fit */
+  @container museum (min-width: 97.5rem) {
+    .museum-col:first-child:nth-last-child(5),
+    .museum-col:first-child:nth-last-child(5) ~ .museum-col {
+      width: 20%;
+    }
+  }
+  /* The step the project is at today: a moss dot before its label, its year a shade darker */
+  .now-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-moss-deep);
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--color-moss) 35%, transparent);
+  }
+  [aria-current='step'] .museum-year {
+    color: rgb(0 0 0 / 0.24);
+  }
+  /* The last column closes on a rule too, so the end of the row reads as an end */
+  .museum-col:last-child {
+    border-right: var(--rule-width) solid var(--color-rule);
+  }
+  .museum-title {
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    min-height: 5rem;
+  }
+  .museum-img {
+    transition: transform 0.8s var(--ease-out-soft, ease);
+  }
+  .museum-col:hover .museum-img {
+    transform: scale(1.03);
+  }
+
+  /* What's next: on phones the steps run down a track on the left */
+  .steps {
+    display: flex;
+    flex-direction: column;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 0.5rem 1fr;
+    column-gap: 1.5rem;
+  }
+  .step-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.25rem;
+  }
+  .step-node {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-moss-deep);
+  }
+  .step-track {
+    flex: 1;
+    width: 1px;
+    margin-top: 0.25rem;
+    background: var(--color-moss);
+  }
+  .step[aria-current='step'] .step-node {
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--color-moss) 35%, transparent);
+  }
+  .step:last-child .step-track {
+    display: none;
+  }
+  .step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 2.5rem;
+  }
+  .step:last-child .step-text {
+    padding-bottom: 0;
+  }
+  /* Across from md up (Figma: a node and a track per step, the last track to the edge) */
+  @media (min-width: 48rem) {
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+    }
+    .step-rail {
+      flex-direction: row;
+      height: 1.5rem;
+      padding-top: 0;
+    }
+    .step-track,
+    .step:last-child .step-track {
+      display: block;
+      width: auto;
+      height: 1px;
+      margin-top: 0;
+    }
+    .step-text,
+    .step:last-child .step-text {
+      padding: 1.5rem 1.5rem 0 0;
+    }
+  }
+
+  .update-thumb {
+    transition: transform 0.8s var(--ease-out-soft, ease);
+  }
+  .update-card:hover .update-thumb {
+    transform: scale(1.04);
+  }
+  .update-card:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Open and close by the panel's own height; static with reduced motion */
+  .faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s var(--ease-out-soft, ease);
+  }
+  .faq-panel:not([data-closed]) {
+    grid-template-rows: 1fr;
+  }
+  /* Plus that turns into a minus */
+  .faq-sign::before,
+  .faq-sign::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1px;
+    background: currentColor;
+    transition: transform 0.5s var(--ease-out-soft, ease);
+  }
+  .faq-sign::after {
+    transform: rotate(90deg);
+  }
+  [aria-expanded='true'] .faq-sign::after {
+    transform: rotate(0deg);
+  }
+  .faq-toggle:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .update-thumb,
+    .museum-img,
+    .faq-panel,
+    .faq-sign::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // One question open at a time. Closed answers are hidden from assistive tech and from Tab.
+  for (const list of document.querySelectorAll<HTMLElement>('[data-accordion]')) {
+    const toggles = Array.from(list.querySelectorAll<HTMLButtonElement>('[data-accordion-toggle]'))
+    const set = (open: HTMLButtonElement | null) => {
+      for (const toggle of toggles) {
+        const expanded = toggle === open
+        const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!
+        toggle.setAttribute('aria-expanded', String(expanded))
+        panel.toggleAttribute('data-closed', !expanded)
+        panel.toggleAttribute('inert', !expanded)
+      }
+    }
+    for (const toggle of toggles) {
+      toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') === 'true' ? null : toggle))
+    }
+  }
+</script>

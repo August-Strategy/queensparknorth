@@ -1,0 +1,231 @@
+---
+// Growing trees (Figma 213:1037): the Species cards as a pinned stage where each scanned tree
+// grows up out of the ground along its branches as you scroll, with its species, botanical name
+// and tag beside it. An alternative look for the speciesCards block (?species=growing, or the
+// developer menu); the script is species-growth.ts.
+//
+// The growth maps (maps/*.png) come from the scans: node scripts/growth-maps.mjs.
+import {getImage} from 'astro:assets'
+import Button from '../../components/Button.astro'
+import Section from '../../components/Section.astro'
+import {LEAD, SCREENS_PER_TREE} from './pacing'
+import type {SpeciesCardsModule} from '../../content/types'
+
+type Props = {block: SpeciesCardsModule}
+const {block} = Astro.props
+
+const maps = import.meta.glob<string>('./maps/*.png', {eager: true, query: '?url', import: 'default'})
+const mapFor = (tag: string) => Object.entries(maps).find(([path]) => path.includes(`/${tag.toLowerCase()}-`))?.[1]
+
+const trees = await Promise.all(
+  block.cards.map(async (card) => {
+    const image = await getImage({src: card.image.src, width: Math.min(1280, card.image.src.width), format: 'webp', quality: 80})
+    // phones and 1x screens draw the tree under 800 px wide, so they get the smaller file (about 40% of the bytes)
+    const small = await getImage({src: card.image.src, width: Math.min(800, card.image.src.width), format: 'webp', quality: 80})
+    const grow = mapFor(card.tag)
+    if (!grow) throw new Error(`No growth map for ${card.tag}: run node scripts/growth-maps.mjs`)
+    return {
+      species: card.species,
+      botanical: card.botanicalName,
+      tag: card.tag,
+      rel: card.relativeHeight,
+      trunk: card.trunk ?? 0.5,
+      aspect: +(card.image.src.width / card.image.src.height).toFixed(4),
+      src: image.src,
+      small: small.src,
+      grow,
+    }
+  }),
+)
+const first = trees[0]
+---
+
+<Section tone={block.tone} navKey={block.navKey} attrs={{'data-species-growth': ''}} label={block.heading}>
+  <div class="growth-track" style={`--n: ${trees.length - 1}; --per-tree: ${SCREENS_PER_TREE * 100}svh; --lead: ${LEAD * 100}svh`} data-growth-track>
+    <div class="growth-stage" data-growth-stage>
+      <canvas class="growth-canvas" aria-hidden="true" data-growth-canvas></canvas>
+      <img class="growth-fallback" alt="" data-growth-fallback />
+      <div class="growth-intro">
+        <h2 class="text-h4">{block.heading}</h2>
+        {block.summary && <p class="mt-2 max-w-[22rem] text-muted">{block.summary}</p>}
+        {block.link && <Button href={block.link.href} label={block.link.label} class="mt-3" />}
+        {block.credit && <p class="label mt-3 max-w-[16rem] text-muted">{block.credit}</p>}
+      </div>
+      <!-- What the screen shows, for sight; the list below says it all for screen readers -->
+      <dl class="growth-facts growth-left" aria-hidden="true">
+        <div class="growth-cell">
+          <dt class="growth-label">Species</dt>
+          <dd class="growth-value growth-big" data-field="species"><span>{first.species}</span></dd>
+        </div>
+      </dl>
+      <dl class="growth-facts growth-right" aria-hidden="true">
+        <div class="growth-cell">
+          <dt class="growth-label">Botanical name</dt>
+          <dd class="growth-value growth-small" data-field="botanical"><span>{first.botanical}</span></dd>
+        </div>
+        <div class="growth-cell">
+          <dt class="growth-label">Tree</dt>
+          <dd class="growth-value growth-small" data-field="tag"><span>{first.tag}</span></dd>
+        </div>
+      </dl>
+      <ul class="sr-only">
+        {block.cards.map((card) => <li>{card.species}, {card.botanicalName}, tree {card.tag}</li>)}
+      </ul>
+    </div>
+  </div>
+  <script type="application/json" data-growth-trees set:html={JSON.stringify(trees)} />
+</Section>
+
+<script>
+  import {initSpeciesGrowth} from './species-growth'
+  initSpeciesGrowth()
+</script>
+
+<style>
+  /* The pinned scroll (pacing.ts): the first tree's growth, then one stretch per change, plus
+     the screen the stage itself fills */
+  .growth-track {
+    position: relative;
+    height: calc(var(--lead) + var(--n) * var(--per-tree) + 100svh);
+  }
+  /* Seen once: one still screen (species-growth.ts) */
+  :global(.is-folded) .growth-track {
+    height: 100svh;
+  }
+  .growth-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 36rem;
+    overflow: hidden;
+  }
+  /* Sized and placed by the script over just the trees' area */
+  .growth-canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+  .growth-fallback {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: 15.8svh;
+    height: 57.7svh;
+    width: auto;
+    transform: translateX(-50%);
+  }
+  :global(.no-gl) .growth-fallback {
+    display: block;
+  }
+
+  /* Text sits in the content columns, clear of the sticky nav rail (Figma: intro top left,
+     species below it on the left, botanical name and tag on the right) */
+  .growth-intro,
+  .growth-facts {
+    position: absolute;
+    z-index: 1;
+  }
+  .growth-intro {
+    left: var(--spacing-margin);
+    right: var(--spacing-margin);
+    top: 5.5rem;
+  }
+  /* Phones: just under the ground line (150px above the stage's foot, species-growth.ts), level
+     with each other and clear of the developer menu's button */
+  .growth-facts {
+    top: calc(100% - 150px + 1.5rem);
+  }
+  .growth-left {
+    left: var(--spacing-margin);
+    width: calc(50% - var(--spacing-margin) - 0.5rem);
+  }
+  .growth-right {
+    left: calc(50% + 0.5rem);
+    width: calc(50% - var(--spacing-margin) - 0.5rem);
+  }
+  .growth-right .growth-cell + .growth-cell {
+    display: none;
+  }
+  @media (min-width: 50.0625rem) {
+    .growth-facts {
+      top: 52.9svh;
+    }
+    .growth-left {
+      width: 19.86vw;
+    }
+    .growth-right {
+      left: 74.44vw;
+      width: 21.8vw;
+    }
+    .growth-right .growth-cell + .growth-cell {
+      display: block;
+    }
+  }
+  @media (min-width: 64rem) {
+    .growth-intro,
+    .growth-left {
+      left: calc(var(--spacing-margin) + var(--rail) + var(--spacing-gutter));
+    }
+    .growth-intro {
+      top: var(--sticky-top);
+      right: auto;
+      width: min(22.875rem, 40vw);
+    }
+  }
+
+  .growth-cell {
+    border-top: var(--rule-width) solid var(--color-rule);
+    padding-top: 0.8125rem;
+  }
+  .growth-cell + .growth-cell {
+    margin-top: 1rem;
+  }
+  .growth-label {
+    display: block;
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-muted); /* granite is 4.4:1 on sage, just under AA */
+  }
+  .growth-value {
+    display: block;
+    position: relative;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+  .growth-big {
+    /* Body Large: Regular, since Light is only for sizes above 48 */
+    height: var(--text-body-lg--line-height);
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+  }
+  .growth-small {
+    height: var(--text-small--line-height);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+  /* Each value slides out and the next slides in (species-growth.ts swaps the spans) */
+  .growth-value :global(span) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    transition:
+      transform 0.9s var(--ease-out-soft),
+      opacity 0.9s var(--ease-out-soft);
+  }
+  .growth-value :global(span.out-up) {
+    transform: translateY(-105%);
+    opacity: 0;
+  }
+  .growth-value :global(span.out-down) {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  .growth-right .growth-cell:nth-child(2) .growth-value :global(span) {
+    transition-delay: 0.06s;
+  }
+  :global(html:not(.motion)) .growth-value :global(span) {
+    transition: none;
+  }
+</style>

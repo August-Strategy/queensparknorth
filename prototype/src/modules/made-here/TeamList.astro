@@ -1,0 +1,44 @@
+---
+// The design team: firm and role, one per row, compact (body size, 48px rows; on phones the names
+// get the wider column and the roles drop to 14px). Rows link out when a website is set.
+import Icon from '../../components/Icon.astro'
+import NewTab from '../../components/NewTab.astro'
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {TeamListModule} from '../../content/types'
+
+type Props = {block: TeamListModule}
+const {block} = Astro.props
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)">
+  <div class="grid-12 gap-y-4">
+    <h2 class="col-span-full text-body md:col-span-5 lg:col-start-2 lg:col-end-6" data-reveal>{block.heading}</h2>
+    <ul class="relative col-span-full md:col-span-7 lg:col-start-7 lg:col-end-13">
+      <Rule class="absolute inset-x-0 top-0" />
+      {
+        block.members.map((member) => {
+          const Row = member.href ? 'a' : 'div'
+          return (
+            <li class="relative" data-reveal>
+              <Row
+                class="group grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_1rem] items-center gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.5rem] py-1.5 text-body"
+                {...(member.href ? {href: member.href, target: '_blank', rel: 'noopener'} : {})}
+              >
+                <span>{member.name}</span>
+                <span class="text-night-muted max-md:text-small">{member.role}</span>
+                {member.href && (
+                  <>
+                    <Icon name="arrow-up-right" size={16} class="text-night-muted transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <NewTab />
+                  </>
+                )}
+              </Row>
+              <Rule class="absolute inset-x-0 bottom-0" />
+            </li>
+          )
+        })
+      }
+    </ul>
+  </div>
+</Section>

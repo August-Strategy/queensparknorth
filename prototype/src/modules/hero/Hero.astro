@@ -1,0 +1,67 @@
+---
+// Full-screen render with the park's name set word by word into three corners, and a card
+// with the summary and the main links. On load the words gather in the middle, then part
+// to their corners (hero.ts).
+import Icon from '../../components/Icon.astro'
+import Img from '../../components/Img.astro'
+import Section from '../../components/Section.astro'
+import type {HeroModule, SiteSettings} from '../../content/types'
+import {markerBg} from '../../lib/markers'
+
+type Props = {block: HeroModule; settings: SiteSettings; index: number}
+const {block, settings, index} = Astro.props
+const [first, second, ...rest] = settings.name.split(' ')
+const words = [
+  {text: first, place: 'left-(--spacing-margin) top-6'},
+  // On phones the words step down the page instead of meeting the card
+  {text: second, place: 'right-(--spacing-margin) top-[calc(3rem+var(--text-display-xl))] md:top-6'},
+  {text: rest.join(' '), place: 'right-(--spacing-margin) top-[calc(3rem+2*var(--text-display-xl))] md:top-auto md:bottom-7'},
+]
+const Heading = index === 0 ? 'h1' : 'h2'
+---
+
+<Section attrs={{'data-hero': '', id: 'top'}} class="h-svh min-h-[40rem] overflow-hidden text-paper">
+  <div class="absolute inset-0 overflow-hidden" data-hero-media>
+    <Img image={block.image} sizes="100vw" loading="eager" priority="high" class="h-full w-full object-cover" />
+    <div class="absolute inset-0 bg-shade mix-blend-multiply"></div>
+  </div>
+
+  <Heading class="sr-only">{settings.name}</Heading>
+  <p aria-hidden="true">
+    {
+      words.map((word) => (
+        <span class:list={['absolute block overflow-hidden text-display-xl font-light', word.place]} data-hero-word>
+          <span class="block" data-hero-word-inner>
+            {word.text}
+          </span>
+        </span>
+      ))
+    }
+  </p>
+
+  <div class="absolute bottom-7 left-(--spacing-margin) flex md:min-h-[18rem] w-[calc(100%-2*var(--spacing-margin))] md:w-[17rem] flex-col justify-between gap-4 bg-card p-2 text-ink" data-hero-card>
+    <p class="text-small">{block.summary}</p>
+    <nav aria-label="Sections">
+      <ul class="flex flex-col gap-1">
+        {
+          settings.nav.map((item) => (
+            <li class="relative pt-1">
+              <span class="rule absolute inset-x-0 top-0" data-hero-rule />
+              <a href={item.href} class="group flex items-center justify-between text-body leading-none" data-click="main">
+                <span class:list={['flex size-1.5 items-center justify-center rounded-full text-paper', markerBg[item.marker]]}>
+                  <Icon name={item.icon} size={8} />
+                </span>
+                <span class="transition-transform duration-500 ease-(--ease-out-soft) group-hover:-translate-x-1">{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</Section>
+
+<script>
+  import {initHero} from './hero'
+  initHero()
+</script>

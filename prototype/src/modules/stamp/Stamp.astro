@@ -1,0 +1,65 @@
+---
+// Trees · stamp · People. On desktop the section pins while the people rise into the trees
+// and the photo contracts into the textured stamp (stamp.ts). Phones and reduced motion get
+// the finished composition as a still.
+import Img from '../../components/Img.astro'
+import Section from '../../components/Section.astro'
+import type {StampModule} from '../../content/types'
+
+type Props = {block: StampModule}
+const {block} = Astro.props
+const [left, right] = block.words
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} attrs={{'data-stamp': ''}} label={`${left} and ${right}`}>
+  <!-- Still: the finished frame -->
+  <div class="stamp-still grid-12 py-(--spacing-section)">
+    <div class="content-cols flex items-center justify-center gap-3 md:gap-5">
+      <p class="text-h1">{left}</p>
+      <Img image={block.stamp} sizes="(min-width: 48rem) 272px, 30vw" priority="low" class="w-[30vw] max-w-34 brightness-115 drop-shadow-sm" />
+      <p class="text-h1">{right}</p>
+    </div>
+  </div>
+
+  <!-- Scroll stage: built on a 1440 × 761 frame, scaled to the screen -->
+  <div class="stamp-track relative h-[215vh]" aria-hidden="true">
+    <div class="sticky top-0 h-svh overflow-hidden">
+      <div class="absolute top-1/2 left-1/2 h-[761px] w-[1440px]" data-stamp-space>
+        <p class="absolute top-0 left-0 text-h1 whitespace-nowrap will-change-transform" data-stamp-word="left">{left}</p>
+        <div class="absolute top-0 left-0 h-[671px] w-[507px] will-change-transform" data-stamp-card>
+          <div class="absolute overflow-hidden bg-[#cfd3c4]" data-stamp-window>
+            <Img image={block.photo} sizes="520px" decorative priority="low" class="absolute -top-1.5 -left-1.5 h-[calc(100%+24px)] w-[calc(100%+24px)] max-w-none object-cover object-[50%_40%] will-change-[filter,transform]" attrs={{'data-stamp-photo': ''}} />
+          </div>
+          <div class="absolute top-0 left-0 h-[807px] w-[1209px] opacity-0 will-change-[transform,opacity]" data-stamp-people>
+            <Img image={block.people} sizes="1209px" decorative priority="low" class="stamp-people block h-full w-full" />
+          </div>
+          <Img image={block.stamp} sizes="520px" decorative priority="low" class="absolute inset-0 h-full w-full opacity-0 brightness-115" attrs={{'data-stamp-texture': ''}} />
+        </div>
+        <p class="absolute top-0 left-0 text-h1 whitespace-nowrap will-change-transform" data-stamp-word="right">{right}</p>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .stamp-track {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    :global(html.motion) .stamp-still {
+      display: none;
+    }
+    :global(html.motion) .stamp-track {
+      display: block;
+    }
+  }
+  /* Soften the hard crop line of the cut-out on the right (the legs) */
+  .stamp-people {
+    mask-image: linear-gradient(to right, #000 74%, transparent 84%);
+  }
+</style>
+
+<script>
+  import {initStamp} from './stamp'
+  initStamp()
+</script>

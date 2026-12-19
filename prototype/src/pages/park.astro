@@ -1,0 +1,206 @@
+---
+// The Park page, Version 2: Slideshow (Figma 328:787). The page reads like the rest of the site
+// (name bar, nav rail, 12 columns) except the six key elements, which play as a slideshow in two
+// beats each (modules/park-slideshow), or immersive (modules/park-immersive, the default). Content: content/park.ts.
+import DevMenu from '../components/DevMenu.astro'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import Img from '../components/Img.astro'
+import Rule from '../components/Rule.astro'
+import Section from '../components/Section.astro'
+import Icon from '../components/Icon.astro'
+import SoundToggle from '../components/SoundToggle.astro'
+import {settings as home} from '../content/home'
+import {park} from '../content/park'
+import type {SiteSettings} from '../content/types'
+import Base from '../layouts/Base.astro'
+import ParkMap from '../modules/park-map/ParkMap.astro'
+import ParkSlideshow from '../modules/park-slideshow/ParkSlideshow.astro'
+import ParkImmersive from '../modules/park-immersive/ParkImmersive.astro'
+import {images} from '../content/images'
+
+// The nav and footer point back to the homepage sections, except The Park, which is this page
+const settings: SiteSettings = {
+  ...home,
+  nav: home.nav.map((item) => ({...item, href: item.key === 'the-park' ? '#top' : `/${item.href}`})),
+}
+// The same four materials as the homepage (night tone, as there: the 3D models are lit for it)
+---
+
+<Base title={`${park.title} · ${settings.name}`} description="The Park page prototype (Version 2: Slideshow) for Queen’s Park North.">
+  <Header settings={settings} pinned homeHref="/" />
+  <main id="main">
+    {/* Hero (Figma 328:788): the Tree Walk across the content columns, the title over its foot;
+        under it the intro and the facts */}
+    <Section anchor="top" navKey="the-park" class="pt-(--sticky-top) pb-(--spacing-section)">
+      <div class="grid-12 gap-y-10">
+        <div class="park-hero relative col-span-full overflow-hidden bg-card-media lg:col-start-2 lg:-mr-(--spacing-margin)" data-park-hero>
+          <div class="absolute inset-0" data-park-hero-media>
+            <Img image={park.opening} sizes="(min-width: 64rem) 85vw, 100vw" loading="eager" priority="high" class="h-full w-full object-cover" />
+          </div>
+          <div class="park-hero-shade pointer-events-none absolute inset-0" aria-hidden="true" />
+          <h1 class="absolute bottom-0 left-0 p-(--spacing-gutter) text-display-l font-light text-paper lg:p-8" data-park-hero-title>{park.title}</h1>
+        </div>
+        <p class="col-span-full text-h5 text-balance lg:col-start-2 lg:col-end-7" data-reveal>{park.intro}</p>
+        <dl class="col-span-full lg:col-start-9 lg:col-end-13" data-reveal>
+          {
+            park.facts.map((fact) => (
+              <div class="park-fact grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-2">
+                <dt class="text-small text-muted">{fact.label}</dt>
+                <dd class="text-body">{fact.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </Section>
+
+    <ParkMap block={{_type: 'parkMap', _key: 'park-map', navKey: 'the-park', heading: 'Explore the park'}} />
+
+    {/* A quiet park with a busy heart (Figma 328:869): heading and summary on one line, then the two
+        plans on pale panels (p33 of the DDWG Garden email) */}
+    <Section navKey="the-park" class="py-(--spacing-section)">
+      <div class="grid-12 gap-y-10">
+        <h2 class="col-span-full text-h2 lg:col-start-2 lg:col-end-8" data-split>{park.plans.heading}</h2>
+        <p class="col-span-full self-end text-body text-muted lg:col-start-9 lg:col-end-13" data-reveal>{park.plans.summary}</p>
+        {
+          park.plans.items.map((item, i) => (
+            <figure class:list={['col-span-full md:col-span-6', i === 0 ? 'lg:col-start-2 lg:col-end-7' : 'lg:col-start-7 lg:col-end-13']} data-reveal>
+              <div class="relative aspect-[4/3.6] overflow-hidden bg-panel">
+                <Img image={item.image} sizes="(min-width: 48rem) 42vw, 100vw" class="absolute inset-0 h-full w-full object-contain p-4 mix-blend-multiply" />
+              </div>
+              <figcaption class="mt-4 flex flex-col gap-2">
+                <h3 class="text-h6">{item.title}</h3>
+                <p class="max-w-[32rem] text-small text-muted">{item.body}</p>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </Section>
+
+    {/* The six key elements: a heading, then the slideshow */}
+    <Section navKey="the-park" class="pt-(--spacing-section) pb-16">
+      <div class="grid-12 gap-y-10">
+        <h2 class="content-cols text-h2" data-split>{park.elementsHeading}</h2>
+        {/* The six at a glance: each jumps to its element, in whichever look is showing */}
+        <ol class="content-cols grid grid-cols-2 gap-x-(--spacing-gutter) gap-y-6 md:grid-cols-3 lg:grid-cols-6" data-reveal="stagger">
+          {park.elements.map((element) => (
+            <li>
+              <a href={`#${element.key}`} class="group block" data-el-jump={element.key} data-click="main">
+                <span class="relative block aspect-[4/5] overflow-hidden bg-card-media">
+                  <Img image={element.hero} sizes="(min-width: 64rem) 14vw, (min-width: 48rem) 30vw, 45vw" decorative class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.04]" />
+                </span>
+                <span class="park-thumb-name mt-3 flex items-center justify-between gap-2 pt-2 text-body">
+                  {element.name}
+                  <Icon name="arrow-down" size={16} class="shrink-0 transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-y-0.5" />
+                </span>
+                <span class="mt-1 block text-caption text-muted">{element.status}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Section>
+    {/* Two looks (lib/variants.ts): Immersive by default, or the slide + sheet */}
+    <div data-elements-variant="immersive">
+      <ParkImmersive elements={park.elements} navKey="the-park" />
+    </div>
+    <div data-elements-variant="sheets">
+      <ParkSlideshow elements={park.elements} navKey="the-park" />
+    </div>
+
+    {/* Through the seasons: the Heart in winter, full width, with a paper panel */}
+    <section class="relative overflow-hidden bg-night" data-theme="dark" data-nav-key="the-park" aria-labelledby="seasons-title" data-park-drift-frame>
+      <div class="absolute inset-0" data-park-drift>
+        <Img image={park.seasons.image} sizes="100vw" class="h-full w-full object-cover" />
+      </div>
+      <div class="relative grid-12 min-h-[100svh] items-end pt-(--sticky-top) pb-10">
+        <div class="col-span-full flex flex-col gap-3 bg-paper p-6 text-ink md:col-span-7 lg:col-start-2 lg:col-end-6" data-reveal>
+          <h2 id="seasons-title" class="text-h4">{park.seasons.heading}</h2>
+          <p class="text-body text-muted">{park.seasons.body}</p>
+        </div>
+      </div>
+    </section>
+
+    {/* Next page */}
+    <Section navKey="the-trees" class="py-(--spacing-section)">
+      <div class="grid-12">
+        <a href={park.next.href} class="group content-cols grid grid-cols-1 gap-y-8 md:grid-cols-[1fr_auto] md:gap-x-(--spacing-gutter)" data-click="main">
+          <span class="block">
+            <Rule />
+            <span class="mt-4 block text-small text-muted">Next</span>
+            <span class="mt-2 flex items-end justify-between gap-6">
+              <span class="text-display-m font-light">{park.next.label}</span>
+              <Icon name="arrow-right" size={32} class="mb-2 shrink-0 transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-x-2" />
+            </span>
+            <span class="mt-3 block max-w-[28rem] text-body text-muted">{park.next.summary}</span>
+          </span>
+          <span class="relative block aspect-[4/5] w-full overflow-hidden bg-card md:w-[22rem]">
+            <Img image={images.treeT139} sizes="(min-width: 48rem) 22rem, 90vw" class="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.03]" />
+          </span>
+        </a>
+      </div>
+    </Section>
+  </main>
+  <Footer settings={settings} />
+  <DevMenu />
+  <SoundToggle />
+</Base>
+
+<style>
+  .park-hero {
+    height: min(42rem, calc(100svh - var(--sticky-top) - 6rem));
+    min-height: 24rem;
+  }
+  .park-hero-shade {
+    background: linear-gradient(to top, rgb(13 15 14 / 0.45), transparent 45%);
+  }
+  .park-thumb-name {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+  :global(html[data-elements='sheets']) [data-elements-variant='immersive'],
+  :global(html:not([data-elements='sheets'])) [data-elements-variant='sheets'] {
+    display: none;
+  }
+  .park-fact {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+  .park-fact:last-child {
+    border-bottom: var(--rule-width) solid var(--color-rule);
+  }
+</style>
+
+<script>
+  import {initEffects} from '../motion/effects'
+  import {DESKTOP, gsap, motionOk, scrollTo} from '../lib/motion'
+  initEffects()
+
+  // The six at a glance: jump to the element in the look that is showing
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-el-jump]')) {
+    link.addEventListener('click', (event) => {
+      const target = Array.from(document.querySelectorAll<HTMLElement>(`[data-el-key="${link.dataset.elJump}"]`)).find((el) => el.offsetParent !== null || el.getClientRects().length > 0)
+      if (!target) return
+      // (stopped here so Lenis's own anchor handling doesn't also chase the hidden look's anchor)
+      event.preventDefault()
+      event.stopPropagation()
+      scrollTo(target)
+    })
+  }
+
+  // The hero: the image settles from a slight zoom and the title rises as the page opens; the
+  // image then drifts a little as the page scrolls. The winter image drifts inside its frame.
+  if (motionOk) {
+    const media = document.querySelector('[data-park-hero-media]')
+    const title = document.querySelector('[data-park-hero-title]')
+    gsap.fromTo(media, {scale: 1.08}, {scale: 1, duration: 1.8, ease: 'expo.out'})
+    gsap.fromTo(title, {y: 48, opacity: 0}, {y: 0, opacity: 1, duration: 1.4, ease: 'expo.out', delay: 0.15})
+    gsap.matchMedia().add(DESKTOP, () => {
+      gsap.to(media, {yPercent: 8, ease: 'none', scrollTrigger: {trigger: '[data-park-hero]', start: 'top top', end: 'bottom top', scrub: true}})
+      for (const el of document.querySelectorAll<HTMLElement>('[data-park-drift]')) {
+        gsap.set(el, {scale: 1.12})
+        gsap.fromTo(el, {yPercent: -5}, {yPercent: 5, ease: 'none', scrollTrigger: {trigger: el.closest('[data-park-drift-frame]'), start: 'top bottom', end: 'bottom top', scrub: true}})
+      }
+    })
+  }
+</script>

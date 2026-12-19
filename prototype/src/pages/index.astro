@@ -1,0 +1,24 @@
+---
+import DevMenu from '../components/DevMenu.astro'
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import SoundToggle from '../components/SoundToggle.astro'
+import {modules, settings} from '../content/home'
+import Base from '../layouts/Base.astro'
+import Modules from '../modules/Modules.astro'
+---
+
+<Base title={settings.name} description="Homepage prototype for Queen’s Park North.">
+  <Header settings={settings} />
+  <main id="main">
+    <Modules modules={modules} settings={settings} />
+  </main>
+  <Footer settings={settings} />
+  <DevMenu />
+  <SoundToggle />
+</Base>
+
+<script>
+  import {initEffects} from '../motion/effects'
+  initEffects()
+</script>

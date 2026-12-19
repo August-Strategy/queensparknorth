@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growing trees: scroll test</title>
+<meta name="claude:search" content="A scroll prototype for a park website section about its trees. As you scroll, each scanned tree dissolves into grains while the next one grows up out of it along its branches in WebGL, while the species, botanical name and tree number update beside it. Minimal ink-on-paper look with a picker for three effects: grow, seep and rise.">
+<style>
+@font-face { font-family: "Haskoy"; src: url(data:font/woff2;base64,__FONT__) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --paper: #fdfcf8; --ink: #0d0f0e; --granite: #6e6a63; --moss: #7d9c56;
+  --ease: cubic-bezier(.22,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--paper); color: var(--ink); font-family: "Haskoy", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { overflow-x: clip; }
+
+.lead, .tail { height: 70svh; display: flex; align-items: flex-end; padding: 0 4.03vw 4rem; }
+.tail { align-items: flex-start; padding-top: 4rem; height: 60svh; }
+.note { font-size: .6875rem; line-height: 1rem; letter-spacing: .08em; text-transform: uppercase; color: var(--granite); }
+
+/* The pinned stage: Figma 213:1037, 1440 × 928 */
+.trees { position: relative; height: calc(var(--n) * 220svh + 220svh); }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 36rem; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.intro { position: absolute; left: 4.03vw; top: clamp(2rem, 6.9svh, 4rem); width: min(366px, 40vw); z-index: 1; }
+.intro h2 { font-weight: 300; font-size: 2rem; line-height: 2.5625rem; }
+.intro p { margin-top: 2rem; font-size: .9375rem; line-height: 1.4375rem; font-weight: 400; }
+
+.facts { position: absolute; top: 52.9svh; z-index: 1; }
+.facts.left { left: 4.03vw; width: 19.86vw; }
+.facts.right { left: 74.44vw; width: 21.8vw; }
+.cell { border-top: .5px solid var(--granite); padding-top: .8125rem; }
+.cell + .cell { margin-top: 1rem; }
+.label { display: block; font-size: .6875rem; line-height: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--granite); }
+.value { display: block; margin-top: .5rem; position: relative; overflow: hidden; }
+.value.big { font-size: 1.25rem; line-height: 1.5rem; font-weight: 300; height: 1.5rem; }
+.value.small { font-size: .875rem; line-height: 1rem; height: 1rem; margin-top: .5rem; }
+.value span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: transform .9s var(--ease), opacity .9s var(--ease); }
+.value span.out-up { transform: translateY(-105%); opacity: 0; }
+.value span.out-down { transform: translateY(105%); opacity: 0; }
+.value span:nth-child(1) { transition-delay: 0s; }
+.right .cell:nth-child(2) .value span { transition-delay: .06s; }
+
+/* Effect picker for the test only */
+.picker { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 5; display: flex; gap: 0; background: var(--paper); border: 1px solid rgb(13 15 14 / .2); font-size: .75rem; line-height: 1rem; }
+.picker span { padding: .5rem .75rem; color: var(--granite); letter-spacing: .08em; text-transform: uppercase; font-size: .6875rem; border-right: 1px solid rgb(13 15 14 / .2); }
+.picker button { font: inherit; background: none; border: 0; padding: .5rem .875rem; cursor: pointer; color: var(--granite); }
+.picker button[aria-pressed="true"] { color: var(--ink); background: #f0efe8; }
+.picker button:focus-visible { outline: 1px solid var(--ink); outline-offset: -3px; }
+
+/* Fallback (no WebGL) */
+.fallback { position: absolute; left: 50%; bottom: 15.8svh; transform: translateX(-50%); height: 57.7svh; width: auto; display: none; }
+.no-gl .fallback { display: block; }
+
+@media (max-width: 800px) {
+  .intro { left: 1.25rem; right: 1.25rem; width: auto; top: 1.5rem; }
+  .intro h2 { font-size: 1.5rem; line-height: 2rem; }
+  .intro p { margin-top: 1rem; font-size: .875rem; line-height: 1.3125rem; }
+  .facts { top: auto; bottom: 1.5rem; }
+  .facts.left { left: 1.25rem; width: calc(50% - 1.75rem); }
+  .facts.right { left: calc(50% + .5rem); width: calc(50% - 1.75rem); }
+  .right .cell + .cell { display: none; }
+  .picker { right: .75rem; bottom: auto; top: .75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .value span { transition-duration: .01s; } }
+</style>
+</head>
+<body>
+<section class="lead"><p class="note">Scroll</p></section>
+
+<section class="trees" id="trees" style="--n: 6">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <img class="fallback" alt="">
+    <div class="intro">
+      <h2>Over 350 trees.<br>Some older than the park.</h2>
+      <p>Queen’s Park North opened in 1860, and some of its trees were already here. The plan starts from them. Where new things go, how big they are and how they are built were all shaped around the trees.</p>
+    </div>
+    <dl class="facts left">
+      <div class="cell"><dt class="label">Species</dt><dd class="value big" data-field="species"><span></span></dd></div>
+    </dl>
+    <dl class="facts right">
+      <div class="cell"><dt class="label">Botanical name</dt><dd class="value small" data-field="botanical"><span></span></dd></div>
+      <div class="cell"><dt class="label">Tree</dt><dd class="value small" data-field="tag"><span></span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="tail"><p class="note">End of test</p></section>
+
+<div class="picker" role="group" aria-label="Effect">
+  <span>Effect</span>
+  <button type="button" data-mode="0" aria-pressed="true">Grow</button>
+  <button type="button" data-mode="1" aria-pressed="false">Seep</button>
+  <button type="button" data-mode="2" aria-pressed="false">Rise</button>
+</div>
+
+<script>
+const TREES = __TREES__;
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const section = document.getElementById('trees');
+const stage = section.querySelector('.stage');
+const canvas = stage.querySelector('canvas');
+const N = TREES.length;
+section.style.setProperty('--n', N - 1);
+
+/* ---------- Text: species, botanical name and tag slide in line by line ---------- */
+const fields = [...section.querySelectorAll('[data-field]')];
+let shown = -1;
+function setText(i, dir) {
+  if (i === shown) return;
+  const t = TREES[i];
+  for (const f of fields) {
+    const text = t[f.dataset.field];
+    const old = f.querySelector('span:last-child');
+    if (shown < 0) { old.textContent = text; continue; }
+    if (old.textContent === text) continue;
+    const next = document.createElement('span');
+    next.textContent = text;
+    next.className = dir > 0 ? 'out-down' : 'out-up';
+    f.appendChild(next);
+    next.getBoundingClientRect();
+    next.className = '';
+    old.className = dir > 0 ? 'out-up' : 'out-down';
+    setTimeout(() => old.remove(), 1000);
+  }
+  shown = i;
+}
+setText(0, 1);
+
+/* ---------- WebGL ---------- */
+const gl = canvas.getContext('webgl', {premultipliedAlpha: true, antialias: false, alpha: true});
+if (!gl) document.documentElement.classList.add('no-gl');
+
+const VS = `
+attribute vec2 p;
+uniform vec2 res;
+uniform vec2 anchor;   // centre x, ground y (css px)
+uniform vec2 size;     // drawn width, height
+uniform float rise;    // px pushed below the ground
+uniform float scl;
+varying vec2 vUv;
+varying float vY;
+void main() {
+  vUv = p;
+  float x = anchor.x + (p.x - .5) * size.x * scl;
+  float y = anchor.y + rise - (1. - p.y) * size.y * scl;
+  vY = y;
+  gl_Position = vec4(x / res.x * 2. - 1., 1. - y / res.y * 2., 0., 1.);
+}`;
+const FS = `
+precision highp float;
+uniform sampler2D tex, grow;
+uniform float g, mode, time, ground, alpha, sway, seed, dis;
+varying vec2 vUv;
+varying float vY;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= .5; } return s; }
+void main() {
+  vec2 uv = vUv;
+  float h = 1. - uv.y;                                   // 0 at the ground, 1 at the crown top
+  // a slow breeze: the crown moves, the trunk does not
+  uv.x += (sin(time * .7 + h * 2.6 + seed) * .7 + sin(time * 1.9 + h * 7. + seed * 3.) * .3) * sway * h * h;
+  vec4 c = texture2D(tex, uv);
+  float d = texture2D(grow, uv).r;                       // 0 at the root flare, 1 at the furthest twig
+  float m, fresh;
+  if (mode < .5) {                                       // Grow: along the branches, root to tip
+    float n = noise(uv * 90.) - .5;
+    float front = g * 1.06;
+    m = 1. - smoothstep(front - .035, front, d + n * .02);
+    fresh = smoothstep(front - .16, front - .01, d) * m;
+  } else if (mode < 1.5) {                               // Seep: ink bleeding up through paper
+    float n = fbm(uv * 5. + seed) - .5;
+    float front = g * 1.25 - .02;
+    float dd = mix(d, h, .35) + n * .22;
+    m = 1. - smoothstep(front - .14, front, dd);
+    fresh = smoothstep(front - .3, front - .02, dd) * m;
+  } else {                                               // Rise: the whole tree, no growth
+    m = smoothstep(0., .6, g);
+    fresh = 0.;
+  }
+  // dissolve: the tree breaks into grains, crown a little ahead of the trunk
+  if (dis > 0.) {
+    float grain = noise(uv * 260. + seed) * .55 + fbm(uv * 9. + seed * 2.) * .45;
+    float k = grain * .8 + (1. - h) * .2;
+    float edge = dis * 1.2 - .1;
+    m *= smoothstep(edge - .06, edge + .06, k);
+  }
+  float soil = 1. - smoothstep(ground - 3., ground + 9., vY);   // nothing shows below the ground
+  vec3 moss = vec3(.49, .61, .34);
+  vec3 wash = vec3(.55, .47, .36);
+  vec3 tint = mode > .5 && mode < 1.5 ? wash : moss;
+  c.rgb = mix(c.rgb, tint * c.a, fresh * (mode > .5 && mode < 1.5 ? .7 : .55));
+  if (mode > .5 && mode < 1.5) c *= mix(1., .55, fresh);        // the wet edge is paler
+  gl_FragColor = c * m * soil * alpha;
+}`;
+
+let prog, loc = {}, quad;
+const textures = [];
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  for (const n of ['res','anchor','size','rise','scl','tex','grow','g','mode','time','ground','alpha','sway','seed','dis']) loc[n] = gl.getUniformLocation(prog, n);
+  quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 1,1]), gl.STATIC_DRAW);
+  const pl = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(pl);
+  gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1i(loc.tex, 0);
+  gl.uniform1i(loc.grow, 1);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+
+function loadImage(src) { return new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.src = src; }); }
+function makeTexture(im, premultiply) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, premultiply ? gl.BROWSER_DEFAULT_WEBGL : gl.NONE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+
+/* ---------- Layout: Figma 1440 × 928. Tree centred on x 708, standing on y 781, up to 535 tall ---------- */
+let W = 0, H = 0, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+}
+function box(t) {
+  const phone = W <= 800;
+  const ground = phone ? H - 150 : H * (781 / 928);
+  const cx = phone ? W / 2 : W * (708 / 1440);
+  const fit = (tr) => {
+    const maxH = (phone ? Math.min(H * .45, ground - 260) : H * (535 / 928)) * tr.rel;
+    const maxW = phone ? W * 1.05 : Math.min(W * .48, 760);
+    let h = maxH, w = h * tr.aspect;
+    if (w > maxW) { w = maxW; h = w / tr.aspect; }
+    return {w, h};
+  };
+  // every trunk stands on the same line: where the white oak (T51) trunk falls when it is centred
+  const base = TREES.find((x) => x.tag === 'T51');
+  const trunkX = cx + (base.trunk - .5) * fit(base).w;
+  const {w, h} = fit(t);
+  return {cx: trunkX - (t.trunk - .5) * w, ground, w, h};
+}
+
+/* ---------- Scroll → which tree, and how far through the change ---------- */
+let target = 0, current = 0, enter = 0, enterTarget = 0, mode = 0, last = 0, visible = true, ready = false;
+function readScroll() {
+  const r = section.getBoundingClientRect();
+  const vh = innerHeight;
+  // the first tree waits until the section is nearly in place, grows over most of a screen of
+  // pinned scroll, then holds before the first change
+  const lead = vh * 1.2;
+  const span = r.height - vh - lead;
+  target = Math.min(Math.max((-r.top - lead) / span, 0), 1) * (N - 1);
+  enterTarget = step(-vh * .25, vh * .9, -r.top);
+}
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
+const step = (a, b, x) => clamp01((x - a) / (b - a));
+
+function drawTree(i, s, time) {
+  const t = TREES[i];
+  const b = box(t);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[i].tex);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textures[i].grow);
+  gl.uniform2f(loc.anchor, b.cx, b.ground);
+  gl.uniform2f(loc.size, b.w, b.h);
+  gl.uniform1f(loc.ground, b.ground);
+  gl.uniform1f(loc.rise, s.rise * b.h);
+  gl.uniform1f(loc.scl, s.scl);
+  gl.uniform1f(loc.g, s.g);
+  gl.uniform1f(loc.alpha, s.alpha);
+  gl.uniform1f(loc.seed, i * 1.7);
+  gl.uniform1f(loc.dis, s.dis || 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// One tree's look for a given growth amount (0 = under ground, 1 = full)
+function arriving(p) {
+  if (mode === 2) return {g: 1, rise: (1 - easeOut(p)) * 1.02, scl: 1, alpha: 1};
+  return {g: ease(step(.08, 1, p)), rise: (1 - easeOut(step(0, .35, p))) * .28, scl: .92 + .08 * easeOut(p), alpha: 1};
+}
+function leaving(p) {   // p: 0 = fully there, 1 = gone
+  if (mode === 2) return {g: 1, rise: ease(p) * 1.02, scl: 1, alpha: 1};
+  return {g: 1, dis: p, rise: 0, scl: 1, alpha: 1};
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible || !ready) return;
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  const k = reduced ? 1 : 1 - Math.exp(-dt * 7);
+  current += (target - current) * k;
+  enter += (enterTarget - enter) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
+
+  const i = Math.min(Math.floor(current), N - 2);
+  const f = current - i;
+  // each tree holds for the first and last stretch of its scroll; the change runs in the middle
+  const t = step(.12, .88, f);
+  const idx = t > .5 ? i + 1 : i;
+  if (idx !== shown) setText(idx, idx > shown ? 1 : -1);
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const time = now / 1000;
+  gl.uniform2f(loc.res, W, H);
+  gl.uniform1f(loc.mode, mode);
+  gl.uniform1f(loc.time, time);
+  gl.uniform1f(loc.sway, reduced ? 0 : .006);
+
+  if (reduced) {
+    drawTree(idx, {g: 1, rise: 0, scl: 1, alpha: 1}, time);
+    return;
+  }
+  if (t <= 0.001) {
+    drawTree(i, i === 0 ? arriving(enter) : {g: 1, rise: 0, scl: 1, alpha: 1}, time);
+  } else if (t >= .999) {
+    drawTree(i + 1, {g: 1, rise: 0, scl: 1, alpha: 1}, time);
+  } else {
+    // the old tree draws back into the ground while the next one comes up through it
+    drawTree(i, leaving(step(.05, .9, t)), time);
+    drawTree(i + 1, arriving(step(0, 1, t)), time);
+  }
+}
+
+async function start() {
+  resize(); readScroll(); current = target; enter = enterTarget;
+  if (!gl) { section.querySelector('.fallback').src = TREES[0].src; return; }
+  performance.mark('decode-start');
+  const ims = await Promise.all(TREES.map((t) => Promise.all([loadImage(t.src), loadImage(t.growSrc)])));
+  performance.mark('upload-start');
+  ims.forEach(([a, b], i) => textures[i] = {tex: makeTexture(a, true), grow: makeTexture(b, false)});
+  gl.finish();
+  performance.mark('upload-end');
+  ready = true;
+  requestAnimationFrame((n) => { last = n; frame(n); });
+}
+addEventListener('resize', () => { resize(); readScroll(); });
+addEventListener('scroll', readScroll, {passive: true});
+new IntersectionObserver(([e]) => visible = e.isIntersecting, {rootMargin: '20% 0px'}).observe(section);
+
+for (const b of document.querySelectorAll('.picker button')) {
+  b.addEventListener('click', () => {
+    mode = +b.dataset.mode;
+    for (const o of document.querySelectorAll('.picker button')) o.setAttribute('aria-pressed', String(o === b));
+  });
+}
+const qm = new URLSearchParams(location.search).get('effect');
+if (qm) document.querySelector(`.picker button[data-mode="${{grow: 0, seep: 1, rise: 2}[qm] ?? 0}"]`)?.click();
+
+// Smooth scrolling (Lenis, as on the site); the page works the same without it
+if (!reduced) import('https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs').then(({default: Lenis}) => {
+  const lenis = new Lenis({lerp: .1});
+  lenis.on('scroll', readScroll);
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+}).catch(() => {});
+
+start();
+// test hook: freeze at a scroll position and a time (?at=2.4)
+window.__qpn = {set(v) { target = current = v; enter = enterTarget = 1; }, setEnter(v) { enter = enterTarget = v; }};
+</script>
+</body>
+</html>

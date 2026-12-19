@@ -1,0 +1,127 @@
+---
+// Species: one card per tree the client scanned, in the "Architectural" style (Figma 174:384).
+// A drawing sheet: paper field, ink hairlines, the scan set as an elevation standing on the
+// title block's top line (the ground), and the facts in cells below. Every tree is drawn at
+// one scale (relativeHeight), and crowns spill past the card's sides into the gap: never more
+// than half the gap, so neighbours never touch.
+import Button from '../../components/Button.astro'
+import Carousel from '../../components/Carousel.astro'
+import Img from '../../components/Img.astro'
+import Section from '../../components/Section.astro'
+import {slideAttrs} from '../../lib/carousel'
+import type {SpeciesCardsModule} from '../../content/types'
+
+type Props = {block: SpeciesCardsModule}
+const {block} = Astro.props
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="relative overflow-x-clip py-(--spacing-section)">
+  <Carousel label={block.heading}>
+    <div slot="heading">
+      <h2 class="text-h4" data-split>{block.heading}</h2>
+      {block.summary && <p class="mt-2 max-w-[22rem] text-muted">{block.summary}</p>}
+      {block.link && <Button href={block.link.href} label={block.link.label} class="mt-3" />}
+      {block.credit && <p class="label mt-3 max-w-[16rem] text-muted">{block.credit}</p>}
+    </div>
+    {
+      block.cards.map((card, i) => (
+        <div {...slideAttrs(i, block.cards.length)} class="species-slide shrink-0 snap-start">
+          <article class="species-card flex flex-col bg-sheet text-ink" data-reveal="slide">
+            <div class="relative flex-1">
+              <div
+                class="species-tree absolute bottom-0 left-1/2"
+                style={`--h: ${card.relativeHeight}; --aspect: ${(card.image.src.width / card.image.src.height).toFixed(4)}`}
+              >
+                <Img image={card.image} sizes="(min-width: 64rem) 640px, 92vw" class="block h-auto w-full" attrs={{'data-carousel-parallax': 'drift'}} />
+              </div>
+            </div>
+            <dl class="species-block">
+              <div class="species-cell">
+                <dt class="species-label">Species</dt>
+                <dd class="text-body-lg">
+                  <h3>{card.species}</h3>
+                </dd>
+              </div>
+              <div class="species-row">
+                <div class="species-cell">
+                  <dt class="species-label">Botanical name</dt>
+                  <dd class="text-small">{card.botanicalName}</dd>
+                </div>
+                <div class="species-cell species-cell-split">
+                  <dt class="species-label">Tree</dt>
+                  <dd class="text-small">{card.tag}</dd>
+                </div>
+              </div>
+            </dl>
+          </article>
+        </div>
+      ))
+    }
+  </Carousel>
+</Section>
+
+<style>
+  /* Card size and the gap between cards (Figma: 510 × 680, 128 apart at 1440; phones 82vw, 48 apart) */
+  .species-slide {
+    --card-w: min(82vw, 31.875rem);
+    --gap: 3rem;
+    width: calc(var(--card-w) + var(--gap));
+    padding-right: var(--gap);
+  }
+  @media (min-width: 64rem) {
+    .species-slide {
+      --card-w: 31.875rem;
+      --gap: 8rem;
+    }
+  }
+  /* The row starts one crown's overhang in (half the gap less 8px, plus 16px of air), so the
+     first tree shows whole inside the rail's mask; every snap lands the same way */
+  .species-slide:first-child {
+    margin-left: calc((var(--gap) - 1rem) / 2 + 1rem);
+  }
+  /* And ends the same way, so at the end snap the last crown shows whole before the screen edge */
+  .species-slide:last-child {
+    margin-right: calc((var(--gap) - 1rem) / 2 + 1rem);
+  }
+
+  .species-card {
+    --line: var(--rule-width) solid var(--color-ink);
+    --title-h: 7.625rem; /* the title block: 64 + 56 + its two lines */
+    height: calc(var(--card-w) * 4 / 3);
+    border: var(--line);
+  }
+
+  /* The tree: bottom on the ground line, centred, as tall as its share of the drawing area;
+     never wider than the card plus the gap less 16px, so a crown can't reach the next tree */
+  .species-tree {
+    --room: calc(var(--card-w) * 4 / 3 - var(--title-h) - 1.5rem - 2 * var(--rule-width));
+    width: min(calc(var(--room) * var(--h) * var(--aspect)), calc(var(--card-w) + var(--gap) - 1rem));
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .species-block {
+    border-top: var(--line);
+  }
+  .species-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: var(--rule-width) solid var(--color-line);
+  }
+  .species-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+  }
+  .species-cell-split {
+    border-left: var(--rule-width) solid var(--color-line);
+  }
+  .species-label {
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-granite);
+  }
+</style>

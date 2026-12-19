@@ -13,8 +13,9 @@ import {grassTex, swardTex, flowerTex, aggTex, leafTex, facadeTex} from './textu
 import {CAFE, createArchitecture} from './architecture.js'
 import {STY} from './styles.js'
 import {DEFAULT_STRINGS} from './strings.js'
+import {loadEz, decodeTree, mergeModels} from './tree-models.js'
 
-export async function createMap(root, {landmarks = [], assets, dev = false, strings, onSelect, fontFamily} = {}) {
+export async function createMap(root, {landmarks = [], assets, dev = false, strings, onSelect, fontFamily, intro: introOption = false} = {}) {
 let alive = true, raf = 0, focusKey = () => false
 const disposers = [], timers = new Set(), listeners = new AbortController(), signal = listeners.signal
 const later = (fn, ms) => {const id = setTimeout(() => {timers.delete(id); if (alive) fn()}, ms); timers.add(id)}
@@ -25,6 +26,8 @@ try{await Promise.race([document.fonts.load(`500 54px ${fontFamily.split(',')[0]
 const api = {
   /** Fly to a landmark and open its panel; focus(null) goes back to the whole park. */
   focus: (key) => focusKey(key),
+  /** Plays the build-up intro (mounted with intro: true); does nothing otherwise or the second time. */
+  playIntro: () => {},
   destroy() {
     if (!alive) return
     alive = false
@@ -44,20 +47,39 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small=matchMedia('(max-width: 700px)').matches;
 const touch=matchMedia('(hover: none)').matches;
 const zl=$('zl'),drawer=$('drawer'),dbody=$('dbody');
+// The open panel scrolls on its own, apart from the page and the map: the host page's smooth scroll (Lenis) leaves it
+// alone (data-lenis-prevent), wheel and touch stop here, and .has-more shows a soft fade while there is more below.
+const panelMore=()=>drawer.classList.toggle('has-more',drawer.scrollHeight-drawer.clientHeight-drawer.scrollTop>4);
+drawer.addEventListener('scroll',panelMore,{passive:true,signal});
+for(const t of ['wheel','touchmove'])drawer.addEventListener(t,e=>e.stopPropagation(),{passive:true,signal});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STATUS=[{k:'preserved',n:'Preserved',c:'#4f6a3a'},{k:'removed',n:'Removed',c:'#a2482b'},{k:'relocated',n:'Relocated',c:'#b8860b'},{k:'new',n:'New',c:'#2f6b8c'}];
 let data,scene=null,flatMode=false,season='summer',dirty=true,filter=-1;
 
 data=mergeLandmarks(await loadJSON(assets.map),landmarks);if(!alive)return api;
+// ---------- intro (option intro: true): the park builds up in layers when playIntro() is called.
+// Ground fades up from the page colour, paths spread out from The Heart, buildings rise, trees grow
+// in a ripple outward from The Heart, labels come last. Until then the map waits, empty. Off for reduced motion.
+let INTRO=introOption&&!reduce?{t:-1,last:0,set:false}:null;
+const HZ=data.zones.find(z=>z.key==='the-heart'),HEART=HZ?(HZ.c||HZ.l):[0,0];
+const IPATH={value:INTRO?0:1e6},IHEART={value:new THREE.Vector2(HEART[0],HEART[1])};
+const BUILT=[];let IDMAX=0;
+const ie=(t,a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return 1-Math.pow(1-x,3)};
+function treeGrow(t){if(!INTRO)return 1;if(INTRO.t<0)return 0;
+  if(!IDMAX)for(const [x,z] of data.trees)IDMAX=Math.max(IDMAX,Math.hypot(x-HEART[0],z-HEART[1]));
+  const d=Math.hypot(t.x-HEART[0],t.z-HEART[1])/(IDMAX||1),a=1.1+d*1.1;return ie(INTRO.t,a,a+.7)}
 load.style.transform='scaleX(.3)';
 
 const SKIP=new Set(data.skip||[]);const counts=STATUS.map((s,i)=>data.trees.filter((t,j)=>t[4]===i&&!SKIP.has(j)).length);
 
-zl.innerHTML=data.zones.map((z,i)=>`<button class="zone" data-z="${i}" aria-expanded="false" aria-controls="qpn-drawer"><em aria-hidden="true">${i+1}</em><span>${esc(z.name)}</span></button>`).join('');
+// Frosted glass labels (Gabriel, Dec 17): a one-line glass tag beside a white dot on the zone's true map point (zone.dot,
+// zone.side in map.json); features keep a small glass tag
+stage.classList.add('glass');
+zl.innerHTML=data.zones.map((z,i)=>`<button class="zone" data-z="${i}" data-side="${z.side||'r'}" aria-expanded="false" aria-controls="qpn-drawer"><em aria-hidden="true">${i+1}</em><span class="t"><b>${esc(z.name)}</b></span><i class="pt" aria-hidden="true"></i></button>`).join('');
 const zbtn=[...zl.children];
 const KC={existing:'#6e6a63',new:'#5f7346',relocated:'#c08a2e'};
 const fl=$('fl');
-fl.innerHTML=(data.features||[]).map((f,j)=>`<button class="feat" data-f="${j}" aria-controls="qpn-drawer" aria-expanded="false"><i style="background:${KC[f.status]||'#141414'}" aria-hidden="true"></i><span>${esc(f.name)}</span></button>`).join('');
+fl.innerHTML=(data.features||[]).map((f,j)=>`<button class="feat" data-f="${j}" aria-controls="qpn-drawer" aria-expanded="false"><i style="background:${KC[f.status]||'#141414'}" aria-hidden="true"></i><span class="t"><b>${esc(f.name)}</b></span></button>`).join('');
 const fbtn=[...fl.children];let featOn=-1;
 // tour order for previous / next: the four zones, then the features north to south
 const TOUR=[...data.zones.map((z,i)=>({t:'z',i,name:z.name,z:z.c[1]})),...(data.features||[]).map((f,i)=>({t:'f',i,name:f.name,z:f.p[1]})).sort((a,b)=>a.z-b.z)];
@@ -73,6 +95,9 @@ if(!renderer){setFlat(true);load.style.display='none';}
 else{
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+// The sun never moves, so the shadow map is redrawn only when something changes it (shadowDirty), not on every frame
+// (mouse parallax alone would otherwise redraw the 4096 px map each frame).
+renderer.shadowMap.autoUpdate=false;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 scene=new THREE.Scene();const bg=new THREE.Color('#f1f2ed');scene.background=bg;scene.fog=new THREE.Fog(bg,500,900);
 // Radial fade: Three's fog is measured from the park instead of the camera, so the city thins out and dissolves into the
@@ -82,11 +107,14 @@ const PARK={cx:-8,cz:-2,ax:108,az:156};
 const parkR=(x,z)=>Math.hypot((x-PARK.cx)/PARK.ax,(z-PARK.cz)/PARK.az);
 // the traced plan ends 312.6 m east/west and 176.1 m north/south of the origin; everything also fades out just before that edge
 const PLAN=[312.6,176.1],planEdge=(x,z)=>Math.max(Math.abs(x)-PLAN[0],Math.abs(z)-PLAN[1]);
+const EFADE=[.25,.48,.68,.84];
+const elemFade=(x,z)=>{const u=Math.max((parkR(x,z)+edgeNoise(x,z)-1)/(FOGK[1]-1),(planEdge(x,z)+30)/32);return u<=0?0:EFADE[Math.min(3,Math.floor(u*4))]};
+const withFade=(g,v)=>{g.setAttribute('efade',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(v),1));return g};
 const edgeNoise=(x,z)=>{const h=Math.sin(x*.043+z*.021)*.5+Math.sin(x*.017-z*.051+1.7)*.35+Math.sin(x*.11+z*.083)*.15;return h*.24};
 if(!THREE.ShaderChunk.fog_vertex.includes('vFogW')){
- THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n#endif';
- THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogW = ( inverse( viewMatrix ) * vec4( mvPosition.xyz, 1.0 ) ).xz;\n#endif';
- THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n\t#ifdef FOG_EXP2\n\t\tuniform float fogDensity;\n\t#else\n\t\tuniform float fogNear;\n\t\tuniform float fogFar;\n\t#endif\n#endif';
+ THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n#endif\n#ifdef USE_EFADE\n\tattribute float efade;\n\tvarying float vEfade;\n#endif';
+ THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogW = ( inverse( viewMatrix ) * vec4( mvPosition.xyz, 1.0 ) ).xz;\n#endif\n#ifdef USE_EFADE\n\tvEfade = efade;\n#endif';
+ THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\tvarying vec2 vFogW;\n\t#ifdef FOG_EXP2\n\t\tuniform float fogDensity;\n\t#else\n\t\tuniform float fogNear;\n\t\tuniform float fogFar;\n\t#endif\n#endif\n#ifdef USE_EFADE\n\tvarying float vEfade;\n#endif';
  THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
 	vec2 fq = vFogW;
 	float fe = length( ( fq - vec2( ${PARK.cx.toFixed(1)}, ${PARK.cz.toFixed(1)} ) ) / vec2( ${PARK.ax.toFixed(1)}, ${PARK.az.toFixed(1)} ) );
@@ -96,6 +124,12 @@ if(!THREE.ShaderChunk.fog_vertex.includes('vFogW')){
 	#else
 		float fogFactor = smoothstep( fogNear, fogFar, fe );
 		fogFactor = max( fogFactor, smoothstep( -30.0, 4.0, max( abs( fq.x ) - 312.6, abs( fq.y ) - 176.1 ) + ( fe - length( ( fq - vec2( ${PARK.cx.toFixed(1)}, ${PARK.cz.toFixed(1)} ) ) / vec2( ${PARK.ax.toFixed(1)}, ${PARK.az.toFixed(1)} ) ) ) * 40.0 ) );
+	#endif
+	#ifdef USE_EFADE
+		fogFactor = vEfade;
+	#endif
+	#ifdef EFADE_ALPHA
+		gl_FragColor.a *= 1.0 - vEfade; fogFactor = 0.0;
 	#endif
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
 #endif`}
@@ -121,11 +155,11 @@ const TX={5:[aggTex(11,7000,1.2,3.4,90,190,140,0),7.0,.55],   // resin-bound / p
           6:[aggTex(23,9000,1,2.6,95,175,135,0),5.0,.45],  // sand / fine granular
           2:[aggTex(37,1400,5,12,80,205,130,.45),6.0,.55],   // gravel beds
           7:[aggTex(53,12000,.8,2,70,170,125,0),6.0,.3]};  // asphalt
-let style='render';const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],roadLabels=[],FOGK=[...STY.render.fog];
+let WALKP=[];let style='render';let shadowDirty=true;const MODELS=[];const REND={value:0},WASH={value:0},GM={},roadLines=[],roadLabels=[],FOGK=[...STY.render.fog];
 function groundMat(color,kind){const m=new THREE.MeshBasicMaterial({color,depthWrite:false});m.customProgramCacheKey=()=>'ground'+kind;
-  m.onBeforeCompile=sh=>{sh.uniforms.grassMap={value:grass};sh.uniforms.aggMap={value:(TX[kind]||TX[5])[0]};sh.uniforms.uWash=WASH;sh.uniforms.uRend=REND;sh.uniforms.swardMap={value:sward};sh.uniforms.flowerMap={value:flowers};sh.uniforms.paveMap={value:paveTex};
+  m.onBeforeCompile=sh=>{sh.uniforms.grassMap={value:grass};sh.uniforms.aggMap={value:(TX[kind]||TX[5])[0]};sh.uniforms.uWash=WASH;sh.uniforms.uRend=REND;sh.uniforms.swardMap={value:sward};sh.uniforms.flowerMap={value:flowers};sh.uniforms.paveMap={value:paveTex};sh.uniforms.uPathR=IPATH;sh.uniforms.uHeart=IHEART;
     sh.vertexShader='varying vec2 vWp;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xz;');
-    sh.fragmentShader='uniform sampler2D grassMap;uniform sampler2D aggMap;uniform float uWash;uniform float uRend;uniform sampler2D swardMap;uniform sampler2D flowerMap;uniform sampler2D paveMap;varying vec2 vWp;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    sh.fragmentShader='uniform sampler2D grassMap;uniform sampler2D aggMap;uniform float uWash;uniform float uRend;uniform sampler2D swardMap;uniform sampler2D flowerMap;uniform sampler2D paveMap;uniform float uPathR;uniform vec2 uHeart;varying vec2 vWp;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec2 w=vWp;vec3 c=diffuseColor.rgb;
       float n1=texture2D(grassMap,w/2.6).r,n2=texture2D(grassMap,w/9.+vec2(.37,.11)).r,n3=texture2D(grassMap,w/31.+vec2(.7,.2)).r;
       #if ${kind}==1
@@ -189,7 +223,10 @@ function groundMat(color,kind){const m=new THREE.MeshBasicMaterial({color,depthW
         c*=1.-on*clamp(.1/px,0.,1.)*.27*max(jl,jt*.8);
         c*=1.-.07*smoothstep(.55,0.,pd)*step(.01,pv.b)*(1.-uWash);
       #endif
-      diffuseColor.rgb=c;`)};
+      diffuseColor.rgb=c;
+      #if ${kind}==2||${kind}==5||${kind}==6
+        if(length(w-uHeart)>uPathR+(n2-.5)*14.)discard; // intro: paths spread out from The Heart
+      #endif`)};
   return m}
 const base=new THREE.Mesh(new THREE.PlaneGeometry(data.W*3,data.H*3).rotateX(-Math.PI/2),groundMat('#f2f2ee',3));base.renderOrder=-30;scene.add(base);
 function shapesOf(polys){return polys.map(rings=>{const toV=r=>{const v=[];for(let i=0;i<r.length;i+=2)v.push(new THREE.Vector2(r[i]/10,-r[i+1]/10));return v};
@@ -258,8 +295,9 @@ const edgeWc=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opaci
  const zg=new THREE.PlaneGeometry(.55,3.2).rotateX(-Math.PI/2);const zmat=new THREE.MeshBasicMaterial({color:'#f6f5ef',transparent:true,opacity:.9,depthWrite:false});roadLabels.push(zmat);const zm=new THREE.InstancedMesh(zg,zmat,zebra.length);
  const mz=new THREE.Matrix4(),qz=new THREE.Quaternion();zebra.forEach(([x,z,a],k)=>{qz.setFromAxisAngle(new THREE.Vector3(0,1,0),a);mz.compose(new THREE.Vector3(x,.025,z),qz,new THREE.Vector3(1,1,1));zm.setMatrixAt(k,mz)});zm.renderOrder=-8;scene.add(zm);
 }
+const builtA=scene.children.length;
 // ---------- Tree Walk: raised boardwalk swept along the centreline traced from the plan (walk.json)
-{const WK=await loadJSON(assets.walk);const P=WK.p,n=P.length,L=n-1;
+{const WK=await loadJSON(assets.walk);const P=WK.p,n=P.length,L=n-1;WALKP=P;
  // height profile: deck p11 gives 2.7 m max at a 5% slope; the rise and fall here are a guess until we get sections
  const hAt=i=>Math.max(.15,2.7*Math.min(1,i/54,(L-i)/47));
  const fr=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
@@ -301,6 +339,7 @@ const edgeWc=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opaci
   return g}});
 }
 
+BUILT.push(...scene.children.slice(builtA));
 const shade=new THREE.Mesh(new THREE.PlaneGeometry(data.W,data.H),new THREE.ShadowMaterial({color:'#1f2a17',opacity:.38}));
 shade.rotation.x=-Math.PI/2;shade.position.y=.05;shade.receiveShadow=true;scene.add(shade);
 // render style: shadows multiply the ground, so paving goes violet-grey and grass goes deep blue-green, as in the design team's renders
@@ -313,7 +352,7 @@ const hemi=new THREE.HemisphereLight('#f4f6ee','#7c8468',2.0);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fffaf0',2.2);sun.castShadow=true;
 const sm=small?2048:4096;sun.shadow.mapSize.set(sm,sm);
 Object.assign(sun.shadow.camera,{left:-330,right:330,top:260,bottom:-260,near:1,far:1200});
-sun.shadow.bias=-.0005;sun.shadow.normalBias=.5;
+sun.shadow.bias=-.0001;sun.shadow.normalBias=.18;
 sun.target.position.set(0,0,0);scene.add(sun,sun.target);
 
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -371,18 +410,12 @@ const woodMat=new THREE.MeshLambertMaterial({color:'#6a5644'});
 // ---------- EZ-Tree test (MIT, Dan Greenheck): species-inspired procedural models baked offline to ez.json
 const [EZ0,REF]=await Promise.all([loadEz(assets.ez),loadEz(assets.trees)]);if(!alive)return api;
 // Trees rebuilt from the client's scans (tools/reftree) replace the EZ-Tree model of the same species
-const REFNAMES=new Set(REF.map(e=>e.name)),EZ=[...REF,...EZ0.filter(e=>!REFNAMES.has(e.name))];
+const EZ=mergeModels(EZ0,REF);
 const ezLeafMats={};const ezLeafMat=(type,vc)=>{const key=type+(vc?'+vc':'');if(!ezLeafMats[key]){const t=new THREE.TextureLoader().load(assets.leaves[type],()=>{dirty=true});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
   ezLeafMats[key]=new THREE.MeshLambertMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,vertexColors:!!vc})}return ezLeafMats[key]};
 const EZV0=VARS.length,EZNAME={},EZALL={};
-EZ.forEach((e,k)=>{const geo=(src,withUV)=>{const g=new THREE.BufferGeometry();const P=src.p,F=new Float32Array(P.length);for(let i=0;i<P.length;i++)F[i]=P[i]/16000;
-    g.setAttribute('position',new THREE.BufferAttribute(F,3));
-    if(withUV){const U=src.uv,G=new Float32Array(U.length);for(let i=0;i<U.length;i++)G[i]=U[i]/65535;g.setAttribute('uv',new THREE.BufferAttribute(G,2))}
-    else{const N=src.n,G=new Float32Array(N.length);for(let i=0;i<N.length;i++)G[i]=N[i]/127;g.setAttribute('normal',new THREE.BufferAttribute(G,3))}
-    // baked crown shading (darker inside the crown), rebuilt trees only
-    if(src.c){const C=src.c,G=new Float32Array(C.length*3);for(let i=0;i<C.length;i++)G[3*i]=G[3*i+1]=G[3*i+2]=C[i]/255;g.setAttribute('color',new THREE.BufferAttribute(G,3))}
-    g.setIndex(new THREE.BufferAttribute(src.i,1));if(withUV)g.computeVertexNormals();return g};
-  VARS.push({crown:geo(e.l,true),wood:geo(e.b,false),mat:ezLeafMat(e.leaf,!!e.l.c),ez:e.name,tag:e.tag,asp:e.asp});
+EZ.forEach((e,k)=>{const {crown,wood}=decodeTree(e);
+  VARS.push({crown,wood,mat:ezLeafMat(e.leaf,!!e.l.c),ez:e.name,tag:e.tag,asp:e.asp});
   if(!(e.name in EZNAME))EZNAME[e.name]=EZV0+k;(EZALL[e.name]||(EZALL[e.name]=[])).push(EZV0+k)});
 const pipZ=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c}return c};
 const LARGE=[0,1,2,4,7,8,0,2],MED=[0,4,7,8,9,6,1],SMALL=[6,9,3,4,5],NEWV=[3,6,9,4,6,5];
@@ -411,6 +444,25 @@ const ezCrowns=[],ezWoods=[];
   const c=new THREE.InstancedMesh(g.crown,g.mat,list.length),w=new THREE.InstancedMesh(g.wood,woodMat,list.length);
   c.castShadow=w.castShadow=true;c.userData.list=w.userData.list=list;
   list.forEach((t,k)=>{t.emesh=c;t.ewood=w;t.ek=k});ezCrowns.push(c);ezWoods.push(w);crowns.push(c);woods.push(w);scene.add(c,w)}}
+// Tree Walk focus: trees over or in front of the boardwalk thin out by half (screen-door, per instance) so the walk reads; trees west of it stay solid
+const TREEFADE=.5;
+const fadeMats=new Set([crownMat,woodMat,...VARS.map(g=>g.mat).filter(Boolean)]);
+for(const m of fadeMats){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tfade;\nvarying float vTfade;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTfade=tfade;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTfade;').replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(vTfade>0.){float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(ign<vTfade)discard;}')};
+  m.customProgramCacheKey=()=>'tfade|'+m.type+'|'+(m.vertexColors?1:0)+(m.map?1:0)+m.alphaTest;m.needsUpdate=true}
+// each instanced mesh gets its own tfade attribute; the shared vertex data is referenced, not copied
+for(const im of [...crowns,...woods]){const g=im.geometry,ng=new THREE.BufferGeometry();for(const k in g.attributes)ng.setAttribute(k,g.attributes[k]);ng.setIndex(g.index);for(const gr of g.groups)ng.addGroup(gr.start,gr.count,gr.materialIndex);
+  ng.boundingSphere=g.boundingSphere;ng.boundingBox=g.boundingBox;ng.setAttribute('tfade',new THREE.InstancedBufferAttribute(new Float32Array(im.count),1));im.geometry=ng}
+const TF=new Set();
+function overWalk(t,ax,az){if(!WALKP.length)return false;
+  {let bi=0,bd=1e9;for(let i=0;i<WALKP.length;i++){const d=Math.hypot(WALKP[i][0]-t.x,WALKP[i][1]-t.z);if(d<bd){bd=d;bi=i}}if(t.x<WALKP[bi][0]-Math.max(4,t.r*.7))return false}
+  const reach=t.h*.55,ex=t.x+ax*reach,ez=t.z+az*reach,R=t.r*.9+2;
+  for(let i=0;i<WALKP.length;i++){const [wx,wz]=WALKP[i];const dx=ex-t.x,dz=ez-t.z,L2=dx*dx+dz*dz||1;let u=((wx-t.x)*dx+(wz-t.z)*dz)/L2;u=Math.max(0,Math.min(1,u));if(Math.hypot(t.x+u*dx-wx,t.z+u*dz-wz)<R)return true}return false}
+function setWalkFade(on){const d=new THREE.Vector3();cam.getWorldDirection(d);const l=Math.hypot(d.x,d.z)||1,ax=d.x/l,az=d.z/l;
+  for(const t of T){if(t.st===1||t.st===2||!t.mesh)continue;const want=on&&overWalk(t,ax,az)?TREEFADE:0;if((t.tft||0)!==want||(t.tf||0)!==want){t.tft=want;if(t.tf==null)t.tf=0;TF.add(t)}}dirty=true}
+function stepTreeFade(){if(!TF.size)return;for(const t of [...TF]){t.tf+=(t.tft-t.tf)*(reduce?1:.14);if(Math.abs(t.tf-t.tft)<.01){t.tf=t.tft;TF.delete(t)}
+  for(const [m,k] of [[t.mesh,t.k],[t.wood,t.k],[t.emesh,t.ek],[t.ewood,t.ek]]){if(!m||k==null)continue;const a=m.geometry.attributes.tfade;if(a){a.array[k]=t.tf;a.needsUpdate=true}}}dirty=true}
 function ezFocus(){try{return ezF()}catch(e){return null}}
 function ezF(){if(zoneOn>=0){const Z=data.zones[zoneOn];return [Z.fc||Z.c,Math.max(Z.rx||60,Z.rz||60)+50]}if(featOn>=0)return [data.features[featOn].p,75];return null}
 const ZERO=new THREE.Matrix4().makeScale(0,0,0);
@@ -428,43 +480,51 @@ let OUT_COLS=['#b9c3a4','#b1bb9b','#c1caad'];
 const bldMat=new THREE.MeshLambertMaterial({color:'#e2e2de'}),bldEdge=new THREE.LineBasicMaterial({color:'#b9b8b0',transparent:true});
 const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s3=new THREE.Vector3(),p3=new THREE.Vector3(),col=new THREE.Color(),up=new THREE.Vector3(0,1,0),fade=new THREE.Color('#e4e6dc');
 let hovered=null,found=null;const GROW=new Set(),easeG=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;let lastG=0;
+// Each tree has a simple and a detailed model; only one shows. Hidden instances aren't drawn at all: visible trees are
+// packed at the front of each instanced mesh and mesh.count stops there (a zero-scaled instance still costs every vertex).
+// t.k / t.ek are the tree's current slot in its simple / detailed mesh (null when it isn't shown there).
+const packN=new Map();
+function pack(mesh,wood,t,mat,c){const i=packN.get(mesh)||0;packN.set(mesh,i+1);mesh.setMatrixAt(i,mat);wood.setMatrixAt(i,mat);mesh.setColorAt(i,c);mesh.userData.list[i]=t;
+  for(const m of [mesh,wood]){const a=m.geometry.attributes.tfade;if(a)a.array[i]=t.tf||0}return i}
 function paint(){
-  const S=SEAS[season],EZF=ezFocus();
+  const S=SEAS[season],EZF=ezFocus();packN.clear();
   for(const t of T){
-    if(SKIP.has(t.i)&&t.mesh){t.mesh.setMatrixAt(t.k,ZERO);t.wood.setMatrixAt(t.k,ZERO);t.emesh.setMatrixAt(t.ek,ZERO);t.ewood.setMatrixAt(t.ek,ZERO);continue}
+    if(SKIP.has(t.i)&&t.mesh){if(t.st===1||t.st===2){for(const g of [ghost,ringM,stump])g.setMatrixAt(t.k,ZERO)}else t.k=t.ek=null;continue}
     const on=!SKIP.has(t.i)&&(filter<0||filter===t.st),hi=t===hovered||t===found;if(t.g==null)t.g=0;if(reduce)t.g=hi?1:0;else if(t.g!==(hi?1:0))GROW.add(t);const ge=easeG(t.g);
     q.setFromAxisAngle(up,t.rot);
     if(t.st===1||t.st===2){
-      const vis=on&&!hideGone?1:0.0001,R0=Math.min(2.8,Math.max(1.8,t.r*.35))*(1+.15*ge);
+      const vis=(on&&!hideGone?1:0.0001)*Math.max(treeGrow(t),1e-4),R0=Math.min(2.8,Math.max(1.8,t.r*.35))*(1+.15*ge);
       p3.set(t.x,.6,t.z);s3.set(R0*1.4*vis,1.2*vis,R0*1.4*vis);m4.compose(p3,q,s3);ghost.setMatrixAt(t.k,m4);
       col.set(STATUS[t.st].c);if(hi)col.offsetHSL(0,0,.12);
       p3.set(t.x,.14,t.z);s3.set(R0*vis,1,R0*vis);m4.compose(p3,q,s3);ringM.setMatrixAt(t.k,m4);ringM.setColorAt(t.k,col);
       p3.set(t.x,.15,t.z);s3.set(.4*vis,1,.4*vis);m4.compose(p3,q,s3);stump.setMatrixAt(t.k,m4);stump.setColorAt(t.k,col);
       continue}
-    const k=1+.035*ge;
+    const k=(1+.035*ge)*Math.max(treeGrow(t),1e-4);
     p3.set(t.x,0,t.z);s3.set(t.r*k,t.h*k,t.r*k);m4.compose(p3,q,s3);
     const ez=EZF&&Math.hypot(t.x-EZF[0][0],t.z-EZF[0][1])<EZF[1];
-    t.mesh.setMatrixAt(t.k,ez?ZERO:m4);t.wood.setMatrixAt(t.k,ez?ZERO:m4);t.emesh.setMatrixAt(t.ek,ez?m4:ZERO);t.ewood.setMatrixAt(t.ek,ez?m4:ZERO);
     col.set(S.cols[Math.floor(t.tone*S.cols.length)]);
     if(style==='render'&&t.st===3&&t.r<3.4&&t.tone>.55)col.set(t.tone>.8?'#f7e6e9':'#ecc6d0');
     if(filter>=0&&!on)col.lerp(fade,.9);
     if(filter>=0&&on&&season!=='winter')col.lerp(new THREE.Color(STATUS[t.st].c),.35);
     if(hi)col.offsetHSL(0,.06,.14);
-    t.mesh.setColorAt(t.k,col);t.emesh.setColorAt(t.ek,col);
+    if(ez){t.ek=pack(t.emesh,t.ewood,t,m4,col);t.k=null}else{t.k=pack(t.mesh,t.wood,t,m4,col);t.ek=null}
   }
+  crowns.forEach((c,j)=>{c.count=woods[j].count=packN.get(c)||0;for(const m of [c,woods[j]]){const a=m.geometry.attributes.tfade;if(a)a.needsUpdate=true}});
   for(const c of [...crowns,...woods,ghost,ringM,stump]){c.instanceMatrix.needsUpdate=true;if(c.instanceColor)c.instanceColor.needsUpdate=true;c.computeBoundingSphere()}
-  crownMat.map=S.leaf?leafy:bare;crownMat.needsUpdate=true;dirty=true;
+  crownMat.map=S.leaf?leafy:bare;crownMat.needsUpdate=true;dirty=true;shadowDirty=true;
 }
-const outside=[],outCrown=crownMat.clone(),outWood=woodMat.clone();outCrown.transparent=true;outCrown.opacity=.7;outCrown.depthWrite=false;outWood.transparent=true;outWood.opacity=0;outWood.visible=false;outWood.depthWrite=false;
+const outside=[],outCrown=crownMat.clone(),outWood=woodMat.clone();outCrown.transparent=true;outCrown.opacity=.7;outCrown.depthWrite=false;outWood.transparent=true;outWood.opacity=0;outWood.visible=false;outWood.depthWrite=false;outCrown.defines={USE_EFADE:''};outWood.defines={USE_EFADE:''};
 {const groups=[0,2,4,1];const lists=groups.map(()=>[]);seed=5;
  data.outside.filter(([x,z])=>parkR(x,z)+edgeNoise(x,z)<FOGK[1]&&planEdge(x,z)<2).forEach(([x,z,r])=>lists[Math.floor(rnd()*groups.length)].push({x,z,r,h:Math.min(22,6+r*1.5)*(.9+rnd()*.2),rot:rnd()*6.28,tone:rnd()}));
  lists.forEach((list,gi)=>{if(!list.length)return;const v=VARS[groups[gi]];
-  const c=new THREE.InstancedMesh(v.crown,outCrown,list.length),w=new THREE.InstancedMesh(v.wood,outWood,list.length);c.renderOrder=w.renderOrder=2;
+  const ef=new THREE.InstancedBufferAttribute(new Float32Array(list.map(t=>elemFade(t.x,t.z))),1),cg=v.crown.clone(),wg=v.wood.clone();cg.setAttribute('efade',ef);wg.setAttribute('efade',ef);
+  const c=new THREE.InstancedMesh(cg,outCrown,list.length),w=new THREE.InstancedMesh(wg,outWood,list.length);c.renderOrder=w.renderOrder=2;
   list.forEach((t,k)=>{q.setFromAxisAngle(up,t.rot);m4.compose(p3.set(t.x,0,t.z),q,s3.set(t.r,t.h,t.r));c.setMatrixAt(k,m4);w.setMatrixAt(k,m4)});
   c.userData.list=list;outside.push(c);scene.add(c,w)});
 }
 function paintOutside(){const S=SEAS[season];for(const c of outside){c.userData.list.forEach((t,k)=>{col.set(season==='summer'?OUT_COLS[Math.floor(t.tone*3)]:S.cols[Math.floor(t.tone*S.cols.length)]);if(filter>=0)col.lerp(fade,.6);c.setColorAt(k,col)});c.instanceColor.needsUpdate=true}}
 
+const builtB=scene.children.length;
 // ---------- surrounding buildings: Overture Maps footprints (OSM + others), heights from the same source
 const BLD=await loadJSON(assets.buildings);if(!alive)return api;
 const BCOL={stone:'#d8ccb4',brick:'#ad6c52',concrete:'#c2bfb7',glass:'#9aaab4',other:'#d9d5cb'},BROOF={stone:'#9c948a',brick:'#7d6a60',concrete:'#b3b0a8',glass:'#a9b2b6',other:'#c4c0b6'};
@@ -477,18 +537,20 @@ function roofMat(k){if(!roofCache[k]){const m=new THREE.MeshLambertMaterial({col
 const shp=(P,H)=>{const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z)));for(const h of (H||[]))sh.holes.push(new THREE.Path(h.map(([x,z])=>new THREE.Vector2(x,-z))));return sh};
 for(const b of BLD){
   // the city thins out away from the park: buildings past the fade are left out altogether
-  {let cx=0,cz=0;for(const p of b.p){cx+=p[0];cz+=p[1]}cx/=b.p.length;cz/=b.p.length;if(parkR(cx,cz)+edgeNoise(cx,cz)>FOGK[1]+.05||planEdge(cx,cz)>2)continue}
+  let bf=0;{let cx=0,cz=0;for(const p of b.p){cx+=p[0];cz+=p[1]}cx/=b.p.length;cz/=b.p.length;if(parkR(cx,cz)+edgeNoise(cx,cz)>FOGK[1]+.05||planEdge(cx,cz)>2)continue;bf=elemFade(cx,cz)}
   const k=b.mat==='stone'||b.mat==='brick'||b.mat==='concrete'||b.mat==='glass'?b.mat:(b.h>30?'concrete':'other');
   const colr=NAMEDCOL[b.n]||BCOL[k],H=b.h*.9;
-  const g=new THREE.ExtrudeGeometry(shp(b.p,b.holes),{depth:H,bevelEnabled:false,curveSegments:2});g.rotateX(-Math.PI/2);
+  const g=new THREE.ExtrudeGeometry(shp(b.p,b.holes),{depth:H,bevelEnabled:false,curveSegments:2});g.rotateX(-Math.PI/2);withFade(g,bf);
   const m=new THREE.Mesh(g,[roofMat(k),wallMat(k,colr)]);m.castShadow=m.receiveShadow=true;scene.add(m);
-  scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),bldEdge));
+  scene.add(new THREE.LineSegments(withFade(new THREE.EdgesGeometry(g,30),bf),bldEdge));
   if(b.rf){const rh=Math.min(4.5,Math.max(2,Math.sqrt(Math.abs(b.p.reduce((a,p,i)=>{const q=b.p[(i+1)%b.p.length];return a+p[0]*q[1]-q[0]*p[1]},0))/2)*.12));
-    const r=new THREE.ExtrudeGeometry(shp(b.rf),{depth:rh,bevelEnabled:true,bevelThickness:.01,bevelSize:-0.01,bevelSegments:1,curveSegments:2});r.rotateX(-Math.PI/2);r.translate(0,H,0);
-    const rm=new THREE.Mesh(r,roofMat(k));rm.castShadow=true;scene.add(rm);scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(r,30),bldEdge))}
+    const r=new THREE.ExtrudeGeometry(shp(b.rf),{depth:rh,bevelEnabled:true,bevelThickness:.01,bevelSize:-0.01,bevelSegments:1,curveSegments:2});r.rotateX(-Math.PI/2);r.translate(0,H,0);withFade(r,bf);
+    const rm=new THREE.Mesh(r,roofMat(k));rm.castShadow=true;scene.add(rm);scene.add(new THREE.LineSegments(withFade(new THREE.EdgesGeometry(r,30),bf),bldEdge))}
   if(b.h>28){const P=b.p;let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length;
-    const u=new THREE.Mesh(new THREE.BoxGeometry(7,3,5),roofMat('concrete'));u.position.set(cx,H+1.5,cz);u.castShadow=true;scene.add(u)}}
+    const u=new THREE.Mesh(withFade(new THREE.BoxGeometry(7,3,5),bf),roofMat('concrete'));u.position.set(cx,H+1.5,cz);u.castShadow=true;scene.add(u)}}
 
+// faded buildings mix toward the paper colour; their outlines fade out instead of turning paper-white against the ground
+for(const m of [...bMats,bldEdge])m.defines={...(m.defines||{}),USE_EFADE:''};bldEdge.defines.EFADE_ALPHA='';
 // --- The Heart: boulders, stone platform, water feature (positions traced from the concept plan, p4) ---
 {
 const PXS=3200/data.W,hx=u=>(1369+u/3)/PXS-data.W/2,hz=v=>(824+v/3)/PXS-data.H/2,hm=p=>p/15.36;
@@ -594,6 +656,7 @@ MODELS.push({key:'cafe',build:makeCafe},{key:'wash',build:makeWash});
   {key:'seatwall',build:()=>{const pl=[];for(let i=0;i<=24;i++){const t=-.75+1.5*i/24;pl.push([Math.sin(t)*4.2,(1-Math.cos(t))*4.2])}return seatWall(pl)}});
 }
 
+BUILT.push(...scene.children.slice(builtB));
 // ---------- zones: organic outlines traced along the paths and planting edges (data.zones[i].poly)
 const zoneFill=[],zoneLine=[],zoneFade=[];
 const zmat=(color,op,ro)=>{const m=new THREE.MeshBasicMaterial({color,transparent:true,opacity:op,depthWrite:false,depthTest:false});return m};
@@ -605,54 +668,94 @@ function bandGeo(P,w){// thin band just inside the outline
   for(let i=0;i<n;i++){const j=(i+1)%n;idx.push(2*i,2*j,2*i+1,2*i+1,2*j,2*j+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);return g}
 const toShape=P=>new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1])));
+// hover overlay: a fine grid of hairline crosses with a crisp outline. White (normal blending) on every zone but The Heart,
+// which keeps Canopy crosses over a paper wash and a multiplied Lichen tint on its pale paving (Gabriel, Dec 17)
+const HATCH_GREEN='#2f3d24',HATCH_DARK=i=>data.zones[i]?.key==='the-heart';
+const HATCH_M=2.8,HATCH_LW='0.6',HATCH_ARM='0.24';// metres between crosses at the overview (scaled with zoom, about 6 px apart); line width in CSS px; arm half-length in tiles
+const hatchTex=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);hatchTex.wrapS=hatchTex.wrapT=THREE.RepeatWrapping;hatchTex.needsUpdate=true;// only carries the uv transform; the crosses are drawn in the shader
+const zoneHatch=[],zoneEdge=[],zoneTint=[];
+const multiply=m=>{m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.DstColorFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.premultipliedAlpha=true};
 data.zones.forEach((z,i)=>{const P=z.poly[0];
   const fill=new THREE.Mesh(new THREE.ShapeGeometry(toShape(P)).rotateX(-Math.PI/2),zmat('#f4f4f1',.12));
+  const hm=zmat(HATCH_DARK(i)?HATCH_GREEN:'#fdfcf8',0);hm.alphaMap=hatchTex;
+  // crosses drawn analytically (not sampled), so they stay hairline-crisp at any zoom
+  hm.onBeforeCompile=sh=>{sh.uniforms.hpx={value:Math.min(devicePixelRatio,2)};
+    sh.fragmentShader='uniform float hpx;\n'+sh.fragmentShader.replace('#include <alphamap_fragment>',`
+      vec2 hg=vAlphaMapUv,hf=fract(hg)-.5,hw=max(fwidth(hg),vec2(1e-5));
+      float hl=${HATCH_LW}*hpx*.5,ha=${HATCH_ARM};
+      float hx=clamp(.5+(hl-abs(hf.y)/hw.y),0.,1.)*clamp(.5+(ha-abs(hf.x))/hw.x,0.,1.);
+      float hy=clamp(.5+(hl-abs(hf.x)/hw.x),0.,1.)*clamp(.5+(ha-abs(hf.y))/hw.y,0.,1.);
+      diffuseColor.a*=max(hx,hy);`)};
+  hm.customProgramCacheKey=()=>'qpn-hatch';
+  const hatch=new THREE.Mesh(new THREE.ShapeGeometry(toShape(P)).rotateX(-Math.PI/2),hm);
+  const edge=new THREE.Mesh(bandGeo(P,.32),zmat(HATCH_DARK(i)?HATCH_GREEN:'#fdfcf8',0));edge.material.side=THREE.DoubleSide;
+  const tint=new THREE.Mesh(new THREE.ShapeGeometry(toShape(P)).rotateX(-Math.PI/2),zmat('#e1e6cc',0));
+  if(HATCH_DARK(i))multiply(tint.material);
+  tint.renderOrder=20.2;hatch.renderOrder=20.5;edge.renderOrder=21.5;
+  for(const o of [tint,hatch,edge]){o.position.y=.3;scene.add(o)}
+  zoneTint.push(tint);zoneHatch.push(hatch);zoneEdge.push(edge);
   const line=new THREE.Mesh(bandGeo(P,.45),zmat('#ffffff',.95));line.material.side=THREE.DoubleSide;
   // everything outside this zone, washed out while it is hovered
   const big=new THREE.Shape([new THREE.Vector2(-data.W*1.5,-data.H*1.5),new THREE.Vector2(data.W*1.5,-data.H*1.5),new THREE.Vector2(data.W*1.5,data.H*1.5),new THREE.Vector2(-data.W*1.5,data.H*1.5)]);
   big.holes.push(new THREE.Path(P.map(p=>new THREE.Vector2(p[0],-p[1])).reverse()));
-  const fade=new THREE.Mesh(new THREE.ShapeGeometry(big).rotateX(-Math.PI/2),zmat('#eceee8',0));
+  const fade=new THREE.Mesh(new THREE.ShapeGeometry(big).rotateX(-Math.PI/2),zmat('#f5f4f0',0));
   fade.renderOrder=19;fill.renderOrder=20;line.renderOrder=21;
   for(const o of [fill,line,fade]){o.position.y=.3;scene.add(o)}
   let top=P[0];for(const p of P)if(p[1]<top[1])top=p;z.top=top;
   zoneFill.push(fill);zoneLine.push(line);zoneFade.push(fade)});
-const zMats=[...zoneFill,...zoneLine,...zoneFade].map(o=>o.material);
+const zMats=[...zoneFill,...zoneLine,...zoneFade,...zoneHatch,...zoneEdge,...zoneTint].map(o=>o.material);
 function zoneAt(x,z){for(let i=0;i<data.zones.length;i++)if(inPoly(x,z,data.zones[i].poly[0]))return i;return -1}
 function paintZones(){const zoomed=zoneOn>=0||featOn>=0,hov=zoomed?-1:zoneHover;
   zoneFill.forEach((f,i)=>{f.material.userData.t=zoomed?0:i===hov?.06:hov>=0?0:.12;
     zoneLine[i].material.userData.t=zoomed?0:hov<0||i===hov?.95:.25;
-    zoneFade[i].material.userData.t=i===hov?.55:0});
+    zoneFade[i].material.userData.t=i===hov?.32:0;
+    zoneHatch[i].material.userData.t=zoneEdge[i].material.userData.t=i===hov?1:0;zoneTint[i].material.userData.t=i===hov&&HATCH_DARK(i)?.35:0;
+    if(i===hov){zoneLine[i].material.userData.t=0;f.material.userData.t=HATCH_DARK(i)?.38:0}f.material.color.set(i===hov?'#fdfcf8':'#f4f4f1')});
   if(zoomed)for(const m of zMats)m.opacity=m.userData.t;
   fbtn.forEach((b,j)=>{const f=data.features[j];b.classList.toggle('dim',hov>=0&&zoneAt(f.p[0],f.p[1])!==hov)});
   zbtn.forEach((b,i)=>{b.classList.toggle('on',i===zoneOn||i===zoneHover);b.classList.toggle('dim',hov>=0&&i!==hov);b.setAttribute('aria-expanded',i===zoneOn)});dirty=true}
 let lastZoneBtn=null;
+// Carbon icons, as in the site's Icon.astro: close, and the arrow (turned for back)
+const ICON=(paths,turn)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"${turn?' style="transform:rotate(180deg)"':''}>${paths.map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+const ARROW=turn=>ICON(['M4 12h16','M13 5l7 7-7 7'],turn),CLOSE=ICON(['M6 6l12 12','M18 6L6 18']);
+// The panel's images: an infinite smooothy slider (the engine of the site's carousels), the native scroll-snap row until it loads
+let galSlider=null;const SMOOOTHY=import('smooothy').then(m=>m.default);
+const dropSlider=()=>{if(galSlider){galSlider.destroy();galSlider=null}};
 function openDrawer(Z,extra='',key=-1){const imgs=Z.images||[];
-    dbody.innerHTML=(imgs.length?`<div class="gal" id="qpn-gal">${imgs.map((m,k)=>`<img src="${esc(m.src)}"${m.srcset?` srcset="${esc(m.srcset)}" sizes="(max-width: 600px) 100vw, 560px"`:''} alt="${esc(m.alt||'')}" loading="lazy">`).join('')}</div>`:'')+
-      (imgs.length>1?`<div class="gnav"><button type="button" data-g="-1" aria-label="${esc(TXT.prevImage)}">&larr;</button><span id="qpn-gcount">1 / ${imgs.length}</span><button type="button" data-g="1" aria-label="${esc(TXT.nextImage)}">&rarr;</button></div>`:'')+
+    dropSlider();
+    dbody.innerHTML=(imgs.length?`<div class="gwrap"><div class="gal" id="qpn-gal">${imgs.map((m,k)=>`<img src="${esc(m.src)}"${m.srcset?` srcset="${esc(m.srcset)}" sizes="(max-width: 600px) 100vw, 576px"`:''} alt="${esc(m.alt||'')}" loading="lazy" draggable="false">`).join('')}</div>`+
+      (imgs.length>1?`<div class="gdots" aria-hidden="true">${imgs.map((m,k)=>`<i${k?'':' class="on"'}></i>`).join('')}</div><button type="button" class="garr p" data-g="-1" aria-label="${esc(TXT.prevImage)}">${ARROW(true)}</button><button type="button" class="garr n" data-g="1" aria-label="${esc(TXT.nextImage)}">${ARROW(false)}</button>`:'')+`</div>`:'')+
       (Z.status?`<span class="kind" style="${imgs.length?'':'margin-top:84px'}">${esc(TXT.status[Z.status]||Z.status)}</span>`:'')+
       `<h2 id="qpn-dname" tabindex="-1" style="${!imgs.length&&!Z.status?'margin-top:84px':''}">${esc(Z.name)}</h2>`+(Z.summary?`<p class="ld">${esc(Z.summary)}</p>`:'')+
       (Z.facts&&Z.facts.length?`<div class="facts">${Z.facts.map(f=>`<div><strong>${esc(f.value)}</strong>${esc(f.label)}</div>`).join('')}</div>`:'')+
       (Z.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')+extra+
       (Z.href?`<p class="more"><a href="${esc(Z.href)}">${esc(TXT.viewMore)}<span class="vh"> ${esc(TXT.about)} ${esc(Z.name)}</span></a></p>`:'')+
-      (key>=0&&TOUR.length>1?(()=>{const n=TOUR.length,a=TOUR[(key-1+n)%n],b=TOUR[(key+1)%n];return `<nav class="tour" aria-label="${esc(TXT.otherAreas)}"><button type="button" data-t="${key-1}"><span aria-hidden="true">&larr;</span><small>${esc(TXT.previous)}</small><b>${esc(a.name)}</b></button><button type="button" data-t="${key+1}"><small>${esc(TXT.next)}</small><b>${esc(b.name)}</b><span aria-hidden="true">&rarr;</span></button></nav>`})():'')+
+      (key>=0&&TOUR.length>1?(()=>{const n=TOUR.length,a=TOUR[(key-1+n)%n],b=TOUR[(key+1)%n];return `<nav class="tour" aria-label="${esc(TXT.otherAreas)}"><button type="button" data-t="${key-1}" aria-label="${esc((TXT.prevArea||'Previous area: {name}').replace('{name}',a.name))}">${ARROW(true)}<b>${esc(a.name)}</b></button><button type="button" data-t="${key+1}" aria-label="${esc((TXT.nextArea||'Next area: {name}').replace('{name}',b.name))}"><b>${esc(b.name)}</b>${ARROW(false)}</button></nav>`})():'')+
       (dev&&Z.source?`<p class="dsrc">From the design team's deck, ${esc(Z.source.replace('Deck p','p'))}. Text to be replaced by the final copy.</p>`:'');
-    drawer.hidden=false;requestAnimationFrame(()=>drawer.classList.add('open'));drawer.scrollTop=0;
+    drawer.hidden=false;requestAnimationFrame(()=>{drawer.classList.add('open');panelMore()});drawer.scrollTop=0;later(panelMore,500);
     dbody.querySelectorAll('[data-t]').forEach(btn=>btn.addEventListener('click',()=>goTour(+btn.dataset.t)));
     const g=$('gal');
-    if(g){dbody.querySelectorAll('[data-g]').forEach(btn=>btn.addEventListener('click',()=>g.scrollBy({left:g.clientWidth*+btn.dataset.g,behavior:reduce?'auto':'smooth'})));
-    g.addEventListener('scroll',()=>{const n=$('gcount');if(n)n.textContent=`${Math.round(g.scrollLeft/g.clientWidth)+1} / ${imgs.length}`},{passive:true});
-    g.tabIndex=0;g.setAttribute('aria-label',TXT.gallery);g.setAttribute('role','region');g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();g.scrollBy({left:g.clientWidth*(e.key==='ArrowRight'?1:-1),behavior:reduce?'auto':'smooth'})}});}
+    if(g){const dots=[...dbody.querySelectorAll('.gdots i')],n=imgs.length;
+      const show=k=>dots.forEach((d,j)=>d.classList.toggle('on',j===((k%n)+n)%n));
+      const step=d=>{if(galSlider){d>0?galSlider.goToNext():galSlider.goToPrev()}else g.scrollBy({left:g.clientWidth*d,behavior:reduce?'auto':'smooth'})};
+      dbody.querySelectorAll('[data-g]').forEach(btn=>btn.addEventListener('click',()=>step(+btn.dataset.g)));
+      g.addEventListener('scroll',()=>{if(!galSlider)show(Math.round(g.scrollLeft/g.clientWidth))},{passive:true});
+      g.tabIndex=0;g.setAttribute('aria-label',TXT.gallery);g.setAttribute('role','region');g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}});
+      if(n>1)SMOOOTHY.then(Core=>{if(!g.isConnected||!alive)return;g.scrollLeft=0;g.classList.add('ready');
+        const sl=galSlider=new Core(g,{infinite:true,snap:true,lerpFactor:reduce?1:.3,scrollInput:false,onSlideChange:c=>show(c)});
+        const tick=()=>{if(galSlider!==sl)return;sl.update();requestAnimationFrame(tick)};tick()}).catch(()=>{});}
     later(()=>$('dname').focus({preventScroll:true}),50);onSelect&&onSelect(Z.key)}
-function focusFeature(j){const f=data.features[j];featOn=j;zoneOn=-1;hideGone=true;paint();
-  const wide=stage.clientWidth>800,dzz=.17,rr=dzz*80;lookT.set(f.p[0]+(wide?rr:0),0,f.p[1]+(wide?0:rr*.9));dzT=dzz;
+function focusFeature(j){const f=data.features[j];featOn=j;zoneOn=-1;hideGone=true;paint();setWalkFade(false);
+  const wide=stage.clientWidth>800,dzz=.17,rr=dzz*80;lookT.set(f.p[0]+(wide?rr*1.03:0),0,f.p[1]+(wide?0:rr*.9));dzT=dzz;
   openDrawer(f,'',TOUR.findIndex(e=>e.t==='f'&&e.i===j));paintZones()}
 function goTour(k){const n=TOUR.length,e=TOUR[(k+n)%n];if(e.t==='z'){lastZoneBtn=zbtn[e.i];focusZone(e.i)}else{lastZoneBtn=fbtn[e.i];focusFeature(e.i)}}
-function focusZone(i){zoneOn=i;featOn=-1;hideGone=i>=0;paint();
-  if(i<0){lookT.copy(home);dzT=HOME_DZ;drawer.classList.remove('open');later(()=>{if(zoneOn<0)drawer.hidden=true},450);if(lastZoneBtn)lastZoneBtn.focus({preventScroll:true});onSelect&&onSelect(null)}
+function focusZone(i){zoneOn=i;featOn=-1;hideGone=i>=0;paint();setWalkFade(data.zones[i]?.key==='tree-walk');
+  if(i<0){lookT.copy(home);dzT=HOME_DZ;drawer.classList.remove('open');later(()=>{if(zoneOn<0&&featOn<0){drawer.hidden=true;dropSlider()}},450);if(lastZoneBtn)lastZoneBtn.focus({preventScroll:true});onSelect&&onSelect(null)}
   else{const Z=data.zones[i];const wide=stage.clientWidth>800;
-    const C=Z.fc||Z.c,dzz=Z.zoom||Math.max(.3,Math.max(Z.rx,Z.rz)/120),rr=dzz*80;lookT.set(C[0]+(wide?rr*(Z.zoom?1:1.35):0),0,C[1]+(wide?0:rr*.9));dzT=dzz;
+    const C=Z.fc||Z.c,dzz=Z.zoom||Math.max(.3,Math.max(Z.rx,Z.rz)/120),rr=dzz*80;lookT.set(C[0]+(wide?rr*1.03*(Z.zoom?1:1.35):0),0,C[1]+(wide?0:rr*.9));dzT=dzz;
     const inZ=T.filter(tr=>zoneAt(tr.x,tr.z)===i),c=STATUS.map((s,k)=>inZ.filter(tr=>tr.st===k).length);
-    openDrawer(Z,`<p class="tc">${esc(TXT.treesInZone.replace('{n}',inZ.length).replace('{list}',c.map((n,k)=>n?`${n} ${TXT.treeStatus[k].toLowerCase()}`:'').filter(Boolean).join(', ')))}</p>`,TOUR.findIndex(e=>e.t==='z'&&e.i===i))}
+    // a zone with no surveyed trees inside its outline (The Heart, the paved hub) shows no count line
+    openDrawer(Z,inZ.length?`<p class="tc">${esc(TXT.treesInZone.replace('{n}',inZ.length).replace('{list}',c.map((n,k)=>n?`${n} ${TXT.treeStatus[k].toLowerCase()}`:'').filter(Boolean).join(', ')))}</p>`:'',TOUR.findIndex(e=>e.t==='z'&&e.i===i))}
   paintZones()}
 $('dclose').addEventListener('click',()=>focusZone(-1));
 zl.addEventListener('click',e=>{const b=e.target.closest('.zone');if(b){lastZoneBtn=b;focusZone(+b.dataset.z)}});
@@ -660,12 +763,20 @@ fl.addEventListener('click',e=>{const b=e.target.closest('.feat');if(b){lastZone
 zl.addEventListener('pointerover',e=>{const b=e.target.closest('.zone');zoneHover=b?+b.dataset.z:-1;paintZones()});
 zl.addEventListener('pointerout',()=>{zoneHover=-1;paintZones()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(zoneOn>=0||featOn>=0))focusZone(-1)},{signal});
+// Labels stay on screen (phones especially): a zone's tag flips to the other side of its dot, or failing that slides, and a
+// feature's tag slides, so each keeps EDGE px inside the stage. Tag widths are measured once and again on resize.
+const EDGE=8;let tagW=null;addEventListener('resize',()=>{tagW=null},{signal});
+const tagWidths=()=>tagW||(tagW={z:zbtn.map(b=>b.querySelector('.t').offsetWidth),f:fbtn.map(b=>b.querySelector('.t')?.offsetWidth||b.offsetWidth)});
 function placeFeats(){const W=stage.clientWidth,Hh=stage.clientHeight;(data.features||[]).forEach((f,j)=>{const b=fbtn[j];
     const show=f.z!=null?zoneOn===f.z||featOn===j:(zoneOn<0||true);
     if(!show){b.hidden=true;return}
     const L=f.l||f.p,[x,y]=project(L[0],2,L[1]);if(x<-50||y<-30||x>W+50||y>Hh+30){b.hidden=true;return}
-    b.hidden=false;b.style.transform=`translate(${x}px,${y}px) translateX(-50%)`;b.classList.toggle('on',j===featOn);b.setAttribute('aria-expanded',j===featOn)})}
-function placeZones(){placeFeats();data.zones.forEach((Z,i)=>{const L=Z.l||Z.top,[x,y]=project(L[0],1,L[1]);zbtn[i].style.transform=`translate(${x}px,${y}px) translateX(-50%)`})}
+    b.hidden=false;const w=tagWidths().f[j]||0,cx=w&&W>2*w?Math.min(Math.max(x,EDGE+w/2),W-EDGE-w/2):x;b.style.transform=`translate(${cx}px,${y}px) translateX(-50%)`;b.classList.toggle('on',j===featOn);b.setAttribute('aria-expanded',j===featOn)})}
+function placeZones(){placeFeats();data.zones.forEach((Z,i)=>{const D=Z.dot,L=Z.l||Z.top,[x,y]=D?project(D[0],D[1],D[2]):project(L[0],1,L[1]);zbtn[i].style.transform=`translate(${x}px,${y}px) translateX(-50%)`;
+  const W=stage.clientWidth,w=tagWidths().z[i],want=Z.side||'r',fits=sd=>sd==='l'?x-13-w>=EDGE:x+13+w<=W-EDGE;
+  const side=fits(want)||!fits(want==='l'?'r':'l')?want:want==='l'?'r':'l';
+  const shift=fits(side)?0:side==='l'?EDGE-(x-13-w):W-EDGE-(x+13+w);
+  if(zbtn[i].dataset.side!==side)zbtn[i].dataset.side=side;zbtn[i].querySelector('.t').style.translate=shift?`${shift}px -50%`:''})}
 const gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),gp=new THREE.Vector3();
 
 const SUND=new THREE.Vector3(-.33,.85,.42);let shExt=0;const shAt=new THREE.Vector3(1e9,0,0);
@@ -674,24 +785,24 @@ function fitShadow(force){const tight=style==='render';const ext=tight?Math.min(
   const at=tight?look:ZEROV;if(!force&&Math.abs(ext-shExt)<ext*.04&&shAt.distanceTo(at)<ext*.05)return;shExt=ext;shAt.copy(at);
   const c=sun.shadow.camera;c.left=-ext;c.right=ext;c.top=tight?ext:260;c.bottom=tight?-ext:-260;c.updateProjectionMatrix();
   sun.target.position.copy(at);sun.target.updateMatrixWorld();sun.position.copy(at).addScaledVector(SUND,600);
-  sun.shadow.radius=tight?.8:1;sun.shadow.normalBias=tight?Math.max(.08,.5*ext/330):.5;dirty=true}
+  sun.shadow.radius=tight?.8:1;sun.shadow.normalBias=tight?Math.max(.05,.2*ext/330):.18;dirty=true;shadowDirty=true}
 const ZEROV=new THREE.Vector3();
 function setSun(){
   const S=SEAS[season];const az=THREE.MathUtils.degToRad(218),el=THREE.MathUtils.degToRad(S.el);
   sun.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).multiplyScalar(600);
-  sun.intensity=season==='winter'?1.9:2.2;dirty=true;
+  sun.intensity=season==='winter'?1.9:2.2;dirty=true;shadowDirty=true;
 }
 setSun();paint();paintOutside();
 
 let px=0,py=0,tpx=0,tpy=0;
 // overview: pulled back far enough that the city fades out on every side, the south end included
-const HOME_DZ=1.1;
+const HOME_DZ=1.1/1.05;// map 5% bigger (Gabriel, Dec 17), was 1.1
 const home=new THREE.Vector3(-8,0,3),look=home.clone(),lookT=home.clone(),L=new THREE.Vector3();
 let dz=HOME_DZ,dzT=HOME_DZ,zoneOn=-1,zoneHover=-1;
-function placeCam(){
+function placeCam(){hatchTex.repeat.setScalar(HOME_DZ/(HATCH_M*dz));
   const aspect=stage.clientWidth/stage.clientHeight;
   const yaw=THREE.MathUtils.degToRad(px*3.2),tilt=THREE.MathUtils.degToRad(63-py*2.6);
-  const d=(aspect<1?760:560)*dz;
+  const d=(aspect<1?(small?650:760):560)*dz;// phones in portrait: closer, so the park nearly meets the screen edges (Gabriel, Dec 17)
   L.copy(look);L.x+=px*4*dz;L.z-=py*4*dz;
   cam.position.set(L.x+Math.sin(yaw)*Math.cos(tilt)*d,Math.sin(tilt)*d,L.z+Math.cos(yaw)*Math.cos(tilt)*d);
   cam.lookAt(L);scene.fog.near=FOGK[0];scene.fog.far=FOGK[1];
@@ -714,7 +825,9 @@ function showTip(tr,x,y){
 }
 stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;mouse.set(mx/r.width*2-1,-my/r.height*2+1);
   if(!reduce&&!touch&&e.pointerType!=='touch'){tpx=mouse.x;tpy=mouse.y}mouseOn=true;dirty=true});
-cv.addEventListener('click',()=>{if(zoneHover>=0&&zoneHover!==zoneOn){lastZoneBtn=zbtn[zoneHover];focusZone(zoneHover)}});
+cv.addEventListener('click',()=>{if(zoneHover>=0&&zoneHover!==zoneOn){lastZoneBtn=zbtn[zoneHover];focusZone(zoneHover)}else if(zoneOn>=0||featOn>=0)focusZone(-1)});// clicking the map elsewhere goes back to the overview
+// touch screens: the phone's tilt moves the view the way the mouse does on desktop (prototype lib/tilt.ts sends qpn:tilt)
+addEventListener('qpn:tilt',e=>{if(reduce||!touch)return;tpx=e.detail.x;tpy=-e.detail.y;dirty=true},{signal});
 stage.addEventListener('pointerleave',()=>{zoneHover=-1;paintZones();mouseOn=false;tpx=tpy=0;if(hovered){hovered=null;paint()}if(!found)showTip(null);dirty=true});
 function hover(){
   if(!mouseOn||flatMode)return;
@@ -737,19 +850,45 @@ function frame(){
   for(const m of zMats){const t=m.userData.t??m.opacity;if(Math.abs(m.opacity-t)>.003){m.opacity+=(t-m.opacity)*(reduce?1:.12);dirty=true}else m.opacity=t}if(look.distanceTo(lookT)>.05||Math.abs(dz-dzT)>.001){look.lerp(lookT,k);dz+=(dzT-dz)*k;dirty=true}
   {const now=performance.now(),dt=Math.min(.05,(now-lastG)/1000||0);lastG=now;
    if(GROW.size){for(const t of [...GROW]){const tg=(t===hovered||t===found)?1:0;t.g+=Math.sign(tg-t.g)*dt/.28;if((tg-t.g)*(tg?1:-1)<=0){t.g=tg;GROW.delete(t)}}paint()}}
+  if(INTRO)stepIntro();
+  stepTreeFade();
   if(style==='render')fitShadow(false);
   if(!dirty)return;dirty=false;
-  placeCam();hover();renderer.render(scene,cam);placePins();placeZones();
+  placeCam();hover();if(shadowDirty){renderer.shadowMap.needsUpdate=true;shadowDirty=false}renderer.render(scene,cam);placePins();placeZones();
   if(found&&!hovered){const[x,y]=project(found.x,found.h,found.z);showTip(found,x,y)}
 }
 load.style.transform='scaleX(1)';later(()=>load.style.opacity=0,300);
+function introStart(){for(const o of BUILT){o.userData.sy=o.scale.y;o.geometry?.computeBoundingSphere?.();const c=o.geometry?.boundingSphere?.center;
+  o.userData.d=c?Math.hypot(c.x+o.position.x-HEART[0],c.z+o.position.z-HEART[1]):0}
+  const dm=Math.max(1,...BUILT.map(o=>o.userData.d));for(const o of BUILT)o.userData.d/=dm}
+function stepIntro(){
+  const now=performance.now();
+  if(INTRO.t>=0){INTRO.t+=Math.min(.05,(now-INTRO.last)/1000);dirty=true}else if(INTRO.set)return;
+  INTRO.last=now;if(!INTRO.set){introStart();INTRO.set=true}
+  const t=Math.max(0,INTRO.t),on=INTRO.t>=0;
+  cv.style.opacity=on?ie(t,0,.9):0;
+  IPATH.value=on?ie(t,.35,1.7)*(IDMAX*1.6+60):0;edgeMat.opacity=.8*ie(t,1.2,1.8);
+  shadowDirty=true;for(const o of BUILT)o.scale.y=Math.max(1e-4,o.userData.sy*(on?ie(t,.8+o.userData.d*.7,1.5+o.userData.d*.7):0));
+  outCrown.opacity=.7*ie(t,1.2,2.2);
+  zl.style.opacity=fl.style.opacity=on?ie(t,2.4,3):0;
+  paint();
+  if(t>3.1){INTRO=null;IPATH.value=1e6;edgeMat.opacity=.8;outCrown.opacity=.7;for(const o of BUILT)o.scale.y=o.userData.sy;
+    cv.style.opacity=zl.style.opacity=fl.style.opacity='';paint();dirty=true}
+}
+api.playIntro=()=>{if(INTRO&&INTRO.t<0){INTRO.t=0;INTRO.last=performance.now();dirty=true}};
+// Build every shader before the first draw without blocking the page: compileAsync lets the browser compile them in the
+// background (KHR_parallel_shader_compile) and only resolves when they're ready. Drawn straight away, the first frame
+// would compile ~60 programs in one go and freeze scrolling (and the carousels above) for a good third of a second.
+placeCam();try{await renderer.compileAsync(scene,cam)}catch(e){console.warn('Park map: shader warm-up',e)}if(!alive)return api;
+// The first draw also uploads the geometry and textures; the shadow map follows on the next frame, so the work is split in two
+renderer.shadowMap.needsUpdate=false;renderer.render(scene,cam);await new Promise(r=>requestAnimationFrame(r));if(!alive)return api;
 frame();
-if(dev)window.__qpn={R:renderer,cam,goto:(x,z,d)=>{lookT.set(x,0,z);dzT=d;dirty=true},T,focusZone,zMats,scene,draw:()=>{look.copy(lookT);dz=dzT;fitShadow(true);paint();placeCam();renderer.render(scene,cam);placePins();placeZones()},hoverAt:(x,y)=>{const r=stage.getBoundingClientRect();mx=x;my=y;mouse.set(x/r.width*2-1,-y/r.height*2+1);mouseOn=true;placeCam();hover();renderer.render(scene,cam)},setFilter:f=>{filter=f;paint();paintOutside()},proj:t=>{placeCam();return project(t.x,t.h*.8,t.z)}};
+if(dev)window.__qpn={R:renderer,cam,goto:(x,z,d)=>{lookT.set(x,0,z);dzT=d;dirty=true},T,focusZone,zMats,scene,draw:()=>{look.copy(lookT);dz=dzT;fitShadow(true);paint();placeCam();renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);placePins();placeZones()},hoverAt:(x,y)=>{const r=stage.getBoundingClientRect();mx=x;my=y;mouse.set(x/r.width*2-1,-y/r.height*2+1);mouseOn=true;placeCam();hover();renderer.render(scene,cam)},setFilter:f=>{filter=f;paint();paintOutside()},proj:t=>{placeCam();return project(t.x,t.h*.8,t.z)}};
 // Model library: internal tool, dev mode only (library.js)
 let library=null;
 if(dev){const {createLibrary}=await import('./library.js');if(!alive)return api;library=createLibrary({$,reduce,MODELS,T,VARS,EZNAME,EZALL,EZ,woodMat,RUN,getStyle:()=>style});window.__qpn.lib=library;disposers.push(()=>library.dispose())}
 focusKey=key=>{const zi=data.zones.findIndex(z=>z.key===key);if(zi>=0){focusZone(zi);return true}const fi=data.features.findIndex(f=>f.key===key);if(fi>=0){focusFeature(fi);return true}if(key==null)focusZone(-1);return false};
-function applyStyle(n){if(!STY[n])n='render';style=n;const S=STY[n];
+function applyStyle(n){if(!STY[n])n='render';style=n;const S=STY[n];shadowDirty=true;
  WASH.value=S.wash;REND.value=S.render?1:0;bg.set(S.clear||S.bg);scene.fog.color.set(S.clear||S.bg);FOGK[0]=S.fog[0];FOGK[1]=S.fog[1];
  for(const k in S.ground)if(GM[k])GM[k].color.set(S.ground[k]);
  edgeWc.opacity=S.edgeWc;edgeMat.color.set(S.edge[0]);edgeMat.opacity=S.edge[1];
@@ -793,17 +932,6 @@ return api
 
 const loadJSON = async (url) => {const r = await fetch(url); if (!r.ok) throw new Error(`Map data ${url}: ${r.status}`); return r.json()}
 
-/** Baked tree models: EZ-Tree (tools/ez_to_bin.py) and the trees rebuilt from scans (tools/reftree/pack.py). */
-async function loadEz(url) {
-  const r = await fetch(url)
-  if (!r.ok) throw new Error(`Map data ${url}: ${r.status}`)
-  const buf = await r.arrayBuffer(), hlen = new DataView(buf).getUint32(0, true)
-  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hlen))), base = 4 + hlen
-  const T = {i16: Int16Array, u16: Uint16Array, i8: Int8Array, u8: Uint8Array}
-  const arr = ([off, len, type]) => new T[type](buf, base + off, len)
-  return header.map((e) => ({...e, l: {p: arr(e.l.p), uv: arr(e.l.uv), i: arr(e.l.i), c: e.l.c ? arr(e.l.c) : null}, b: {p: arr(e.b.p), n: arr(e.b.n), i: arr(e.b.i)}}))
-}
-
 /** Joins landmark content to map geometry by key. Zones and features without a landmark are left off. */
 function mergeLandmarks(geo, landmarks) {
   const byKey = new Map(landmarks.map((l) => [l.key, l]))
@@ -844,8 +972,8 @@ function markup(dev, TXT) {
   <div class="pins" id="qpn-pins"></div>
   <div class="tip" id="qpn-tip" role="status" aria-live="polite"></div>
   <div class="skey" aria-hidden="true">${TXT.treeStatus.map((n, k) => `<span><i style="background:${['#4f6a3a', '#a2482b', '#b8860b', '#2f6b8c'][k]}"></i>${esc(n)}</span>`).join('')}</div>
-  <aside class="drawer" id="qpn-drawer" aria-labelledby="qpn-dname" hidden>
-    <div class="xw"><button type="button" class="x" id="qpn-dclose" aria-label="${esc(TXT.close)}">&times;</button></div>
+  <aside class="drawer" id="qpn-drawer" aria-labelledby="qpn-dname" tabindex="-1" data-lenis-prevent hidden>
+    <div class="xw"><button type="button" class="x" id="qpn-dclose" aria-label="${esc(TXT.close)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button></div>
     <div class="dbody" id="qpn-dbody"></div>
   </aside>
   <div class="load" id="qpn-load"></div>

@@ -1,0 +1,73 @@
+---
+// The 3D park map (@qpn/interactive-map), Render style. Map and panel fill the screen below
+// the name bar; on short screens the section keeps a minimum height and runs taller. It loads when the
+// section comes within 600 px of the screen; until then, and without WebGL or JavaScript,
+// a plain list of the places stands in for it. A full section space of paper below lets the
+// map's faded edge breathe before the next section. Same as the site's Park map module.
+// From lg up, with motion, the map holds still for a while: the section runs a full screen
+// taller and the map sticks just under the name bar meanwhile (position: sticky, so the
+// map's canvas never moves or resizes), so a quick scroll doesn't carry straight past it. Phones and
+// reduced motion scroll through as before.
+import {standInLandmarks} from '@qpn/interactive-map/stand-in'
+import Section from '../../components/Section.astro'
+import type {ParkMapModule} from '../../content/types'
+
+type Props = {block: ParkMapModule}
+const {block} = Astro.props
+const landmarks = standInLandmarks.map(({source: _source, ...landmark}) => landmark)
+const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip pt-8 pb-(--spacing-section)" attrs={{'data-park-map': ''}}>
+  <h2 class="sr-only">{block.heading}</h2>
+  <div class="park-map-hold scroll-mt-16" id="park-map">
+    <div class="park-map-root relative w-full" data-park-map-root>
+      <div class="grid-12 h-full content-end py-(--spacing-section)" data-park-map-fallback>
+        <div class="content-cols">
+          <h3 class="text-body-lg">Places in the park</h3>
+          <ul class="mt-2 grid gap-x-3 gap-y-1 text-muted sm:grid-cols-2 lg:grid-cols-3">
+            {landmarks.map((l) => <li>{l.name}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-park-map-data set:html={json} />
+</Section>
+
+<style>
+  /* 100svh less the name bar (pt-8), never shorter than 40rem */
+  .park-map-hold {
+    --map-height: max(calc(100svh - 4rem), 40rem);
+  }
+  .park-map-root {
+    height: var(--map-height);
+  }
+  /* The hold: a full screen of extra scroll with the map stuck under the name bar */
+  @media (min-width: 64rem) {
+    :global(html.motion) .park-map-hold {
+      height: calc(var(--map-height) + 100svh);
+    }
+    :global(html.motion) .park-map-root {
+      position: sticky;
+      top: 4rem;
+    }
+  }
+  .park-map-root :global(.stage) {
+    height: 100%;
+  }
+  /* No tree-status legend on the homepage */
+  .park-map-root :global(.skey) {
+    display: none;
+  }
+</style>
+
+<script>
+  import {initParkMap} from './park-map'
+  initParkMap()
+</script>
+
+<script>
+  import {initMapSounds} from './map-sounds'
+  initMapSounds()
+</script>

@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@font-face {
+  font-family: "Haskoy";
+  src: url("/fonts/haskoy.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Haskoy";
+  src: url("/fonts/haskoy-italic.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@layer base {
+  /* Deck renders (Image.render) all get the same contrast lift; any filter an animation puts on
+     a wrapper (the hero's fade up) stacks on top of it */
+  img[data-render] {
+    filter: contrast(var(--render-contrast));
+  }
+  :root {
+    /* Width of one of the 12 columns, and where content starts after the rail */
+    --column: calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter)) / 12);
+    --content-start: calc(var(--spacing-margin) + var(--column) + var(--spacing-gutter));
+  }
+  @media (min-width: 64rem) {
+    :root {
+      /* Column 1 is the rail for the sticky nav: wide enough that its longest label
+         (Facts and FAQ) keeps a clear gap (about 80px) before the content. The other
+         11 columns share what's left. */
+      --rail: max(10.5rem, calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter)) / 12));
+      --column: calc((100vw - 2 * var(--spacing-margin) - 11 * var(--spacing-gutter) - var(--rail)) / 11);
+      --content-start: calc(var(--spacing-margin) + var(--rail) + var(--spacing-gutter));
+    }
+  }
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  ::selection {
+    background: var(--color-canopy);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+  /* Lenis */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  /* 12 columns between the page margins */
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--spacing-gutter);
+    padding-inline: var(--spacing-margin);
+  }
+  /* Content starts after the rail (column 1) once the sticky nav shows beside it */
+  .content-cols {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 64rem) {
+    .grid-12 {
+      grid-template-columns: var(--rail) repeat(11, minmax(0, 1fr));
+    }
+    .content-cols {
+      grid-column: 2 / -1;
+    }
+  }
+  /* Tones a section can take; nested text picks up the colour */
+  .tone-paper { background: var(--color-paper); color: var(--color-ink); }
+  .tone-stone { background: var(--color-stone); color: var(--color-ink); }
+  .tone-sage { background: var(--color-sage-wash); color: var(--color-ink); }
+  .tone-night { background: var(--color-night); color: var(--color-night-ink); }
+
+  .label {
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+  }
+  /* Hairline rules, one style everywhere (--rule-width, --color-rule in tokens.css);
+     data-draw grows them from the left (or top) */
+  .rule {
+    display: block;
+    height: var(--rule-width);
+    background: var(--color-rule);
+    transform-origin: 0 50%;
+  }
+}
+
+/* Motion hooks: hidden states only apply once motion is confirmed (html.motion is set
+   in Base.astro before paint), so content reads fine without JavaScript or with reduced motion. */
+html.motion [data-reveal]:not([data-reveal="stagger"]),
+html.motion [data-reveal="stagger"] > * {
+  opacity: 0;
+}
+html.motion [data-split] {
+  visibility: hidden;
+}
+html.motion [data-material-card] {
+  opacity: 0;
+}

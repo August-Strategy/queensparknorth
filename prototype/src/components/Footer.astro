@@ -1,0 +1,147 @@
+---
+// The site footer (Figma 169:344): a closing line over a darkened tree, the same section links
+// as the hero card (coloured markers with arrows), contact and design team, then the park's
+// name across the full width and a legal bar. The name bar and nav rail scroll away above it.
+import {Picture} from 'astro:assets'
+import type {SiteSettings} from '../content/types'
+import {markerBg} from '../lib/markers'
+import grain from '../assets/images/footer-grain.webp'
+import Icon from './Icon.astro'
+
+type Props = {settings: SiteSettings}
+const {settings} = Astro.props
+const footer = settings.footer
+const widths = [800, 1600, 2400].filter((w) => w <= footer.background.src.width)
+---
+
+<footer class="site-footer relative isolate overflow-hidden bg-forest text-paper" data-footer data-theme="dark">
+  <!-- The tree, multiplied into the green at half strength, with a soft grain over it -->
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="footer-tree absolute inset-0 overflow-hidden">
+      <Picture
+        src={footer.background.src}
+        alt=""
+        widths={widths}
+        sizes="100vw"
+        formats={['avif']}
+        fallbackFormat="webp"
+        loading="lazy"
+        decoding="async"
+        class="footer-tree-img"
+        pictureAttributes={{class: 'contents'}}
+      />
+    </div>
+    <div class="footer-grain absolute inset-0" style={`--grain: url(${grain.src})`} data-footer-grain></div>
+  </div>
+
+  <div class="relative flex min-h-[max(100svh,44rem)] flex-col justify-between gap-16 px-(--spacing-margin) pt-7 pb-4 lg:gap-[19.5rem]">
+    <div class="flex flex-col gap-10 lg:flex-row lg:gap-16">
+      <div class="flex flex-col gap-3 lg:w-[37.625rem] lg:shrink-0" data-reveal>
+        <p class="text-h1">{footer.closingLine}</p>
+        <p class="max-w-[25rem] text-body text-paper/[0.64]">{footer.blurb}</p>
+      </div>
+
+      <div class="grid flex-1 grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3" data-reveal="stagger">
+        <nav aria-label="Explore" class="flex flex-col gap-2">
+          <p class="text-small text-paper/[0.64]">Explore</p>
+          <ul class="flex flex-col gap-1">
+            {
+              settings.nav.map((item) => (
+                <li>
+                  <a href={item.href} class="group flex items-center gap-1 text-body">
+                    <span class:list={['flex size-2 shrink-0 items-center justify-center rounded-full text-paper', markerBg[item.marker]]}>
+                      <Icon name={item.icon} size={10} />
+                    </span>
+                    <span class="decoration-1 underline-offset-4 group-hover:underline">{item.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        {
+          footer.columns.map((column) => (
+            <div class="flex flex-col gap-2">
+              <p class="text-small text-paper/[0.64]">{column.heading}</p>
+              <ul class="flex flex-col gap-1 text-body">
+                {column.items.map((item) => (
+                  <li>{item.href ? <a href={item.href} class="decoration-1 underline-offset-4 hover:underline">{item.label}</a> : item.label}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <p class="footer-name whitespace-nowrap leading-none" aria-hidden="true" data-reveal>{settings.name}</p>
+      <span class="footer-rule block" aria-hidden="true" data-draw></span>
+      <div class="flex flex-col gap-1 text-small text-paper/[0.64] sm:flex-row sm:items-center sm:justify-between">
+        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+          {footer.legal.map((item) => <li>{item.href ? <a href={item.href} class="hover:text-paper">{item.label}</a> : item.label}</li>)}
+        </ul>
+        <p>{footer.credit.href ? <a href={footer.credit.href} class="hover:text-paper">{footer.credit.label}</a> : footer.credit.label}</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Load the grain tile only when the footer is about a screen away, so it never competes with the hero
+  const grain = document.querySelector<HTMLElement>('[data-footer-grain]')
+  if (grain) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        grain.classList.add('is-near')
+        io.disconnect()
+      },
+      {rootMargin: '100% 0px'},
+    )
+    io.observe(grain)
+  }
+</script>
+
+<style>
+  .footer-tree {
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+  }
+  /* Taller than the footer and lifted, as in Figma, so the sheet's caption under the tree stays out of view */
+  .footer-tree-img {
+    position: absolute;
+    top: -8%;
+    left: 0;
+    width: 100%;
+    height: 125%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+  /* The grain tile (300 px for sharp screens) loads only once the footer is near (script below) */
+  .footer-grain.is-near {
+    background-image: var(--grain);
+  }
+  .footer-grain {
+    background-size: 150px 150px;
+    mix-blend-mode: soft-light;
+    opacity: 0.5;
+  }
+  /* The park's name, on the 160 display size like the hero */
+  .footer-name {
+    font-size: var(--text-display-xl);
+    font-weight: var(--font-weight-light);
+    letter-spacing: var(--text-display-xl--letter-spacing, 0);
+  }
+  /* Phones: on the 32px step rather than in between */
+  @media (max-width: 47.99rem) {
+    .footer-name {
+      font-size: var(--text-h4);
+    }
+  }
+  .footer-rule {
+    height: var(--rule-width);
+    background: rgb(253 252 248 / 0.24);
+    transform-origin: 0 50%;
+  }
+</style>

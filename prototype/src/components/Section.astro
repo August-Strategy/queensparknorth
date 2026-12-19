@@ -1,0 +1,26 @@
+---
+// Every module sits in a Section: tone (background), anchor and the nav item it belongs to.
+import type {Tone} from '../content/types'
+
+type Props = {
+  tone?: Tone
+  anchor?: string
+  navKey?: string
+  class?: string
+  /** Extra attributes for module scripts, e.g. {'data-stamp': ''} */
+  attrs?: Record<string, string>
+  label?: string
+}
+const {tone = 'paper', anchor, navKey, class: className, attrs = {}, label} = Astro.props
+---
+
+<section
+  id={anchor}
+  class:list={[`tone-${tone}`, 'relative scroll-mt-12', className]}
+  data-nav-key={navKey}
+  data-theme={tone === 'night' ? 'dark' : 'light'}
+  aria-label={label}
+  {...attrs}
+>
+  <slot />
+</section>

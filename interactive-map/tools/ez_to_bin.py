@@ -9,7 +9,7 @@ About 25% smaller than base64 JSON, and decoded without atob.
 
 Species rebuilt from scans (tools/reftree, data/trees.bin) are dropped here.
 """
-import base64, json, struct, sys, pathlib
+import base64, gzip, json, struct, sys, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 EZ = json.load(open(sys.argv[1]))
@@ -34,4 +34,5 @@ hj += b' ' * pad
 # array offsets in the header count from the start of the data block
 out = struct.pack('<I', len(hj)) + hj + bytes(blob)
 open(root / 'data/ez.bin', 'wb').write(out)
+open(root / 'data/ez.bin.gz', 'wb').write(gzip.compress(out, 9, mtime=0))  # what the map loads
 print(len(EZ), 'models,', len(out), 'bytes')

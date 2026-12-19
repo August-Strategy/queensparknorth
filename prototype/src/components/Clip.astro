@@ -1,0 +1,97 @@
+---
+// An interview clip: the still with a round play button in the middle, and the speaker's name
+// and role as a caption below the frame. When the clip has a `loop`, a short silent loop plays
+// over the still (under the button) while the card is on screen, to show it's a video; with
+// reduced motion (no html.motion) the loop never plays and the still shows. The button is
+// magnetic on a fine pointer (clip.ts): it leans toward the pointer while it is over the still.
+// The video player comes later through the site's <Video>; until then the button plays nothing.
+import type {Clip} from '../content/types'
+import Icon from './Icon.astro'
+import Img from './Img.astro'
+
+type Props = {clip: Clip; sizes: string; class?: string; /** The frame's aspect ratio, e.g. '470/315' */ ratio: string}
+const {clip, sizes, class: className, ratio} = Astro.props
+---
+
+<figure class:list={['flex flex-col gap-1', className]}>
+  <div class="relative overflow-hidden" style={`aspect-ratio: ${ratio}`} data-clip>
+    <Img image={clip.poster} sizes={sizes} class="absolute inset-0 h-full w-full object-cover" attrs={{'data-parallax': '0.06'}} />
+    {
+      clip.loop && (
+        <video
+          class="clip-loop absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500"
+          src={clip.loop}
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          tabindex="-1"
+          data-clip-loop
+          data-parallax="0.06"
+        />
+      )
+    }
+    <button type="button" class="clip-play" aria-label={`Play the interview with ${clip.name}`} data-clip-play data-click="main">
+      <span class="clip-icon" data-clip-icon><Icon name="play" /></span>
+    </button>
+  </div>
+  <figcaption class="flex flex-col">
+    <span class="text-small">{clip.name}</span>
+    <span class="text-small text-muted">{clip.role}</span>
+  </figcaption>
+</figure>
+
+<script>
+  import {initClips} from './clip'
+  import {motionOk} from '../lib/motion'
+  initClips()
+
+  // Play each loop only while its card is on screen; fade it in once it is actually playing.
+  if (motionOk) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const {target, isIntersecting} of entries) {
+          const video = target as HTMLVideoElement
+          if (isIntersecting) video.play().catch(() => {})
+          else video.pause()
+        }
+      },
+      {rootMargin: '10% 0px'},
+    )
+    for (const video of document.querySelectorAll<HTMLVideoElement>('[data-clip-loop]')) {
+      video.addEventListener('playing', () => video.classList.remove('opacity-0'), {once: true})
+      io.observe(video)
+    }
+  }
+</script>
+
+<style>
+  /* Round, the one exception to sharp corners; centred on the still, above the loop */
+  .clip-play {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin: -2.25rem 0 0 -2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--color-card);
+    color: var(--color-ink);
+    cursor: pointer;
+    will-change: transform;
+  }
+  .clip-play:focus-visible {
+    outline: 1px solid var(--color-paper);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
+  .clip-icon {
+    display: flex;
+    margin-left: 0.125rem; /* the triangle's weight sits left of its box */
+  }
+</style>

@@ -9,6 +9,8 @@ export const DEFAULT_STRINGS = {
   previous: 'Previous',
   next: 'Next',
   otherAreas: 'Other areas',
+  prevArea: 'Previous area: {name}',
+  nextArea: 'Next area: {name}',
   prevImage: 'Previous image',
   nextImage: 'Next image',
   gallery: 'Images',

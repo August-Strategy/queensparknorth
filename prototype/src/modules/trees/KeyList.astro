@@ -1,0 +1,27 @@
+---
+// A heading with a short list of points, each a title and a sentence.
+import Rule from '../../components/Rule.astro'
+import Section from '../../components/Section.astro'
+import type {KeyListModule} from '../../content/types'
+
+type Props = {block: KeyListModule}
+const {block} = Astro.props
+---
+
+<Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="py-(--spacing-section)">
+  <div class="grid-12 gap-y-5">
+    <h2 class="col-span-full text-h4 md:col-span-5 lg:col-start-2 lg:col-end-6" data-split>{block.heading}</h2>
+    <ul class="col-span-full md:col-span-7 lg:col-start-7 lg:col-end-13">
+      {
+        block.items.map((item) => (
+          <li class="relative grid grid-cols-6 gap-x-3 gap-y-1 py-2" data-reveal>
+            <Rule class="absolute inset-x-0 top-0" />
+            <h3 class="col-span-full sm:col-span-2">{item.title}</h3>
+            <p class="col-span-full sm:col-span-4">{item.body}</p>
+          </li>
+        ))
+      }
+      <li aria-hidden="true"><Rule /></li>
+    </ul>
+  </div>
+</Section>

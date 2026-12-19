@@ -7,7 +7,8 @@
   "workspaces": [
     "site",
     "studio",
-    "interactive-map"
+    "interactive-map",
+    "prototype"
   ],
   "engines": {
     "node": ">=22.12.0"
@@ -17,6 +18,8 @@
     "dev:site": "npm run dev -w site",
     "dev:studio": "npm run dev -w studio",
     "map": "echo 'Park map lab: http://localhost:4321/map-lab' && npm run dev -w site",
+    "prototype": "echo 'Homepage prototype: http://localhost:4340' && npm run dev -w prototype",
+    "prototype:preview": "npm run build -w prototype && npm run preview -w prototype -- --port 4341",
     "build": "npm run build -w studio && npm run build -w site",
     "check": "npm run check -w site && npm run schema -w studio",
     "typegen": "npm run typegen -w studio",
