@@ -16,8 +16,8 @@ import arborist from '../assets/images/park-bench-interview-still.jpg'
 import stamp from '../assets/images/stamp.png'
 import stampPeople from '../assets/images/stamp-people.png'
 import stampTrees from '../assets/images/stamp-trees.jpg'
-import brick from '../assets/images/material-render-brick-terracotta.jpg'
-import clay from '../assets/images/material-render-clay-pipe.jpg'
+import granite from '../assets/images/material-render-granite.jpg'
+import limestone from '../assets/images/material-render-limestone.jpg'
 // The client's scans of trees in the park, names cropped, on transparent ground
 // (ARTWORK/05 Tree models/Scans, names cropped), trimmed to the tree
 import treeT139 from '../assets/images/trees/tree-t139-red-oak.webp'
@@ -52,8 +52,8 @@ export const images = {
   stamp: img(stamp, "Queen's Park North stamp: two friends laughing under the trees"),
   stampPeople: img(stampPeople, ''),
   stampTrees: img(stampTrees, 'Looking up into a mature tree canopy'),
-  brick: img(brick, 'Stacked brick and terracotta pieces'),
-  clay: img(clay, 'A section of clay pipe'),
+  granite: img(granite, 'A block of grey granite with a flamed top and split rock-face sides'),
+  limestone: img(limestone, 'Two stacked slabs of buff limestone with layered, broken edges'),
   clt: img(clt, 'A block of cross-laminated timber'),
   fir: img(fir, 'Vertical Douglas fir slats'),
   treeT139: img(treeT139, 'Red oak T139, drawn from a scan of the tree in the park, branches bare'),

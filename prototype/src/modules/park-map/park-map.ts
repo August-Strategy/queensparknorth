@@ -5,6 +5,8 @@
 // ParkMap.astro), and a gentle snap settles into that hold: when scrolling down comes to rest within
 // a fifth of a screen short of it, the page eases the last bit so the map sits square under the name bar.
 // It only acts once scrolling has stopped, so it never fights the reader.
+// The Key elements cards link here ("See it on the map", data-map-place): the page scrolls to the map
+// and the place's panel opens, after the build-up intro has started if it hadn't yet.
 // Add ?map=dev to the URL in development for the design tools (style toggle, Model library).
 import type {Landmark, ParkMap} from '@qpn/interactive-map'
 import {DESKTOP, lenis} from '../../lib/motion'
@@ -19,9 +21,24 @@ export function initParkMap() {
 
     let map: ParkMap | null = null
     let inView = false
+    // A place asked for by a card link, opened once the map is mounted and on screen
+    let pending: string | null = null
     const play = () => {
-      if (map && inView) map.playIntro()
+      if (!map || !inView) return
+      map.playIntro()
+      if (pending) map.focus(pending as Parameters<ParkMap['focus']>[0]), (pending = null)
     }
+
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-map-place]')
+      if (!link) return
+      event.preventDefault()
+      pending = link.dataset.mapPlace ?? null
+      const hold = root.parentElement ?? root
+      const done = () => play()
+      if (lenis) lenis.scrollTo(hold, {offset: -NAME_BAR, duration: 1.2, onComplete: done})
+      else hold.scrollIntoView({behavior: 'auto'}), done()
+    })
 
     const near = new IntersectionObserver(
       ([entry]) => {

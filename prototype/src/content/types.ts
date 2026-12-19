@@ -14,7 +14,7 @@ export type Tone = 'paper' | 'stone' | 'sage' | 'night'
 /** Where a nav item points, plus the colour of its marker. */
 export type NavItem = {key: string; label: string; href: string; marker: 'canopy' | 'sage' | 'rust' | 'granite' | 'pebble'; icon: IconName}
 
-export type IconName = 'arrow-up' | 'arrow-down' | 'arrow-down-right' | 'arrows-horizontal' | 'loop-left' | 'arrow-right' | 'arrow-up-right' | 'play' | 'volume-up' | 'volume-mute'
+export type IconName = 'arrow-up' | 'arrow-down' | 'arrow-down-right' | 'arrows-horizontal' | 'loop-left' | 'arrow-right' | 'arrow-up-right' | 'play' | 'volume-up' | 'volume-mute' | 'plus'
 
 /** An interview clip: the still, who is speaking, and an optional short silent loop (a public
  *  video URL) that plays over the still to show the card is a video. The full interview comes later. */
@@ -66,7 +66,19 @@ export type VisionModule = ModuleBase & {
   principles: string[]
 }
 
-export type GalleryModule = ModuleBase & {_type: 'gallery'; heading: string; images: Image[]}
+/** One place in the park on a Key elements card: what it is, whether it stays, and a line or two
+ *  about it, in the same words as the park map's panel. Facts only where the deck gives them. */
+export type ParkElement = {
+  name: string
+  status: 'kept' | 'new' | 'relocated'
+  summary: string
+  facts?: {value: string; label: string}[]
+  image: Image
+  /** The place's key on the park map (stand-in landmarks.json): the card's link opens its panel there */
+  place: string
+}
+
+export type GalleryModule = ModuleBase & {_type: 'gallery'; heading: string; summary?: string; cards: ParkElement[]}
 
 export type ParkMapModule = ModuleBase & {_type: 'parkMap'; heading: string}
 
@@ -122,11 +134,13 @@ export type SpeciesCardsModule = ModuleBase & {
   /** One line under the heading, and a button to the page with more (growing trees) */
   summary?: string
   link?: {label: string; href: string}
+  /** Who made the scans; shown under the button when set */
+  credit?: string
   cards: SpeciesCard[]
 }
 
 /** The 3D material studies (modules/materials/scenes) */
-export type MaterialModel = 'brick' | 'clay' | 'clt' | 'fir'
+export type MaterialModel = 'granite' | 'limestone' | 'clt' | 'fir'
 
 export type MaterialGridModule = ModuleBase & {
   _type: 'materialGrid'
@@ -162,7 +176,16 @@ export type ClosingModule = ModuleBase & {
   heading: string
   /** The steps ahead, in order (dates as typed in Figma 177:345, placeholders until the client confirms).
       year, label, image and caption are only shown by the museum timeline (Figma 190:369). */
-  steps: {title: string; date?: string; year?: string; label?: string; image?: Image; caption?: string}[]
+  steps: {
+    title: string
+    date?: string
+    year?: string
+    label?: string
+    image?: Image
+    caption?: string
+    /** The step the project is at today: marked with a dot and aria-current */
+    current?: boolean
+  }[]
   /** How What's next is drawn: 'rail' (a track with a node per step, the default) or 'museum'
       (tall columns on hairlines, big years, a render and a caption each). A two-option field in
       Sanity later; in the prototype ?timeline=museum or ?timeline=rail overrides it for the visit. */

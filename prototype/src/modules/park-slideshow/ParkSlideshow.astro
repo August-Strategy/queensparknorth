@@ -1,0 +1,291 @@
+---
+// The six key elements as a slideshow in two beats per element (Figma 328:1061, Gabriel's pick, Dec 18).
+// Beat 1, the slide: the element's render fills the screen and holds while you scroll; its name sits
+// bottom-left, a progress line of the six at the top, and a corner card with one line and a small
+// looping clip (with a pause button) bottom-right.
+// Beat 2, the sheet (Figma 329:977): a paper sheet scrolls up over the slide. A text column (name,
+// lead, body, "Show on the map") sits beside a carousel of images that runs off the right edge;
+// under them, the facts in a row and the places inside the element as cards.
+// Phones: no pinning (the slide is a tall image that scrolls with the page), as on the rest of the site.
+// Reduced motion: clips don't play on their own; the slide still holds (plain CSS sticky).
+import Carousel from '../../components/Carousel.astro'
+import Icon from '../../components/Icon.astro'
+import Img from '../../components/Img.astro'
+import type {ParkElement} from '../../content/park'
+import {slideAttrs, slideGap} from '../../lib/carousel'
+
+type Props = {elements: ParkElement[]; navKey?: string}
+const {elements, navKey} = Astro.props
+---
+
+<div class="pss" data-park-slideshow>
+  {
+    elements.map((element, i) => (
+      <article class="pss-element relative" id={element.key} data-el-key={element.key} aria-labelledby={`${element.key}-title`} data-pss-element>
+        {/* Tells the name bar and nav rail they are over a dark image while the slide shows (header.ts) */}
+        <div class="pss-dark pointer-events-none absolute top-0 left-0 w-px" data-nav-tone="dark" aria-hidden="true" />
+
+        <section class="pss-stage relative overflow-hidden bg-night text-paper" data-theme="dark" data-nav-key={navKey} data-pss-stage aria-label={element.name}>
+          <div class="pss-media absolute inset-0" data-pss-media>
+            {/* Every slide loads with the page (low priority after the first) so none shows up black */}
+            <Img image={element.hero} sizes="100vw" loading="eager" priority={i === 0 ? 'high' : 'low'} class="h-full w-full object-cover" />
+          </div>
+          <div class="pss-shade pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div class="pss-dim pointer-events-none absolute inset-0 bg-ink opacity-0" aria-hidden="true" data-pss-dim />
+
+          {/* The six, as a line under the name bar: the current one full, the rest faint */}
+          <nav class="pss-progress absolute inset-x-0 grid-12" aria-label="Key elements">
+            <ol class="content-cols grid grid-cols-6 gap-1">
+              {elements.map((other, j) => (
+                <li>
+                  <a href={`#${other.key}`} class="pss-step group block pt-1.5" aria-current={i === j ? 'step' : undefined}>
+                    <span class="pss-step-line block" />
+                    <span class="pss-step-label mt-1.5 block truncate text-caption max-md:sr-only">{other.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div class="pss-foot absolute inset-x-0 bottom-0 grid-12 pb-10" data-pss-foot>
+            <div class="content-cols flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <h2 id={`${element.key}-title`} class="text-display-m font-light text-balance lg:max-w-[40rem]" data-pss-title>
+                {element.name}
+              </h2>
+
+              {/* The corner card: one line, then the clip (copy above it, as in the brief) */}
+              <figure class="pss-corner flex w-full max-w-[22rem] shrink-0 items-center gap-2 bg-paper p-2 text-ink md:block md:max-w-[20rem]" data-pss-corner>
+                <figcaption class="min-w-0 flex-1 px-1 text-small md:pt-1 md:pb-2">{element.line}</figcaption>
+                <div class="relative aspect-video w-[9rem] shrink-0 overflow-hidden bg-card-media md:w-auto">
+                  <video
+                    class="absolute inset-0 h-full w-full object-cover"
+                    src={element.clip.src}
+                    poster={element.clip.poster}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-label={`Looping clip: ${element.clip.label}`}
+                    data-pss-video
+                  />
+                  <button type="button" class="pss-pause absolute right-1 bottom-1 flex size-5 items-center justify-center bg-paper text-ink" aria-pressed="false" aria-label={`Pause clip: ${element.clip.label}`} data-pss-pause>
+                    <svg class="pss-icon-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.5" height="9" fill="currentColor" /><rect x="7.5" y="1.5" width="2.5" height="9" fill="currentColor" /></svg>
+                    <svg class="pss-icon-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor" /></svg>
+                  </button>
+                </div>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <div class="pss-sheet relative z-10 overflow-x-clip bg-paper text-ink" data-pss-sheet>
+          <div class="grid-12 gap-y-10 pt-(--spacing-section) pb-(--spacing-section)">
+            {/* Text column (Figma: 400 wide) */}
+            <div class="col-span-full flex flex-col gap-4 lg:col-start-2 lg:col-end-6 lg:pr-4" data-reveal>
+              <div class="flex items-center gap-3">
+                <p class="text-h4" aria-hidden="true">{element.name}</p>
+                <span class="pss-status">{element.status}</span>
+              </div>
+              <p class="text-body-lg">{element.lead}</p>
+              {element.body.map((paragraph) => <p class="text-body text-muted">{paragraph}</p>)}
+              <a href="#park-map" class="group label mt-2 inline-flex items-center gap-1.5 self-start border-b border-current py-[0.375rem]" data-map-place={element.place} data-click="main">
+                Show on the map<span class="sr-only">: {element.name}</span>
+                <Icon name="arrow-right" size={16} class="transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-x-0.5" />
+              </a>
+            </div>
+
+            {/* Gallery: from lg it starts at column 6 and runs off the right edge (see .pss-gallery) */}
+            <div class="pss-gallery col-span-full lg:col-start-6 lg:col-end-13">
+              <Carousel label={`${element.name}: images`}>
+                <p slot="heading" class="text-small text-muted">
+                  {element.gallery.length} images
+                </p>
+                {element.gallery.map((plate, j) => (
+                  <div {...slideAttrs(j, element.gallery.length)} class:list={[slideGap, 'pss-slide']}>
+                    <figure data-reveal="slide">
+                      <div class:list={['relative aspect-[3/4] overflow-hidden', plate.kind === 'drawing' ? 'bg-card' : 'bg-card-media']}>
+                        <Img
+                          image={plate.image}
+                          sizes="(min-width: 64rem) 27vw, (min-width: 48rem) 40vw, 72vw"
+                          loading="eager"
+                          priority="low"
+                          class:list={['absolute inset-0 h-full w-full', plate.kind === 'drawing' ? 'object-contain p-3' : 'object-cover']}
+                          attrs={plate.kind === 'render' ? {'data-carousel-parallax': ''} : {}}
+                        />
+                      </div>
+                      <figcaption class="mt-2 text-small text-muted">{plate.caption}</figcaption>
+                    </figure>
+                  </div>
+                ))}
+              </Carousel>
+            </div>
+
+            {/* The facts in a row: value over label, each on a hairline */}
+            <dl class:list={['col-span-full grid grid-cols-2 gap-x-(--spacing-gutter) gap-y-4 lg:col-start-2 lg:col-end-13', element.facts.length > 3 ? 'md:grid-cols-4' : 'md:grid-cols-3']} data-reveal="stagger">
+              {element.facts.map((fact) => (
+                <div class="pss-fact flex flex-col-reverse justify-end gap-1 pt-3">
+                  <dt class="text-caption text-muted">{fact.label}</dt>
+                  <dd class="text-body-lg">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {element.features && (
+              <div class="col-span-full lg:col-start-2 lg:col-end-13">
+                <h3 class="text-h6">What’s here</h3>
+                <ul class="mt-4 grid grid-cols-1 gap-x-(--spacing-gutter) gap-y-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
+                  {element.features.map((feature) => (
+                    <li class="flex flex-col gap-2">
+                      <div class="relative aspect-[4/3] bg-card">
+                        {feature.image ? (
+                          <Img image={feature.image} sizes="(min-width: 64rem) 20vw, (min-width: 40rem) 45vw, 90vw" decorative class="absolute inset-0 h-full w-full object-contain p-3" />
+                        ) : (
+                          <span class="absolute inset-0 flex items-center justify-center text-caption text-muted">Image to come</span>
+                        )}
+                      </div>
+                      <h4 class="pss-feature-name pt-2 text-body-lg">{feature.name}</h4>
+                      <p class="text-small text-muted">{feature.body}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  /* Beat 1 holds for a screen plus a dwell, then the sheet rises over it. The dark marker for the
+     name bar covers exactly that stretch. */
+  .pss {
+    --pss-stage: 100svh;
+    --pss-dwell: 40svh;
+  }
+  .pss-stage {
+    height: var(--pss-stage);
+    min-height: 36rem;
+  }
+  .pss-dark {
+    height: calc(max(var(--pss-stage), 36rem) + var(--pss-dwell));
+  }
+  @media (min-width: 64rem) {
+    .pss-stage {
+      position: sticky;
+      top: 0;
+    }
+    .pss-sheet {
+      margin-top: var(--pss-dwell);
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .pss {
+      --pss-stage: 88svh;
+      --pss-dwell: 0px;
+    }
+  }
+
+  /* Soft shade top (for the name bar) and bottom (for the name) so paper text reads on any render */
+  .pss-shade {
+    background:
+      linear-gradient(to bottom, rgb(13 15 14 / 0.45), transparent 24%),
+      linear-gradient(to top, rgb(13 15 14 / 0.55), transparent 42%);
+  }
+  /* From lg the nav rail sits over the slide's left edge: a soft shade behind it */
+  @media (min-width: 64rem) {
+    .pss-shade {
+      background:
+        linear-gradient(to right, rgb(13 15 14 / 0.55), rgb(13 15 14 / 0.25) var(--content-start), transparent calc(var(--content-start) + 8rem)),
+        linear-gradient(to bottom, rgb(13 15 14 / 0.5), transparent 26%),
+        linear-gradient(to top, rgb(13 15 14 / 0.55), transparent 42%);
+    }
+  }
+
+  .pss-progress {
+    top: calc(var(--sticky-top) - 2.5rem);
+  }
+  @media (max-width: 63.99rem) {
+    .pss-progress {
+      top: 4rem;
+    }
+  }
+  .pss-step-line {
+    height: 1px;
+    background: rgb(253 252 248 / 0.35);
+    transition: background-color 0.3s;
+  }
+  .pss-step-label {
+    opacity: 0.55;
+    transition: opacity 0.3s;
+  }
+  .pss-step[aria-current] .pss-step-line,
+  .pss-step:hover .pss-step-line {
+    background: var(--color-paper);
+  }
+  .pss-step[aria-current] .pss-step-label,
+  .pss-step:hover .pss-step-label {
+    opacity: 1;
+  }
+
+  .pss-status {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: var(--color-sage-wash);
+    color: var(--color-canopy);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+
+  .pss-fact,
+  .pss-feature-name {
+    border-top: var(--rule-width) solid var(--color-rule);
+  }
+
+  .pss-pause .pss-icon-play {
+    display: none;
+  }
+  .pss-pause[aria-pressed='true'] .pss-icon-play {
+    display: block;
+  }
+  .pss-pause[aria-pressed='true'] .pss-icon-pause {
+    display: none;
+  }
+
+  /* Gallery slides: Figma's portrait plates, two and a bit in view beside the text */
+  .pss-slide {
+    width: calc(72vw + var(--spacing-gutter));
+  }
+  @media (min-width: 48rem) {
+    .pss-slide {
+      width: calc(40vw + var(--spacing-gutter));
+    }
+  }
+  /* From lg the carousel lives in the right-hand columns: its own row starts at the column's
+     left edge (no rail offset) and runs to the screen's right edge, so the next plate peeks */
+  @media (min-width: 64rem) {
+    .pss-slide {
+      width: calc(25vw + var(--spacing-gutter));
+    }
+    .pss-gallery {
+      margin-right: calc(-1 * var(--spacing-margin));
+    }
+    .pss-gallery :global(.grid-12) {
+      display: block;
+      padding-inline: 0 var(--spacing-margin);
+    }
+    .pss-gallery :global([data-carousel-track]) {
+      padding-left: 0;
+      padding-right: var(--spacing-margin);
+      scroll-padding-left: 0;
+      clip-path: inset(-0.5rem -100vw -0.5rem 0);
+    }
+  }
+</style>
+
+<script>
+  import {initParkSlideshow} from './park-slideshow'
+  initParkSlideshow()
+</script>
