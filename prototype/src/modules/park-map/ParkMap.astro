@@ -20,7 +20,7 @@ const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
 
 <Section tone={block.tone} anchor={block.anchor} navKey={block.navKey} class="overflow-x-clip pt-8 pb-(--spacing-section)" attrs={{'data-park-map': ''}}>
   <h2 class="sr-only">{block.heading}</h2>
-  <div class="park-map-hold">
+  <div class="park-map-hold scroll-mt-16" id="park-map">
     <div class="park-map-root relative w-full" data-park-map-root>
       <div class="grid-12 h-full content-end py-(--spacing-section)" data-park-map-fallback>
         <div class="content-cols">

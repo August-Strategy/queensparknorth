@@ -11,6 +11,15 @@ export type Variant = {key: string; label: string; options: {value: string; labe
 
 export const VARIANTS: Variant[] = [
   {
+    // The Park page: the six key elements (park.astro)
+    key: 'elements',
+    label: 'Park elements',
+    options: [
+      {value: 'immersive', label: 'Immersive'},
+      {value: 'sheets', label: 'Slide + sheet'},
+    ],
+  },
+  {
     key: 'species',
     label: 'Species',
     options: [

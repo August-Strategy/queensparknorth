@@ -1,0 +1,259 @@
+---
+// The six key elements, immersive (Gabriel, Dec 18; a variant beside the two-beat slideshow).
+// Each element opens with its render full screen, which the page settles onto (a gentle snap).
+// Scrolling on, the image stays put, grows a little, blurs and darkens, and the copy scrolls
+// straight over it in paper text with no panel behind: name, lead, the body and a little more
+// from the deck at Small, a carousel of its images, the clip as a video thumbnail, the facts and
+// "Show on the map", all within one screen on desktop (Gabriel, Dec 18 round 2). No cards.
+// Phones: nothing pins; the image scrolls away and the copy sits on the night colour.
+// Reduced motion: no snap, no scrubbing and no hold; the copy sits on the night colour, as on phones.
+import Carousel from '../../components/Carousel.astro'
+import Icon from '../../components/Icon.astro'
+import Img from '../../components/Img.astro'
+import type {ParkElement} from '../../content/park'
+import {slideAttrs, slideGap} from '../../lib/carousel'
+
+type Props = {elements: ParkElement[]; navKey?: string}
+const {elements, navKey} = Astro.props
+---
+
+<div class="pim" data-park-immersive data-pim-static>
+  {
+    elements.map((element, i) => {
+      return (
+        <article class="pim-element relative bg-night text-paper" data-pim-snap id={`im-${element.key}`} data-el-key={element.key} aria-labelledby={`im-${element.key}-title`} data-pim-element>
+          {/* The whole element is dark under the name bar and nav rail (header.ts) */}
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-px" data-nav-tone="dark" aria-hidden="true" />
+
+          <section class="pim-stage overflow-hidden" data-theme="dark" data-nav-key={navKey} aria-label={element.name} data-pim-stage>
+            <div class="absolute inset-0" data-pim-media>
+              <Img image={element.hero} sizes="100vw" loading="eager" priority={i === 0 ? 'high' : 'low'} class="h-full w-full object-cover" />
+              {/* A blurred copy, faded in over the sharp one (cheaper than animating a filter) */}
+              <div class="pim-blur absolute inset-0 opacity-0" aria-hidden="true" data-pim-blur>
+                <Img image={element.hero} sizes="50vw" loading="eager" priority="low" decorative class="h-full w-full object-cover" />
+              </div>
+            </div>
+            <div class="pim-shade pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div class="pim-veil pointer-events-none absolute inset-0 bg-ink opacity-0" aria-hidden="true" data-pim-veil />
+
+            <nav class="pim-progress absolute inset-x-0 grid-12" aria-label="Key elements" data-pim-foot>
+              <ol class="content-cols grid grid-cols-6 gap-1">
+                {elements.map((other, j) => (
+                  <li>
+                    <a href={`#im-${other.key}`} class="pim-step block pt-1.5" aria-current={i === j ? 'step' : undefined}>
+                      <span class="pim-step-line block" />
+                      <span class="pim-step-label mt-1.5 block truncate text-caption max-md:sr-only">{other.name}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+
+            <div class="pim-foot absolute inset-x-0 bottom-0 grid-12 pb-10" data-pim-foot>
+              <div class="content-cols flex flex-col gap-3">
+                <span class="pim-status self-start">{element.status}</span>
+                <h2 id={`im-${element.key}-title`} class="text-display-m font-light text-balance lg:max-w-[44rem]" data-pim-title>
+                  {element.name}
+                </h2>
+                <p class="max-w-[30rem] text-body-lg text-paper/80">{element.line}</p>
+              </div>
+            </div>
+          </section>
+
+          {/* The copy, straight over the image */}
+          <div class="pim-copy relative z-10 overflow-x-clip" data-pim-copy data-pim-snap>
+            <div class="pim-copy-inner grid-12 gap-y-10 pt-16 pb-(--spacing-section) lg:items-center lg:gap-y-0 lg:pt-(--sticky-top) lg:pb-10">
+              {/* Text: the lead, then the body and a little more from the deck, at Small */}
+              <div class="col-span-full flex flex-col gap-3 lg:col-start-2 lg:col-end-6 lg:pr-6" data-reveal="stagger">
+                <p class="text-h6 text-balance">{element.lead}</p>
+                {[...element.body, ...(element.more ?? [])].map((paragraph) => (
+                  <p class="text-small text-paper/80">{paragraph}</p>
+                ))}
+                <a href="#park-map" class="group label mt-2 inline-flex items-center gap-1.5 self-start border-b border-current py-[0.375rem]" data-map-place={element.place} data-click="main">
+                  Show on the map<span class="sr-only">: {element.name}</span>
+                  <Icon name="arrow-right" size={16} class="transition-transform duration-500 ease-(--ease-out-soft) group-hover:translate-x-0.5" />
+                </a>
+              </div>
+
+              <div class="col-span-full flex min-w-0 flex-col gap-5 lg:col-start-6 lg:col-end-13">
+                {/* Images: a carousel from column 6 that runs off the right edge (see .pim-gallery) */}
+                <div class="pim-gallery">
+                  <Carousel label={`${element.name}: images`}>
+                    <p slot="heading" class="text-caption text-paper/64">{element.gallery.length} images</p>
+                    {element.gallery.map((plate, j) => (
+                      <div {...slideAttrs(j, element.gallery.length)} class:list={[slideGap, 'pim-slide']}>
+                        <figure>
+                          <div class:list={['relative aspect-[3/4] overflow-hidden', plate.kind === 'drawing' ? 'bg-paper' : 'bg-ink']}>
+                            <Img
+                              image={plate.image}
+                              sizes="(min-width: 64rem) 22vw, (min-width: 48rem) 36vw, 66vw"
+                              loading="eager"
+                              priority="low"
+                              class:list={['absolute inset-0 h-full w-full', plate.kind === 'drawing' ? 'object-contain p-3' : 'object-cover']}
+                            />
+                          </div>
+                          <figcaption class="mt-2 text-caption text-paper/64">{plate.caption}</figcaption>
+                        </figure>
+                      </div>
+                    ))}
+                  </Carousel>
+                </div>
+
+                {/* The video thumbnail beside the facts */}
+                <div class="grid grid-cols-1 gap-x-(--spacing-gutter) gap-y-6 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
+                  <figure>
+                    <div class="relative aspect-video overflow-hidden bg-ink">
+                      <video
+                        class="absolute inset-0 h-full w-full object-cover"
+                        src={element.clip.src}
+                        poster={element.clip.poster}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-label={`Looping clip: ${element.clip.label}`}
+                        data-pim-video
+                      />
+                      <button type="button" class="absolute right-1 bottom-1 flex size-3 items-center justify-center bg-paper text-ink" aria-pressed="false" aria-label={`Pause clip: ${element.clip.label}`} data-pim-pause>
+                        <svg class="pim-icon-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.5" height="9" fill="currentColor" /><rect x="7.5" y="1.5" width="2.5" height="9" fill="currentColor" /></svg>
+                        <svg class="pim-icon-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor" /></svg>
+                      </button>
+                    </div>
+                    <figcaption class="mt-2 text-caption text-paper/64">Video: {element.clip.label}</figcaption>
+                  </figure>
+                  <dl class="grid grid-cols-2 content-start gap-x-(--spacing-gutter)" data-reveal="stagger">
+                    {element.facts.map((fact) => (
+                      <div class="pim-fact flex flex-col-reverse justify-end gap-0.5 pt-1 pb-1.5">
+                        <dt class="text-caption text-paper/64">{fact.label}</dt>
+                        <dd class="text-small">{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      )
+    })
+  }
+</div>
+
+<style>
+  .pim-stage {
+    position: relative;
+    height: 88svh;
+    min-height: 32rem;
+  }
+  @media (min-width: 64rem) {
+    .pim-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 36rem;
+    }
+  }
+  /* The blurred copy: a strong blur, scaled so its soft edges stay off screen */
+  .pim-blur {
+    filter: blur(28px);
+    transform: scale(1.08);
+  }
+  .pim-shade {
+    background:
+      linear-gradient(to bottom, rgb(13 15 14 / 0.45), transparent 24%),
+      linear-gradient(to top, rgb(13 15 14 / 0.6), transparent 46%);
+  }
+  @media (min-width: 64rem) {
+    .pim-shade {
+      background:
+        linear-gradient(to right, rgb(13 15 14 / 0.55), rgb(13 15 14 / 0.25) var(--content-start), transparent calc(var(--content-start) + 8rem)),
+        linear-gradient(to bottom, rgb(13 15 14 / 0.5), transparent 26%),
+        linear-gradient(to top, rgb(13 15 14 / 0.6), transparent 46%);
+    }
+    /* Without motion (reduced motion, or before the script runs) the blur and veil never arrive,
+       so nothing holds: the image scrolls away and the copy sits on the night colour, as on phones */
+    .pim[data-pim-static] .pim-stage {
+      position: relative;
+    }
+  }
+  .pim-progress {
+    top: calc(var(--sticky-top) - 2.5rem);
+  }
+  @media (max-width: 63.99rem) {
+    .pim-progress {
+      top: 4rem;
+    }
+  }
+  .pim-step-line {
+    height: 1px;
+    background: rgb(253 252 248 / 0.35);
+    transition: background-color 0.3s;
+  }
+  .pim-step-label {
+    opacity: 0.55;
+    transition: opacity 0.3s;
+  }
+  .pim-step[aria-current] .pim-step-line,
+  .pim-step:hover .pim-step-line {
+    background: var(--color-paper);
+  }
+  .pim-step[aria-current] .pim-step-label,
+  .pim-step:hover .pim-step-label {
+    opacity: 1;
+  }
+  .pim-status {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: rgb(253 252 248 / 0.16);
+    color: var(--color-paper);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+  @media (min-width: 64rem) {
+    /* The copy fills one screen, so it reads whole once the page settles on it */
+    .pim-copy-inner {
+      min-height: 100svh;
+    }
+  }
+  .pim-slide {
+    width: calc(66vw + var(--spacing-gutter));
+  }
+  @media (min-width: 48rem) {
+    .pim-slide {
+      width: calc(36vw + var(--spacing-gutter));
+    }
+  }
+  @media (min-width: 64rem) {
+    .pim-slide {
+      /* Tall enough to matter, short enough that the slide, its caption, the clip and the facts fit one screen */
+      width: calc(min(20vw, 30svh) + var(--spacing-gutter));
+    }
+    .pim-gallery {
+      margin-right: calc(-1 * var(--spacing-margin));
+    }
+    .pim-gallery :global(.grid-12) {
+      display: block;
+      padding-inline: 0 var(--spacing-margin);
+    }
+    .pim-gallery :global([data-carousel-track]) {
+      margin-top: 0.75rem;
+      padding-left: 0;
+      padding-right: var(--spacing-margin);
+      scroll-padding-left: 0;
+      clip-path: inset(-0.5rem -100vw -0.5rem 0);
+    }
+  }
+  [data-pim-pause][aria-pressed='true'] .pim-icon-pause,
+  [data-pim-pause]:not([aria-pressed='true']) .pim-icon-play {
+    display: none;
+  }
+  .pim-fact {
+    border-top: var(--rule-width) solid rgb(253 252 248 / 0.32);
+  }
+</style>
+
+<script>
+  import {initParkImmersive} from './park-immersive'
+  initParkImmersive()
+</script>

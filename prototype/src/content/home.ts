@@ -67,8 +67,66 @@ export const modules: Module[] = [
     _type: 'gallery',
     _key: 'key-elements',
     navKey: 'the-park',
-    heading: 'Key elements',
-    images: [images.treeWalkFamily, images.heartTables, images.heartLawn, images.commemorative, images.kingEdward],
+    heading: 'The park you love, kept and made better.',
+    summary: 'The open lawns and the running loop stay. New places are fitted around what people already use.',
+    // Text from the park map's panels (design team deck, Nov 23) and the engagement summary.
+    // Public concerns first: the lawns and the running path (Gabriel, Dec 18).
+    cards: [
+      {
+        name: 'Open lawns',
+        place: 'flexible-lawn',
+        status: 'kept',
+        summary: 'The popular open lawns stay and are made more inviting. Restoration planting was cut by about a third to keep more lawn.',
+        image: images.understoryYear1,
+      },
+      {
+        name: 'Running path',
+        place: 'running-path',
+        status: 'kept',
+        summary: 'The loop around the park stays as one continuous path. Today it is loose gravel; the improved path runs through planting, with places to sit along the way.',
+        image: images.activeLoop,
+      },
+      {
+        name: 'Tree Walk',
+        place: 'tree-walk',
+        status: 'new',
+        summary: 'An elevated path that rises gently through the Learning Forest, shaped to pass the park’s large mature trees.',
+        facts: [
+          {value: '116 m', label: 'Length'},
+          {value: '2.7 m', label: 'Highest point'},
+          {value: '5%', label: 'Slope'},
+        ],
+        image: images.treeWalkFamily,
+      },
+      {
+        name: 'The Heart',
+        place: 'the-heart',
+        status: 'new',
+        summary: 'The centre of the park, where activity gathers, with planting pushing in to define the space.',
+        image: images.heartLawn,
+      },
+      {
+        name: 'Tree grove',
+        place: 'permeable-tree-grove',
+        status: 'new',
+        summary: 'Movable seating under the trees, on axis with the Heart, rearranged for the season, the time of day or the gathering.',
+        image: images.heartTables,
+      },
+      {
+        name: 'Commemorative Garden',
+        place: 'commemorative-garden',
+        status: 'new',
+        summary: 'A series of garden rooms for exploration and respite, with a rose garden and space for quiet reading.',
+        image: images.commemorative,
+      },
+      {
+        name: 'King Edward VII sculpture',
+        place: 'king-edward-vii-sculpture',
+        status: 'relocated',
+        summary: 'Moved from the centre to the southeast corner to make room for people in the Heart. The horse and plinth come down to grade, where people can get close.',
+        image: images.kingEdward,
+      },
+    ],
   },
   {_type: 'parkMap', _key: 'map', navKey: 'the-park', heading: 'Explore the park'},
   {
@@ -175,11 +233,12 @@ export const modules: Module[] = [
     tone: 'night',
     navKey: 'made',
     heading: 'Materials',
-    // Where each material is used: our educated guesses from Shim-Sutcliffe's café materials
-    // palette (DRP, Nov 4 2026, in the Nov 23 deck). The client still has to confirm them (Dec 17).
+    // Stone: where each comes from, in the deck's own words (Stonework, p29, Nov 23 deck).
+    // Wood: where it's used, our educated guesses from Shim-Sutcliffe's café materials palette
+    // (DRP, Nov 4 2026, in the same deck). The client still has to confirm them (Dec 17).
     cards: [
-      {model: 'brick', image: images.brick, title: 'Brick & Terracotta', meta: 'Café and washroom walls'},
-      {model: 'clay', image: images.clay, title: 'Clay Pipes', meta: 'Repurposed as a screen wall at the café'},
+      {model: 'granite', image: images.granite, title: 'Granite', meta: 'From the Canadian Shield'},
+      {model: 'limestone', image: images.limestone, title: 'Limestone', meta: 'From Southern Ontario'},
       {model: 'clt', image: images.clt, title: 'Cross-laminated timber (CLT)', meta: 'Café roof and floor structure'},
       {model: 'fir', image: images.fir, title: 'Vertical Douglas Fir', meta: 'Café cladding and wooden details'},
     ],

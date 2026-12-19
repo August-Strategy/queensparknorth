@@ -1,8 +1,9 @@
 // Moves a built material scene from the worker (./scene-worker.ts) to the page: pack() turns the
 // model into plain data, typed arrays and image bitmaps that can be handed over without copying,
 // and unpack() rebuilds the same three objects on the page. It covers what the brick and clay
-// scenes use: groups, meshes, buffer geometry and plain MeshStandardMaterials with canvas maps.
-// Anything else throws, and the stage builds that scene on the page instead.
+// and stone scenes use: groups, meshes, buffer geometry, plain MeshStandardMaterials with canvas
+// maps, and shader materials that say how to rebuild them (userData.transfer, handed to the scene's
+// own material() on the page). Anything else throws, and the stage builds that scene on the page instead.
 
 // three ships no types in this repo (no @types/three), so its objects are typed loosely here
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -10,7 +11,7 @@ type Three = any
 
 type Vec = number[]
 type TextureData = {image: ImageBitmap; wrapS: number; wrapT: number; colorSpace: string; anisotropy: number; repeat: Vec; offset: Vec}
-type MaterialData = {props: Record<string, unknown>; maps: Record<string, number>}
+type MaterialData = {props: Record<string, unknown>; maps: Record<string, number>; shader?: unknown}
 type GeometryData = {attributes: Record<string, {array: ArrayLike<number>; itemSize: number; normalized: boolean}>; index: ArrayLike<number> | null; groups: {start: number; count: number; materialIndex: number}[]}
 type NodeData = {kind: 'group' | 'mesh'; position: Vec; quaternion: Vec; scale: Vec; castShadow: boolean; receiveShadow: boolean; geometry?: number; material?: number | number[]; children: NodeData[]}
 export type Packed = {
@@ -49,6 +50,12 @@ export async function pack(T: Three, spec: Three): Promise<{packed: Packed; tran
   }
   const material = async (m: Three) => {
     if (seen.has(m)) return seen.get(m)!
+    if (m.userData?.transfer) {
+      // A shader material: only the data its scene needs to make it again goes across
+      materials.push({props: {}, maps: {}, shader: m.userData.transfer})
+      seen.set(m, materials.length - 1)
+      return materials.length - 1
+    }
     if (m.type !== 'MeshStandardMaterial' || m.onBeforeCompile !== T.Material.prototype.onBeforeCompile) throw new Error('Material the transfer does not cover: ' + m.type)
     const props: Record<string, unknown> = {color: m.color.getHex(), emissive: m.emissive.getHex(), normalScale: m.normalScale.toArray()}
     for (const key of [...NUMBERS, ...FLAGS]) props[key] = m[key]
@@ -106,8 +113,9 @@ export async function pack(T: Three, spec: Three): Promise<{packed: Packed; tran
   }
 }
 
-/** On the page: the same spec build() would have returned, plus its textures so they can be uploaded early */
-export function unpack(T: Three, packed: Packed) {
+/** On the page: the same spec build() would have returned, plus its textures so they can be uploaded early.
+ * shader rebuilds the scene's shader materials (its material() export), when it has any. */
+export function unpack(T: Three, packed: Packed, shader?: (data: unknown) => Three) {
   const textures = packed.textures.map((d) => {
     const t = new T.Texture(d.image)
     t.flipY = false
@@ -121,6 +129,10 @@ export function unpack(T: Three, packed: Packed) {
     return t
   })
   const materials = packed.materials.map((d) => {
+    if (d.shader !== undefined) {
+      if (!shader) throw new Error('No material() to rebuild a shader material')
+      return shader(d.shader)
+    }
     const {color, emissive, normalScale, ...rest} = d.props as Record<string, never>
     const m = new T.MeshStandardMaterial(rest)
     m.color.setHex(color)
