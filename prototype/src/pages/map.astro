@@ -1,0 +1,52 @@
+---
+// The park map on its own, for demos: the same map as the homepage's Park map section
+// (@qpn/interactive-map, Render style, stand-in landmark content), filling the whole screen with
+// nothing else on the page. The build-up intro plays once the map has loaded; reduced motion
+// shows it complete. The tree-status legend stays hidden, as on the homepage.
+// Add ?map=dev in development for the design tools (style toggle, Model library).
+import {standInLandmarks} from '@qpn/interactive-map/stand-in'
+import Base from '../layouts/Base.astro'
+
+const landmarks = standInLandmarks.map(({source: _source, ...landmark}) => landmark)
+const json = JSON.stringify({landmarks}).replace(/</g, '\\u003c')
+---
+
+<Base title="Park map · Queen’s Park North" description="The Queen’s Park North park map on its own.">
+  <main id="main" class="map-only">
+    <h1 class="sr-only">Queen’s Park North park map</h1>
+    <div class="map-only-root" data-map-only>
+      <noscript><p class="p-8">The park map needs JavaScript.</p></noscript>
+    </div>
+    <script type="application/json" data-map-only-data set:html={json} />
+  </main>
+</Base>
+
+<style>
+  .map-only,
+  .map-only-root {
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .map-only-root :global(.stage) {
+    height: 100%;
+  }
+  .map-only-root :global(.skey) {
+    display: none;
+  }
+</style>
+
+<script>
+  import type {Landmark} from '@qpn/interactive-map'
+
+  const root = document.querySelector<HTMLElement>('[data-map-only]')
+  const json = document.querySelector('[data-map-only-data]')?.textContent
+  if (root && json) {
+    const {landmarks} = JSON.parse(json) as {landmarks: Landmark[]}
+    const dev = import.meta.env.DEV && new URLSearchParams(location.search).get('map') === 'dev'
+    import('@qpn/interactive-map')
+      .then(({mountParkMap}) => mountParkMap(root, {landmarks, dev, intro: true}))
+      .then((map) => map.playIntro())
+      .catch((error) => console.error('Park map:', error))
+  }
+</script>
